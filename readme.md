@@ -1,0 +1,59 @@
+### Software Tools for *X+c* Analyses
+
+* [Setup](#setup)
+* [Instructions](#instructions)
+* [Miscellanea](#miscellanea)
+
+----------
+
+### Setup
+
+List of commands to set up a local CMSSW area
+(assuming the CMS software environment is already set up):
+```shell
+# set up CMSSW local area
+scram project CMSSW_10_2_22
+cd CMSSW_10_2_22/src
+eval `scram runtime -sh`
+
+# download the CMSSW packages in this repository
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+
+# compile CMSSW source code
+scram b
+```
+
+----------
+
+### Instructions
+
+First set of instructions to execute an event loop on a NanoAOD file.
+```
+# move to test/ directory of TestAnalysis
+cd ${CMSSW_BASE}/src/XPlusCharmAnalysis/TestAnalysis/test
+
+# set up additional environment variables
+source env.sh
+
+# download one NanoAOD file locally
+xrdcp root://cms-xrd-global.cern.ch/$(dasgoclient --query="file dataset=/SingleMuon/Run2016D-Nano1June2019-v1/NANOAOD" -limit 1) nanoAOD_testFile.root
+
+# run AnalysisDriverTest01 on 10 events
+run.py -i nanoAOD_testFile.root -t Events -o tmp_out.root -p AnalysisDriverTest01 -v 100 -m 10
+```
+
+----------
+
+### Miscellanea
+
+ * [Example] DAS query for a set of datasets:
+   ```shell
+   dasgoclient --query="dataset dataset=/SingleMuon/Run2016D*/NANOAOD*"
+   ```
+
+ * [Example] DAS query for files of a specific dataset (here, limited to a single file):
+   ```shell
+   dasgoclient --query="file dataset=/SingleMuon/Run2016D-Nano25Oct2019-v1/NANOAOD" -limit 1
+   ```
+
+----------

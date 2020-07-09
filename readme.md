@@ -35,6 +35,9 @@ cd ${CMSSW_BASE}/src/XPlusCharmAnalysis/TestAnalysis/test
 # set up additional environment variables
 source env.sh
 
+# create proxy of grid certificate (needed for remote data access)
+voms-proxy-init --voms cms --rfc --valid 168:00
+
 # download one NanoAOD file locally
 xrdcp root://cms-xrd-global.cern.ch/$(dasgoclient --query="file dataset=/SingleMuon/Run2016D-Nano1June2019-v1/NANOAOD" -limit 1) nanoAOD_testFile.root
 

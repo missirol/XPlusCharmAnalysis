@@ -17,7 +17,7 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, co
 //     configuration of global parameters
 void AnalysisDriverTest01::init(){
 
-  muonPt_min_ = 0.;
+  muonPt_min_ = 20.;
 
   // histogram: events counter
   addTH1D("eventsProcessed", {0, 1});

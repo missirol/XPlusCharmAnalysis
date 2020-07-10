@@ -23,8 +23,8 @@ class AnalysisDriverBase {
 
   int setInputTTree(const std::string& tfile, const std::string& ttree);
 
-  virtual void init() = 0;
-  virtual void analyze() = 0;
+  virtual void init() {}
+  virtual void analyze() {}
   virtual void write(TFile&);
 
   virtual void process(const Long64_t firstEntry=0, const Long64_t maxEntries=-1);
@@ -54,7 +54,7 @@ class AnalysisDriverBase {
   bool hasTH2D(const std::string& key) const { return (mapTH2D_.find(key) != mapTH2D_.end()); }
 
  protected:
-  std::unique_ptr<TFile> theFile_;
+  TFile* theFile_;
   std::unique_ptr<TTreeReader> theReader_;
 
   std::string outputFilePath_ = "";

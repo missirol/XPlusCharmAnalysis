@@ -14,12 +14,12 @@ AnalysisDriverBase::AnalysisDriverBase(const std::string& tfile, const std::stri
 
 int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::string& ttree){
 
-  theFile_.reset(new TFile(tfile.c_str()));
-  if((theFile_.get() == nullptr) || theFile_->IsZombie()){
+  theFile_ = TFile::Open(tfile.c_str());
+  if((theFile_ == nullptr) || theFile_->IsZombie()){
     return 1;
   }
 
-  theReader_.reset(new TTreeReader(ttree.c_str(), theFile_.get()));
+  theReader_.reset(new TTreeReader(ttree.c_str(), theFile_));
   if((theReader_.get() == nullptr) || (theReader_->GetTree() == nullptr)){
     throw std::runtime_error("AnalysisDriverBase::AnalysisDriverBase -- invalid TTreeReader");
   }
@@ -29,7 +29,7 @@ int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::strin
   auto iter = theReader_->GetTree()->GetIteratorOnAllLeaves();
   TLeaf* leaf(nullptr);
   while((leaf = ((TLeaf*) iter->Next()))){
-    const std::string type(leaf->GetTypeName());
+    std::string const type(leaf->GetTypeName());
 
     if(type == "UChar_t"){
       map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned char>>(*theReader_, leaf->GetName())));
@@ -88,7 +88,6 @@ void AnalysisDriverBase::process(const Long64_t firstEntry, const Long64_t maxEn
   }
   else {
     if(maxEntries != 0){
-
       auto const totalEntries((maxEntries >= 0) ? maxEntries : theReader_->GetEntries(true));
       auto const lastEntry(firstEntry + totalEntries - 1);
 

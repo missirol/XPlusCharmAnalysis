@@ -1,0 +1,5 @@
+<environment>
+  <bin name="analysisDriverBase_t" file="analysisDriverBase_t.cc">
+    <use name="XPlusCharmAnalysis/Core"/>
+  </bin>
+</environment>

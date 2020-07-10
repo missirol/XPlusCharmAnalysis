@@ -5,15 +5,15 @@
 
 int main(int argc, char** argv){
   auto t1(std::chrono::steady_clock::now());
-
   AnalysisDriverBase analyzer;
   analyzer.setVerbosity(11);
   analyzer.init();
   analyzer.setInputTTree("root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root", "Events");
-  auto t2(std::chrono::steady_clock::now());
 
+  auto t2(std::chrono::steady_clock::now());
   auto const skipEvents(0), maxEvents(-1);
   analyzer.process(skipEvents, maxEvents);
+
   auto t3(std::chrono::steady_clock::now());
 
   std::chrono::duration<double> time_diff1(t2-t1);

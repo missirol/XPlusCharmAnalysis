@@ -7,7 +7,7 @@
 
 int main(int argc, char** argv){
   auto t1(std::chrono::steady_clock::now());
-  auto* inputFile = TFile::Open("/nfs/dust/cms/user/missirol/test/xPlusCharm/test01/CMSSW_11_1_0_patch1/src/XPlusCharmAnalysis/Core/test/nanoAOD_testFile.root");
+  auto* inputFile = TFile::Open("root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root");
   if (!inputFile || inputFile->IsZombie()) {
     std::cout << "[exitcode = 1] -- input file could not be opened (null address, or IsZombie)" << std::endl;
     return 1;

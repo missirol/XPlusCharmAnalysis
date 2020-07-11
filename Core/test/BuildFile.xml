@@ -5,14 +5,13 @@
   <bin name="treeReader1_t" file="treeReader1_t.cc">
     <use name="rootgraphics"/>
   </bin>
-  <bin name="treeReader2p1_t" file="treeReader2p1_t.cc">
-    <use name="rootgraphics"/>
-  </bin>
-  <bin name="treeReader2p2_t" file="treeReader2p2_t.cc">
+  <bin name="treeReader2_t" file="treeReader2_t.cc">
     <use name="rootgraphics"/>
   </bin>
 <!--
   <bin name="treeReaderFast_t" file="treeReaderFast_t.cc">
+    <flags REM_CXXFLAGS="-Werror=unused-variable"/>
+    <flags CXXFLAGS="-Wno-unused-variable"/>
     <use name="rootgraphics"/>
   </bin>
 -->

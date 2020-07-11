@@ -25,7 +25,7 @@ scram b
 
 ----------
 
-### Instructions
+### A Working Example
 
 First set of instructions to execute an event loop on a NanoAOD file.
 ```
@@ -44,6 +44,26 @@ xrdcp root://cms-xrd-global.cern.ch/$(dasgoclient --query="file dataset=/SingleM
 # run AnalysisDriverTest01 on 10 events
 run.py -i nanoAOD_testFile.root -t Events -o tmp_out.root -p AnalysisDriverTest01 -v 100 -m 10
 ```
+
+----------
+
+### Proposing Updates
+
+To propose updates to this repository,
+fork it and prepare a
+[Pull Request (PR)](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/about-pull-requests)
+to the relevant branch.
+
+Before submitting a PR,
+please make sure that the code compiles, unit tests pass,
+and the code is properly formatted.
+To format the source code, run `clang-format` on the files in the repository,
+for example with the following command:
+```
+find ${CMSSW_BASE}/src/XPlusCharmAnalysis -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-format -style=${CMSSW_BASE}/src/XPlusCharmAnalysis/.clang-format -i {} \;
+```
+At present, the file `.clang-format` in this repository corresponds to the one used in
+[cms-sw/cmssw](https://github.com/cms-sw/cmssw/blob/master/.clang-format).
 
 ----------
 

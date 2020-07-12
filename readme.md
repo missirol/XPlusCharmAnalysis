@@ -85,11 +85,9 @@ afterwards, said changes can be inspected
 (for example, with `git diff`)
 and possibly committed.
 
-At present, the files `.clang-format` and `.clang-tidy`
-in this repository
+At present, the files `.clang-format` and `.clang-tidy` in this repository
 (which define the format rules and code checks applied to the source code)
-correspond to the one used in
-the central CMSSW repository
+correspond to the ones used in the central CMSSW repository
 [[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)
 [[.clang-tidy]](https://github.com/cms-sw/cmssw/blob/master/.clang-tidy).
 

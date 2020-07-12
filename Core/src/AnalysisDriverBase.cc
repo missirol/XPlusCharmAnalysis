@@ -233,7 +233,7 @@ void AnalysisDriverBase::addTH1D(const std::string& name, const std::vector<floa
 
   mapTH1D_.insert(std::make_pair(
       name, std::unique_ptr<TH1D>(new TH1D(name.c_str(), name.c_str(), binEdges.size() - 1, &binEdges[0]))));
-  mapTH1D_.at(name)->SetDirectory(0);
+  mapTH1D_.at(name)->SetDirectory(nullptr);
   mapTH1D_.at(name)->Sumw2();
 
   outputKeys_.emplace_back(name);
@@ -268,7 +268,7 @@ void AnalysisDriverBase::addTH2D(const std::string& name,
       name,
       std::unique_ptr<TH2D>(new TH2D(
           name.c_str(), name.c_str(), binEdgesX.size() - 1, &binEdgesX[0], binEdgesY.size() - 1, &binEdgesY[0]))));
-  mapTH2D_.at(name)->SetDirectory(0);
+  mapTH2D_.at(name)->SetDirectory(nullptr);
   mapTH2D_.at(name)->Sumw2();
 
   outputKeys_.emplace_back(name);

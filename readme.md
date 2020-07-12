@@ -68,23 +68,25 @@ In addition, a set of standard code checks can be applied with the script in
 which makes use of `clang-tidy`.
 
 After building the CMSSW area with `scram`,
-both the
-[`Core/scripts/xpc_code-format`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-format)
-and
-[`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks)
-scripts
-can be executed, from any directory, by typing
-[`Core/scripts/xpc_code-format`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-format),
-or
-[`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks),
-respectively.
-Each of these commands may apply changes to the source code;
-afterwards, these can be inspected (for example, with `git diff`)
+both scripts can be executed, from any directory, as follows:
+ * code formatting:
+   ```
+   xpc_code-format
+   ```,
+ * code checks:
+   ```
+   xpc_code-checks
+   ```
+Each of these commands may apply changes
+to the source code of this repository;
+afterwards, said changes can be inspected
+(for example, with `git diff`)
 and possibly committed.
 
 At present, the files `.clang-format` and `.clang-tidy`
+in this repository
 (which define the format rules and code checks applied to the source code)
-in this repository correspond to the one used in
+correspond to the one used in
 the central CMSSW repository
 [[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)
 [[.clang-tidy]](https://github.com/cms-sw/cmssw/blob/master/.clang-tidy).

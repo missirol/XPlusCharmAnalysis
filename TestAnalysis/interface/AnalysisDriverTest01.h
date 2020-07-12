@@ -12,7 +12,7 @@ public:
                                 const std::string& ttree,
                                 const std::string& outputFilePath,
                                 const std::string& outputFileMode = "recreate");
-  virtual ~AnalysisDriverTest01() {}
+  ~AnalysisDriverTest01() override {}
 
   void init() override;
   void analyze() override;

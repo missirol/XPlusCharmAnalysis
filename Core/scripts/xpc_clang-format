@@ -7,6 +7,6 @@ if ! [ -d ${CLANGFORMAT_INPUT_DIR} ]; then
   exit 1
 fi
 
-find ${CLANGFORMAT_INPUT_DIR} -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-format -style=${CLANGFORMAT_INPUT_DIR}/.clang-format -i {} \;
+find ${CLANGFORMAT_INPUT_DIR} -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-format -style=file -i {} \;
 
 unset -v CLANGFORMAT_INPUT_DIR

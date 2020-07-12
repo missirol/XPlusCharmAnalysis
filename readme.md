@@ -78,6 +78,9 @@ can be executed, from any directory, by typing
 or
 [`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks),
 respectively.
+Each of these commands may apply changes to the source code;
+afterwards, these can be inspected (for example, with `git diff`)
+and possibly committed.
 
 At present, the files `.clang-format` and `.clang-tidy`
 (which define the format rules and code checks applied to the source code)

@@ -1,7 +1,9 @@
 ### Software Tools for *X+c* Analyses
 
 * [Setup](#setup)
-* [Instructions](#instructions)
+* [A Working Example](#a-working-example)
+* [Proposing Updates](#proposing-updates)
+  * [Code format and static checks](#code-format-and-static-checks)
 * [Miscellanea](#miscellanea)
 
 ----------
@@ -72,7 +74,7 @@ both scripts can be executed, from any directory, as follows:
  * code formatting:
    ```
    xpc_code-format
-   ```,
+   ```
  * code checks:
    ```
    xpc_code-checks

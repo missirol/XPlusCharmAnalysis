@@ -62,8 +62,16 @@ for example with the following command:
 ```
 find ${CMSSW_BASE}/src/XPlusCharmAnalysis -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-format -style=${CMSSW_BASE}/src/XPlusCharmAnalysis/.clang-format -i {} \;
 ```
-At present, the file `.clang-format` in this repository corresponds to the one used in
-[cms-sw/cmssw](https://github.com/cms-sw/cmssw/blob/master/.clang-format).
+Additionally, a set of standard code checks can be applied using `clang-tidy`,
+for example with the following command:
+```
+find ${CMSSW_BASE}/src/XPlusCharmAnalysis -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-tidy {} -- -x c++ -std=c++2a -I${CMSSW_BASE}/src -I${ROOTSYS}/include \;
+```
+At present, the files `.clang-format` and `.clang-tidy`
+in this repository correspond to the one used in
+the central CMSSW repository
+[[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)
+[[.clang-tidy]](https://github.com/cms-sw/cmssw/blob/master/.clang-tidy).
 
 ----------
 

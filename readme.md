@@ -57,17 +57,30 @@ to the relevant branch.
 Before submitting a PR,
 please make sure that the code compiles, unit tests pass,
 and the code is properly formatted.
-To format the source code, run `clang-format` on the files in the repository,
-for example with the following command:
-```
-find ${CMSSW_BASE}/src/XPlusCharmAnalysis -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-format -style=${CMSSW_BASE}/src/XPlusCharmAnalysis/.clang-format -i {} \;
-```
-Additionally, a set of standard code checks can be applied using `clang-tidy`,
-for example with the following command:
-```
-find ${CMSSW_BASE}/src/XPlusCharmAnalysis -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-tidy {} -- -x c++ -std=c++2a -I${CMSSW_BASE}/src -I${ROOTSYS}/include \;
-```
+
+#### Code format and static checks
+
+The script in
+[`Core/scripts/xpc_code-format`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-format)
+can be used to format the c++ source code of this repository with `clang-format`.
+In addition, a set of standard code checks can be applied with the script in
+[`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks),
+which makes use of `clang-tidy`.
+
+After building the CMSSW area with `scram`,
+both the
+[`Core/scripts/xpc_code-format`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-format)
+and
+[`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks)
+scripts
+can be executed, from any directory, by typing
+[`Core/scripts/xpc_code-format`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-format),
+or
+[`Core/scripts/xpc_code-checks`](https://github.com/missirol/XPlusCharmAnalysis/blob/master/Core/scripts/xpc_code-checks),
+respectively.
+
 At present, the files `.clang-format` and `.clang-tidy`
+(which define the format rules and code checks applied to the source code)
 in this repository correspond to the one used in
 the central CMSSW repository
 [[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)

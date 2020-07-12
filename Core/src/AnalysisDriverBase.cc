@@ -14,67 +14,102 @@ AnalysisDriverBase::AnalysisDriverBase(const std::string& tfile, const std::stri
 
 int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::string& ttree){
 
-  theFile_.reset(new TFile(tfile.c_str()));
-  if((theFile_.get() == nullptr) || theFile_->IsZombie()){
+  theFile_ = TFile::Open(tfile.c_str());
+  if((theFile_ == nullptr) || theFile_->IsZombie()){
     return 1;
   }
 
-  theReader_.reset(new TTreeReader(ttree.c_str(), theFile_.get()));
+  theReader_.reset(new TTreeReader(ttree.c_str(), theFile_));
   if((theReader_.get() == nullptr) || (theReader_->GetTree() == nullptr)){
     throw std::runtime_error("AnalysisDriverBase::AnalysisDriverBase -- invalid TTreeReader");
   }
 
   map_TTreeReaderValues_.clear();
+  map_TTreeReaderArrays_.clear();
 
   auto iter = theReader_->GetTree()->GetIteratorOnAllLeaves();
   TLeaf* leaf(nullptr);
   while((leaf = ((TLeaf*) iter->Next()))){
-    const std::string type(leaf->GetTypeName());
+    std::string const type(leaf->GetTypeName());
 
-    if(type == "UChar_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned char>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "Bool_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<bool>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "UInt_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned int>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "Int_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<int>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "Float_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<float>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "Double_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<double>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "Long64_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<long long>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "ULong64_t"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned long long>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "vector<bool>"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<bool>>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "vector<unsigned int>"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<unsigned int>>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "vector<int>"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<int>>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "vector<float>"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<float>>>(*theReader_, leaf->GetName())));
-    }
-    else if(type == "vector<double>"){
-      map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<double>>>(*theReader_, leaf->GetName())));
+    if(leaf->GetLeafCount() != nullptr){
+      if(type == "UChar_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<unsigned char>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Bool_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<bool>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "UInt_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<unsigned int>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Int_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<int>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Float_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<float>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Double_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<double>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Long64_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<long long>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "ULong64_t"){
+        map_TTreeReaderArrays_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderArray<unsigned long long>>(*theReader_, leaf->GetName())));
+      }
+      else {
+        std::ostringstream ss_str;
+        ss_str << "AnalysisDriverBase::setInputTTree(\"" << tfile << "\", \"" << ttree
+               << "\") -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
+        throw std::runtime_error(ss_str.str());
+      }
     }
     else {
-      std::ostringstream ss_str;
-      ss_str << "AnalysisDriverBase::setInputTTree(\"" << tfile << "\", \"" << ttree
-             << "\") -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
-      throw std::runtime_error(ss_str.str());
+      if(type == "UChar_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned char>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Bool_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<bool>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "UInt_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned int>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Int_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<int>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Float_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<float>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Double_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<double>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "Long64_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<long long>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "ULong64_t"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<unsigned long long>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "vector<bool>"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<bool>>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "vector<unsigned int>"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<unsigned int>>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "vector<int>"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<int>>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "vector<float>"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<float>>>(*theReader_, leaf->GetName())));
+      }
+      else if(type == "vector<double>"){
+        map_TTreeReaderValues_.insert(std::make_pair(leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<double>>>(*theReader_, leaf->GetName())));
+      }
+      else {
+        std::ostringstream ss_str;
+        ss_str << "AnalysisDriverBase::setInputTTree(\"" << tfile << "\", \"" << ttree
+               << "\") -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
+        throw std::runtime_error(ss_str.str());
+      }
     }
   }
 
@@ -88,7 +123,6 @@ void AnalysisDriverBase::process(const Long64_t firstEntry, const Long64_t maxEn
   }
   else {
     if(maxEntries != 0){
-
       auto const totalEntries((maxEntries >= 0) ? maxEntries : theReader_->GetEntries(true));
       auto const lastEntry(firstEntry + totalEntries - 1);
 

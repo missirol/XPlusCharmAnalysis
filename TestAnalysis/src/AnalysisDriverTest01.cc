@@ -33,33 +33,26 @@ void AnalysisDriverTest01::analyze(){
 
 void AnalysisDriverTest01::printMuons(const std::string& collectionName, const float minPt){
 
-  auto const nMuons(this->value<uint>("n"+collectionName));
+  auto const nMuon(*value_ptr<uint>("n"+collectionName, true));
+  auto const* Muon_pt(array_ptr<float>(collectionName+"_pt", true));
+  auto const* Muon_eta(array_ptr<float>(collectionName+"_eta", true));
+  auto const* Muon_phi(array_ptr<float>(collectionName+"_phi", true));
+  auto const* Muon_mass(array_ptr<float>(collectionName+"_mass", true));
 
-  auto const* v_pt(this->value_ptr<float>(collectionName+"_pt"));
-  auto const* v_eta(this->value_ptr<float>(collectionName+"_eta"));
-  auto const* v_phi(this->value_ptr<float>(collectionName+"_phi"));
-  auto const* v_mass(this->value_ptr<float>(collectionName+"_mass"));
-
-  if(not (v_pt and v_eta and v_phi and v_mass)){
-    if(verbosity_ >= 0){
-      std::cout << "AnalysisDriverTest01::printMuons(\"" << collectionName << "\", " << minPt << ") -- "
-                << "branches not available, at least one address is null (pt=" << v_pt << ", eta=" << v_eta
-                << ", phi=" << v_phi << ", mass=" << v_mass << ") -> histograms will not be filled" << std::endl;
-    }
-    return;
-  }
+  auto const run(*value_ptr<uint>("run", true));
+  auto const luminosityBlock(*value_ptr<uint>("luminosityBlock", true));
+  auto const event(*value_ptr<unsigned long long>("event", true));
 
   std::ostringstream oss;
-  oss << "----- Run:LuminosityBlock:Event = " << this->value<uint>("run") << ":"
-      << this->value<uint>("luminosityBlock") << ":" << this->value<unsigned long long>("event")
-      << std::endl;
-  for(size_t muonIdx=0; muonIdx<nMuons; ++muonIdx){
-    if(v_pt[muonIdx] > muonPt_min_){
-      oss << "Muon #" << muonIdx << ": pt=" << v_pt[muonIdx]
-        << ", eta=" << v_eta[muonIdx]
-        << ", phi=" << v_phi[muonIdx]
-        << ", mass=" << v_mass[muonIdx]
-        << std::endl;
+  oss << "----- Run:LuminosityBlock:Event = " << run << ":" << luminosityBlock << ":" << event << std::endl;
+  for(size_t muonIdx=0; muonIdx<nMuon; ++muonIdx){
+    if(Muon_pt->At(muonIdx) > muonPt_min_){
+      oss << "Muon #" << muonIdx
+          << ": pt=" << Muon_pt->At(muonIdx)
+          << ", eta=" << Muon_eta->At(muonIdx)
+          << ", phi=" << Muon_phi->At(muonIdx)
+          << ", mass=" << Muon_mass->At(muonIdx)
+          << std::endl;
     }
   }
   oss << "------------------------------------------------" << std::endl;

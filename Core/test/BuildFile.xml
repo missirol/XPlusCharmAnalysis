@@ -1,0 +1,18 @@
+<environment>
+  <bin name="analysisDriverBase_t" file="analysisDriverBase_t.cc">
+    <use name="XPlusCharmAnalysis/Core"/>
+  </bin>
+  <bin name="treeReader1_t" file="treeReader1_t.cc">
+    <use name="rootgraphics"/>
+  </bin>
+  <bin name="treeReader2_t" file="treeReader2_t.cc">
+    <use name="rootgraphics"/>
+  </bin>
+<!--
+  <bin name="treeReaderFast_t" file="treeReaderFast_t.cc">
+    <flags REM_CXXFLAGS="-Werror=unused-variable"/>
+    <flags CXXFLAGS="-Wno-unused-variable"/>
+    <use name="rootgraphics"/>
+  </bin>
+-->
+</environment>

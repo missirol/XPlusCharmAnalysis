@@ -6,13 +6,14 @@
 #include <TTreeReader.h>
 #include <TTreeReaderArray.h>
 
-int main(int argc, char** argv){
-  if(argc == 2){
+int main(int argc, char** argv) {
+  if (argc == 2) {
     std::string const str(argv[1]);
-    if((str == "-h") or (str == "--help")){
+    if ((str == "-h") or (str == "--help")) {
       std::cout << "treeReader1_t";
       std::cout << " [maxEvents=10]";
-      std::cout << " [inputFilePath=root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root]";
+      std::cout << " [inputFilePath=root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/"
+                   "Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root]";
       std::cout << std::endl;
       return 0;
     }
@@ -21,7 +22,9 @@ int main(int argc, char** argv){
   auto t1(std::chrono::steady_clock::now());
 
   long long const maxEvents(argc > 1 ? std::stoll(argv[1]) : 10);
-  std::string const inputFilePath(argc > 2 ? std::string(argv[2]) : "root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root");
+  std::string const inputFilePath(argc > 2 ? std::string(argv[2])
+                                           : "root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/"
+                                             "Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root");
 
   auto* inputFile = TFile::Open(inputFilePath.c_str());
   if ((not inputFile) || inputFile->IsZombie()) {
@@ -46,14 +49,14 @@ int main(int argc, char** argv){
   auto t2(std::chrono::steady_clock::now());
   long long eventsProcessed(0);
   while (treeReader.Next()) {
-    if((maxEvents >= 0) and (maxEvents < eventsProcessed)){
+    if ((maxEvents >= 0) and (maxEvents < eventsProcessed)) {
       break;
     }
     ++eventsProcessed;
 
     auto const nMuons(*nMuon);
 
-    for(size_t muonIdx=0; muonIdx<nMuons; ++muonIdx){
+    for (size_t muonIdx = 0; muonIdx < nMuons; ++muonIdx) {
       assert(Muon_pt.At(muonIdx) > -100.);
       assert(Muon_eta.At(muonIdx) > -100.);
       assert(Muon_phi.At(muonIdx) > -100.);
@@ -62,7 +65,7 @@ int main(int argc, char** argv){
 
     auto const nJets(*nJet);
 
-    for(size_t jetIdx=0; jetIdx<nJets; ++jetIdx){
+    for (size_t jetIdx = 0; jetIdx < nJets; ++jetIdx) {
       assert(Jet_pt.At(jetIdx) > -100.);
       assert(Jet_eta.At(jetIdx) > -100.);
       assert(Jet_phi.At(jetIdx) > -100.);
@@ -73,9 +76,9 @@ int main(int argc, char** argv){
   std::cout << "--------------------------------\n";
 
   auto t3(std::chrono::steady_clock::now());
-  std::chrono::duration<double> time_diff1(t2-t1);
-  std::chrono::duration<double> time_diff2(t3-t2);
-  std::chrono::duration<double> time_diff3(t3-t1);
+  std::chrono::duration<double> time_diff1(t2 - t1);
+  std::chrono::duration<double> time_diff2(t3 - t2);
+  std::chrono::duration<double> time_diff3(t3 - t1);
 
   std::cout << "Time - Setup and Remote Data Access = " << time_diff1.count() << "s\n";
   std::cout << "Time - Analysis of " << eventsProcessed << " Events = " << time_diff2.count() << "s\n";

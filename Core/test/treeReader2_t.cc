@@ -7,13 +7,14 @@
 #include <TTreeReader.h>
 #include <TTreeReaderArray.h>
 
-int main(int argc, char** argv){
-  if(argc == 2){
+int main(int argc, char** argv) {
+  if (argc == 2) {
     std::string const str(argv[1]);
-    if((str == "-h") or (str == "--help")){
+    if ((str == "-h") or (str == "--help")) {
       std::cout << "treeReader2_t";
       std::cout << " [maxEvents=10]";
-      std::cout << " [inputFilePath=root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root]";
+      std::cout << " [inputFilePath=root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/"
+                   "Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root]";
       std::cout << std::endl;
       return 0;
     }
@@ -22,7 +23,9 @@ int main(int argc, char** argv){
   auto t1(std::chrono::steady_clock::now());
 
   long long const maxEvents(argc > 1 ? std::stoll(argv[1]) : 10);
-  std::string const inputFilePath(argc > 2 ? std::string(argv[2]) : "root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root");
+  std::string const inputFilePath(argc > 2 ? std::string(argv[2])
+                                           : "root://cms-xrd-global.cern.ch//store/data/Run2016D/SingleMuon/NANOAOD/"
+                                             "Nano1June2019-v1/40000/09A9474C-D502-7446-940B-129D9F56B01B.root");
 
   auto* inputFile = TFile::Open(inputFilePath.c_str());
   if ((not inputFile) || inputFile->IsZombie()) {
@@ -51,7 +54,7 @@ int main(int argc, char** argv){
   auto t2(std::chrono::steady_clock::now());
   long long eventsProcessed(0);
   while (treeReader.Next()) {
-    if((maxEvents >= 0) and (maxEvents < eventsProcessed)){
+    if ((maxEvents >= 0) and (maxEvents < eventsProcessed)) {
       break;
     }
     ++eventsProcessed;
@@ -62,18 +65,18 @@ int main(int argc, char** argv){
     auto* const Muon_phi = dynamic_cast<TTreeReaderArray<float>*>(mapTRA.at("Muon_phi").get());
     auto* const Muon_mass = dynamic_cast<TTreeReaderArray<float>*>(mapTRA.at("Muon_mass").get());
 
-    if(not (nMuon_p and Muon_pt and Muon_eta and Muon_phi and Muon_mass)){
+    if (not(nMuon_p and Muon_pt and Muon_eta and Muon_phi and Muon_mass)) {
       throw;
     }
 
     uint const nMuons(*(nMuon_p->Get()));
 
-    for(size_t muonIdx=0; muonIdx<nMuons; ++muonIdx){
+    for (size_t muonIdx = 0; muonIdx < nMuons; ++muonIdx) {
       assert(Muon_pt->At(muonIdx) > -100.);
       assert(Muon_eta->At(muonIdx) > -100.);
       assert(Muon_phi->At(muonIdx) > -100.);
       assert(Muon_mass->At(muonIdx) > -100.);
-//    std::cout << muonIdx << " " << Muon_pt->At(muonIdx) << std::endl;
+      //    std::cout << muonIdx << " " << Muon_pt->At(muonIdx) << std::endl;
     }
 
     auto* const nJet_p = dynamic_cast<TTreeReaderValue<uint>*>(mapTRV.at("nJet").get());
@@ -82,27 +85,27 @@ int main(int argc, char** argv){
     auto* const Jet_phi = dynamic_cast<TTreeReaderArray<float>*>(mapTRA.at("Jet_phi").get());
     auto* const Jet_mass = dynamic_cast<TTreeReaderArray<float>*>(mapTRA.at("Jet_mass").get());
 
-    if(not (nJet_p and Jet_pt and Jet_eta and Jet_phi and Jet_mass)){
+    if (not(nJet_p and Jet_pt and Jet_eta and Jet_phi and Jet_mass)) {
       throw;
     }
 
     uint const nJets(*(nJet_p->Get()));
 
-    for(size_t jetIdx=0; jetIdx<nJets; ++jetIdx){
+    for (size_t jetIdx = 0; jetIdx < nJets; ++jetIdx) {
       assert(Jet_pt->At(jetIdx) > -100.);
       assert(Jet_eta->At(jetIdx) > -100.);
       assert(Jet_phi->At(jetIdx) > -100.);
       assert(Jet_mass->At(jetIdx) > -100.);
-//    std::cout << jetIdx << " " << Jet_pt->At(jetIdx) << std::endl;
+      //    std::cout << jetIdx << " " << Jet_pt->At(jetIdx) << std::endl;
     }
   }
 
   std::cout << "--------------------------------\n";
 
   auto t3(std::chrono::steady_clock::now());
-  std::chrono::duration<double> time_diff1(t2-t1);
-  std::chrono::duration<double> time_diff2(t3-t2);
-  std::chrono::duration<double> time_diff3(t3-t1);
+  std::chrono::duration<double> time_diff1(t2 - t1);
+  std::chrono::duration<double> time_diff2(t3 - t2);
+  std::chrono::duration<double> time_diff3(t3 - t1);
 
   std::cout << "Time - Setup and Remote Data Access = " << time_diff1.count() << "s\n";
   std::cout << "Time - Analysis of " << eventsProcessed << " Events = " << time_diff2.count() << "s\n";

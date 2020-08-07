@@ -1,0 +1,9 @@
+*~
+MG5_*
+output_*/
+*.tar.*
+genproductions/
+CMSSW_*_*_*/
+*.root
+*.xml
+HPlusCharm-GEN_1_cfg.py

@@ -1,11 +1,11 @@
 #*********************************************************************
 # Tag name for the run (one word)                                    *
 #*********************************************************************
-  tag_1     = run_tag ! name of the run
+  tag_1   = run_tag ! name of the run
 #*********************************************************************
 # Run to generate the grid pack                                      *
 #*********************************************************************
-  .false.   = gridpack  !True = setting up the grid pack
+  .false. = gridpack  !True = setting up the grid pack
 #*********************************************************************
 # Number of events and rnd seed                                      *
 # Warning: Do not generate more than 1M events in a single run       *
@@ -18,62 +18,62 @@
 # lpp: 0=No PDF, 1=proton, -1=antiproton, 2=photon from proton,      *
 #                                         3=photon from electron     *
 #*********************************************************************
-        1   = lpp1    ! beam 1 type
-        1   = lpp2    ! beam 2 type
-     6500   = ebeam1  ! beam 1 total energy in GeV
-     6500   = ebeam2  ! beam 2 total energy in GeV
+       1 = lpp1    ! beam 1 type
+       1 = lpp2    ! beam 2 type
+    6500 = ebeam1  ! beam 1 total energy in GeV
+    6500 = ebeam2  ! beam 2 total energy in GeV
 #*********************************************************************
 # Beam polarization from -100 (left-handed) to 100 (right-handed)    *
 #*********************************************************************
-        0   = polbeam1 ! beam polarization for beam 1
-        0   = polbeam2 ! beam polarization for beam 2
+       0 = polbeam1 ! beam polarization for beam 1
+       0 = polbeam2 ! beam polarization for beam 2
 #*********************************************************************
 # PDF CHOICE: this automatically fixes also alpha_s and its evol.    *
 #*********************************************************************
-  'lhapdf'              = pdlabel     ! PDF set
-  $DEFAULT_PDF_SETS     = lhaid    ! if pdlabel=lhapdf, this is the lhapdf number
-  $DEFAULT_PDF_MEMBERS  = reweight_PDF
+  'lhapdf'             = pdlabel  ! PDF set
+  $DEFAULT_PDF_SETS    = lhaid    ! if pdlabel=lhapdf, this is the lhapdf number
+  $DEFAULT_PDF_MEMBERS = reweight_PDF
 #*********************************************************************
 # Renormalization and factorization scales                           *
 #*********************************************************************
- F        = fixed_ren_scale  ! if .true. use fixed ren scale
- F        = fixed_fac_scale  ! if .true. use fixed fac scale
- 91.1880  = scale            ! fixed ren scale
- 91.1880  = dsqrt_q2fact1    ! fixed fact scale for pdf1
- 91.1880  = dsqrt_q2fact2    ! fixed fact scale for pdf2
- 1        = scalefact        ! scale factor for event-by-event scales
+ F       = fixed_ren_scale  ! if .true. use fixed ren scale
+ F       = fixed_fac_scale  ! if .true. use fixed fac scale
+ 91.1880 = scale            ! fixed ren scale
+ 91.1880 = dsqrt_q2fact1    ! fixed fact scale for pdf1
+ 91.1880 = dsqrt_q2fact2    ! fixed fact scale for pdf2
+ 1       = scalefact        ! scale factor for event-by-event scales
 #*********************************************************************
-# Matching - Warning! ickkw > 1 is still beta
+# Matching - Warning! ickkw > 1 is still beta                        *
 #*********************************************************************
- 0        = ickkw            ! 0 no matching, 1 MLM, 2 CKKW matching
- 1        = highestmult      ! for ickkw=2, highest mult group
- 1        = ktscheme         ! for ickkw=1, 1 Durham kT, 2 Pythia pTE
- 1        = alpsfact         ! scale factor for QCD emission vx
- F        = chcluster        ! cluster only according to channel diag
- T        = pdfwgt           ! for ickkw=1, perform pdf reweighting
- 5        = asrwgtflavor     ! highest quark flavor for a_s reweight
- T        = clusinfo         ! include clustering tag in output
- 3.0      = lhe_version       ! Change the way clustering information pass to shower.        
+ 0       = ickkw            ! 0 no matching, 1 MLM, 2 CKKW matching
+ 1       = highestmult      ! for ickkw=2, highest mult group
+ 1       = ktscheme         ! for ickkw=1, 1 Durham kT, 2 Pythia pTE
+ 1       = alpsfact         ! scale factor for QCD emission vx
+ F       = chcluster        ! cluster only according to channel diag
+ T       = pdfwgt           ! for ickkw=1, perform pdf reweighting
+ 5       = asrwgtflavor     ! highest quark flavor for a_s reweight
+ T       = clusinfo         ! include clustering tag in output
+ 3.0     = lhe_version      ! Change the way clustering information pass to shower.        
 #*********************************************************************
-# Automatic ptj and mjj cuts if xqcut > 0
-# (turn off for VBF and single top processes)
-#**********************************************************
-   T  = auto_ptj_mjj  ! Automatic setting of ptj and mjj
-#**********************************************************
-# BW cutoff (M+/-bwcutoff*Gamma)
-#**********************************
-  15  = bwcutoff      ! (M+/-bwcutoff*Gamma)
-#**********************************************************
-# Apply pt/E/eta/dr/mij cuts on decay products or not
-# (note that etmiss/ptll/ptheavy/ht/sorted cuts always apply)
-#**********************************************************
-# Number of helicities to sum per event (0 = all helicities)
-# 0 gives more stable result, but longer run time (needed for
-# long decay chains e.g.).
-# Use >=2 if most helicities contribute, e.g. pure QCD.
-#*************************************************************
-   0  = nhel   ! Number of helicities used per event
-#*************************************************************
+# Automatic ptj and mjj cuts if xqcut > 0                            *
+# (turn off for VBF and single top processes)                        *
+#*********************************************************************
+   T = auto_ptj_mjj  ! Automatic setting of ptj and mjj
+#*********************************************************************
+# BW cutoff (M+/-bwcutoff*Gamma)                                     *
+#*********************************************************************
+  15 = bwcutoff      ! (M+/-bwcutoff*Gamma)
+#*********************************************************************
+# Apply pt/E/eta/dr/mij cuts on decay products or not                *
+# (note that etmiss/ptll/ptheavy/ht/sorted cuts always apply)        *
+#*********************************************************************
+# Number of helicities to sum per event (0 = all helicities)         *
+# 0 gives more stable result, but longer run time (needed for        *
+# long decay chains e.g.).                                           *
+# Use >=2 if most helicities contribute, e.g. pure QCD.              *
+#*********************************************************************
+   0 = nhel   ! Number of helicities used per event                  *
+#*********************************************************************
 #
 #*******************
 # Standard Cuts
@@ -120,16 +120,16 @@
 #*********************************************************************
 # min and max DeltaR distance                                        *
 #*********************************************************************
- 0.4 = drjj    ! min distance between jets 
- 0   = drbb    ! min distance between b's 
- 0.0 = drll    ! min distance between leptons 
- 0.4 = draa    ! min distance between gammas 
- 0   = drbj    ! min distance between b and jet 
- 0.4 = draj    ! min distance between gamma and jet 
- 0.4 = drjl    ! min distance between jet and lepton 
- 0   = drab    ! min distance between gamma and b 
- 0   = drbl    ! min distance between b and lepton 
- 0.4 = dral    ! min distance between gamma and lepton 
+  0  = drjj    ! min distance between jets
+  0  = drbb    ! min distance between b's
+  0  = drll    ! min distance between leptons
+  0  = draa    ! min distance between gammas
+  0  = drbj    ! min distance between b and jet
+  0  = draj    ! min distance between gamma and jet
+  0  = drjl    ! min distance between jet and lepton
+  0  = drab    ! min distance between gamma and b
+  0  = drbl    ! min distance between b and lepton
+  0  = dral    ! min distance between gamma and lepton
  -1  = drjjmax ! max distance between jets
  -1  = drbbmax ! max distance between b's
  -1  = drllmax ! max distance between leptons
@@ -139,7 +139,7 @@
  -1  = drjlmax ! max distance between jet and lepton
  -1  = drabmax ! max distance between gamma and b
  -1  = drblmax ! max distance between b and lepton
- -1  = dralmax ! maxdistance between gamma and lepton
+ -1  = dralmax ! max distance between gamma and lepton
 #*********************************************************************
 # min and max invariant mass for pairs                               *
 # WARNING: for four lepton final state mmll cut require to have      *
@@ -211,8 +211,8 @@
 # when ptgmin=0, all the other parameters are ignored                *
 # when ptgmin>0, pta and draj are not going to be used               *
 #*********************************************************************
-   0 = ptgmin   ! Min photon transverse momentum
- 0.4 = R0gamma  ! Radius of isolation code
+   0 = ptgmin   ! min photon transverse momentum
+   0 = R0gamma  ! radius of isolation code
  1.0 = xn       ! n parameter of eq.(3.4) in hep-ph/9801442
  1.0 = epsgamma ! epsilon_gamma parameter of eq(3.4) in hep-ph/9801442
  .true. = isoEM ! isolate photons from EM energy (photons and leptons)

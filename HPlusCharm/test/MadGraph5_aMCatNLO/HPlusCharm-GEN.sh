@@ -1,7 +1,7 @@
 #!/bin/bash
 
-if [ $# -ne 1 ]; then
-  printf "%s\n" ">> missing command-line argument: path to gridpack"
+if [ $# -ne 2 ]; then
+  printf "%s\n" ">> missing command-line argument: (1) path to gridpack and (2) number of events"
   exit 1
 fi
 
@@ -9,7 +9,6 @@ if [ ! -f ${1} ]; then
   printf "%s\n" ">> invalid path to gridpack: ${1}"
   exit 1
 fi
-
 
 #REQUEST=HPlusCharm-GEN
 #wget --quiet -O request_fragment_check.py https://raw.githubusercontent.com/cms-sw/genproductions/master/bin/utils/request_fragment_check.py
@@ -50,9 +49,9 @@ sed -i "s|__GRIDPACK__|${1}|g" Configuration/GenProduction/python/HPlusCharm-GEN
 
 scram b
 cd ../../
-cmsDriver.py Configuration/GenProduction/python/HPlusCharm-GEN-fragment.py --fileout file:HPlusCharm-GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --python_filename HPlusCharm-GEN_1_cfg.py --no_exec --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands process.source.numberEventsInLuminosityBlock="cms.untracked.uint32(100)" -n 10 || exit $? ; 
+cmsDriver.py Configuration/GenProduction/python/HPlusCharm-GEN-fragment.py --fileout file:HPlusCharm-GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --python_filename HPlusCharm-GEN_1_cfg.py --no_exec --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands process.source.numberEventsInLuminosityBlock="cms.untracked.uint32(100)" -n ${2} || exit $? ; 
 cmsRun -e -j HPlusCharm-GEN_rt.xml HPlusCharm-GEN_1_cfg.py || exit $? ; 
-echo 10 events were ran
+echo ${2} events were ran
 
 # Parse values from HPlusCharm-GEN_rt.xml report
 totalEvents=$(grep -Po "(?<=<TotalEvents>)(\d*)(?=</TotalEvents>)" HPlusCharm-GEN_rt.xml | tail -n 1)

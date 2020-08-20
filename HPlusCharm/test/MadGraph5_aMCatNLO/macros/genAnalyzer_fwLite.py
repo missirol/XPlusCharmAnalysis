@@ -36,7 +36,7 @@ def create_histograms():
       'YC1',
       'YC2',
     ]:
-      binEdges_1d[dir_i+'/weight'] = [0.01*_tmp for _tmp in range(200+1)]
+      binEdges_1d[dir_i+'/weight'] = [-2+0.01*_tmp for _tmp in range(400+1)]
       binEdges_1d[dir_i+'/h125_isLastCopy_pt'] = [5*_tmp for _tmp in range(100+1)]
       binEdges_1d[dir_i+'/h125_isHardProcess_pt'] = [5*_tmp for _tmp in range(100+1)]
       binEdges_1d[dir_i+'/charm_isLastCopy_pt'] = [5*_tmp for _tmp in range(100+1)]

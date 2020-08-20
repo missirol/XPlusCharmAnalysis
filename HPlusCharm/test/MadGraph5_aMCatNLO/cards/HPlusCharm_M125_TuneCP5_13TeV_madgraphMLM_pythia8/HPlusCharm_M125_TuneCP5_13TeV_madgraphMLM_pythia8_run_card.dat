@@ -88,7 +88,6 @@
   0  = ptl       ! min pt for the charged leptons 
   0  = misset    ! min missing Et (sum of neutrino's momenta)
   0  = ptheavy   ! min pt for one heavy final state
-  0  = ptonium   ! min pt for the quarkonium states
  -1  = ptjmax    ! max pt for the jets
  -1  = ptbmax    ! max pt for the b
  -1  = ptamax    ! max pt for the photons
@@ -112,7 +111,6 @@
  -1  = etab     ! max rap for the b
  -1  = etaa     ! max rap for the photons 
  -1  = etal     ! max rap for the charged leptons 
- -1  = etaonium ! max rap for the quarkonium states
   0  = etajmin  ! min rap for the jets
   0  = etabmin  ! min rap for the b
   0  = etaamin  ! min rap for the photons

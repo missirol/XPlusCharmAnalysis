@@ -19,17 +19,17 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, co
 //     configuration of global parameters
 void AnalysisDriverTest01::init() {
   muonPt_min_ = 20.;
-  pt_cut_ = 20.;
+  pt_cut_ = 26.;
   eta_cut_ = 2.4;
- 
+/* 
   // create vectors for histogram bins
   std::vector<float> Jet_mass_binEdges;
   for(int i=0; i<101; ++i){
      Jet_mass_binEdges.push_back((float)i);
   }
-
+*/
   std::vector<float> muon_muon_mass_binEdges;
-  for(int j=0; j<101; ++j){
+  for(int j=0; j<111; ++j){
      muon_muon_mass_binEdges.push_back((float)j);
   }
 
@@ -37,46 +37,33 @@ void AnalysisDriverTest01::init() {
   addTH1D("eventsProcessed", {0, 1});
   //addTH1D("Jet_mass", Jet_mass_binEdges);
   //std::cout << "number of bins in Jet mass histogram: " << H1("Jet_mass")->GetSize() << std::endl;
-
-  std::cout << "add muon histogram" << std::endl;
-  addTH1D("muon_muon_mass", muon_muon_mass_binEdges);
-  std::cout << "\033[32m" << "number of entries in muon muon mass historgram: " << H1("muon_muon_mass")->GetEntries() << "\033[0m" << std::endl;
-  std::cout << "added muon histogram" << std::endl;
-  H1("muon_muon_mass")->SetTitle("Mass of two muons of opposite charge");
-  H1("muon_muon_mass")->GetXaxis()->SetTitle("Mass /(GeV/c^2)");
-  H1("muon_muon_mass")->GetYaxis()->SetTitle("Entries");
-  H1("muon_muon_mass")->SetMarkerStyle(7);
-  
-  std::cout << "add muon histogram with isolation requirement" << std::endl;
-  addTH1D("muon_muon_mass_iso", muon_muon_mass_binEdges);
-  std::cout << "\033[32m" << "number of entries in muon muon mass with iso historgram: " << H1("muon_muon_mass_iso")->GetEntries() << "\033[0m" << std::endl;
-  std::cout << "added muon histogram" << std::endl;
-  H1("muon_muon_mass")->SetTitle("Mass of two isolated muons of opposite charge");
-  H1("muon_muon_mass")->GetXaxis()->SetTitle("Mass /(GeV/c^2)");
-  H1("muon_muon_mass")->GetYaxis()->SetTitle("Entries");
-  H1("muon_muon_mass")->SetMarkerStyle(7);
-
-  std::cout << "add muon histogram with isolation requirement" << std::endl;
-  addTH1D("muon_muon_mass_not_iso", muon_muon_mass_binEdges);
-  std::cout << "\033[32m" << "number of entries in muon muon mass with not iso historgram: " << H1("muon_muon_mass_not_iso")->GetEntries() << "\033[0m" << std::endl;
-  std::cout << "added muon histogram" << std::endl;
-  H1("muon_muon_mass")->SetTitle("Mass of two muons of opposite charge, at least one muon is not isolated");
-  H1("muon_muon_mass")->GetXaxis()->SetTitle("Mass /(GeV/c^2)");
-  H1("muon_muon_mass")->GetYaxis()->SetTitle("Entries");
-  H1("muon_muon_mass")->SetMarkerStyle(7);
+  //
+  // histograms: muons and electrons
+  const unsigned num_histos = 6;
+  std::string lept_histo_list[num_histos] = { "Muon_Muon_mass", "Muon_Muon_mass_iso", "Muon_Muon_mass_not_iso", "Electron_Electron_mass", "Electron_Electron_mass_iso", "Electron_Electron_mass_not_iso" };
+  for(size_t histo = 0 ; histo < num_histos; ++histo) {
+    addTH1D(lept_histo_list[histo], muon_muon_mass_binEdges);
+    //H1(lept_histo_list[histo])->SetTitle(lept_histo_list[histo]);
+    //H1(lept_histo_list[histo])->SetTitle("Mass of two leptons of opposite charge (" + lept_histo_list[histo] + ")");
+    H1(lept_histo_list[histo])->GetXaxis()->SetTitle("Mass /(GeV/c^2)");
+    H1(lept_histo_list[histo])->GetYaxis()->SetTitle("Entries");
+    H1(lept_histo_list[histo])->SetMarkerStyle(7);
+  }
 }
 
 // event analysis: function executed inside the event loop
 void AnalysisDriverTest01::analyze() {
   std::ostringstream oss;
-  oss << "starting event loop" << std::endl;
+  //oss << "starting event loop" << std::endl;
   H1("eventsProcessed")->Fill(0.5, 1.);
 
   std::cout << oss.str();
 
   // printMuons("Muon", muonPt_min_);
+  // printMuons("Electron", muonPt_min_);
   // jet_mass("Jet");
-  di_muon_mass("Muon", pt_cut_, eta_cut_);
+  di_lepton_mass("Muon", pt_cut_, eta_cut_);
+  di_lepton_mass("Electron", pt_cut_, eta_cut_);
 }
 
 void AnalysisDriverTest01::printMuons(const std::string& collectionName, const float minPt) {
@@ -119,55 +106,55 @@ void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
 
 
 
-void AnalysisDriverTest01::di_muon_mass(const std::string& collectionName, const float pt_cut, const float eta_cut) {
+void AnalysisDriverTest01::di_lepton_mass(const std::string& collectionName, const float pt_cut, const float eta_cut) {
   std::ostringstream oss;
   // # plot mass distribution of two muons
   // ## requirements muon1:
-  //    * pt > 20 and eta < 2.1
+  //    * pt > pt_cut and eta < eta_cut
   // ## requirements muon2:
   //    * muon2 is not muon1
   //    * muon2 charge must be opposite to muon1 charge
-  //    * pt > 20 and eta < 2.1
-  // ## get four-momenta of both muon
-  // ## sum these four-momenta
-  // ## get the mass of this sum
+  //    * pt > pt_cut and eta < eta_cut
+  // ## calc the invatiant mass of these leptons
   // ## fill the histogram with this mass
+  // ## add isolation criteria to both leptons
   //oss << "loading branches" << std::endl;
-  auto const di_nMuon(*value_ptr<uint>("n" + collectionName, true));
-  //oss << "loaded nMuon" << std::endl;
-  if(di_nMuon > 1) { // skip if there are not at least two muons in this event
-    auto const* di_Muon_pt(array_ptr<float>(collectionName + "_pt", true));
-    //oss << "loaded Muon_pt array" << std::endl;
-    auto const* di_Muon_eta(array_ptr<float>(collectionName + "_eta", true));
-    //oss << "loaded Muon_eta array" << std::endl;
-    auto const* di_Muon_phi(array_ptr<float>(collectionName + "_phi", true));
-    //oss << "loaded Muon_phi array" << std::endl;
-    auto const* di_Muon_charge(array_ptr<int>(collectionName + "_charge", true));
-    //oss << "loaded Muon_charge array" << std::endl;
-    auto const* di_Muon_pfRelIso04(array_ptr<float>(collectionName + "_pfRelIso04_all", true));
-    //oss << "branches loaded" << std::endl;
-    //oss << "start muon selection" << std::endl;
-    for (size_t muon1_Idx = 0; muon1_Idx < di_nMuon; ++muon1_Idx) {
-      if(di_Muon_pt->At(muon1_Idx) > pt_cut && di_Muon_eta->At(muon1_Idx) < eta_cut) { // pt and eta cut on muon1
-        for (size_t muon2_Idx = muon1_Idx + 1; muon2_Idx < di_nMuon; ++muon2_Idx) { // prevent double counting
-          if(di_Muon_charge->At(muon1_Idx) * di_Muon_charge->At(muon2_Idx) < 0) { // opposite charge
-            if(di_Muon_pt->At(muon2_Idx) > pt_cut && di_Muon_eta->At(muon2_Idx) < eta_cut) { // pt and eta cut on muon2
-              float invariant_mass_squared = 2 * di_Muon_pt->At(muon1_Idx) * di_Muon_pt->At(muon2_Idx) * (cosh(di_Muon_eta->At(muon1_Idx) - di_Muon_eta->At(muon2_Idx)) - cos(di_Muon_phi->At(muon1_Idx) - di_Muon_phi->At(muon2_Idx)));
-              H1("muon_muon_mass")->Fill(sqrt(invariant_mass_squared));
-              oss << "\033[32m" << "found muon muon event with mass: " << sqrt(invariant_mass_squared) << "\033[0m" << std::endl;
-              if(di_Muon_pfRelIso04->At(muon1_Idx) < (di_Muon_pt->At(muon1_Idx))*0.25 && di_Muon_pfRelIso04->At(muon2_Idx) < (di_Muon_pt->At(muon2_Idx))*0.25) { // isolation check for both muons
-              H1("muon_muon_mass_iso")->Fill(sqrt(invariant_mass_squared));
-              } else {
-              H1("muon_muon_mass_not_iso")->Fill(sqrt(invariant_mass_squared));
-              }
-            }
+  auto const di_nLept(*value_ptr<uint>("n" + collectionName, true));
+  if(di_nLept > 1) { // skip if there are not at least two muons in this event
+    //oss << "number leptons in event > 1" << std::endl;
+    auto const* di_Lept_pt(array_ptr<float>(collectionName + "_pt", true));
+    auto const* di_Lept_eta(array_ptr<float>(collectionName + "_eta", true));
+    auto const* di_Lept_phi(array_ptr<float>(collectionName + "_phi", true));
+    auto const* di_Lept_charge(array_ptr<int>(collectionName + "_charge", true));
+    std::string dRxX; 
+    if(collectionName == "Muon") {
+      dRxX = "4"; // use dR=0.4
+    } else {
+      dRxX = "3"; // use dR=0.3
+    }
+    auto const* di_Lept_pfRelIso(array_ptr<float>(collectionName + "_pfRelIso0" + dRxX + "_all", true)); // WARNING: dR is variable
+    for (size_t lept1_Idx = 0; lept1_Idx < di_nLept; ++lept1_Idx) {
+      for (size_t lept2_Idx = lept1_Idx + 1; lept2_Idx < di_nLept; ++lept2_Idx) { // prevent double counting
+        bool pt_cut_lept1 = abs(di_Lept_pt->At(lept1_Idx)) > pt_cut;
+        bool pt_cut_lept2 = abs(di_Lept_pt->At(lept2_Idx)) > pt_cut;
+        bool eta_cut_lept1 = abs(di_Lept_eta->At(lept1_Idx)) < eta_cut;
+        bool eta_cut_lept2 = abs(di_Lept_eta->At(lept2_Idx)) < eta_cut;
+        bool opposite_charge = di_Lept_charge->At(lept1_Idx) * di_Lept_charge->At(lept2_Idx) < 0;
+        bool isolation_lept1 = abs(di_Lept_pfRelIso->At(lept1_Idx)) < (abs(di_Lept_pt->At(lept1_Idx)))*0.25;
+        bool isolation_lept2 = abs(di_Lept_pfRelIso->At(lept2_Idx)) < (abs(di_Lept_pt->At(lept2_Idx)))*0.25;
+        if(pt_cut_lept1 && eta_cut_lept1 && pt_cut_lept2 && eta_cut_lept2 && opposite_charge) {
+          float invariant_mass_squared = 2 * di_Lept_pt->At(lept1_Idx) * di_Lept_pt->At(lept2_Idx) * (cosh(di_Lept_eta->At(lept1_Idx) - di_Lept_eta->At(lept2_Idx)) - cos(di_Lept_phi->At(lept1_Idx) - di_Lept_phi->At(lept2_Idx)));
+          H1(collectionName + "_" + collectionName + "_mass")->Fill(sqrt(invariant_mass_squared)); // requires a histogram with this name beeing added
+          oss << "\033[32m" << "found " + collectionName + " " + collectionName + " event with mass: " << sqrt(invariant_mass_squared) << "\033[0m" << std::endl;
+          if(isolation_lept1 && isolation_lept2) { // isolation check for both muons
+            H1(collectionName + "_" + collectionName + "_mass_iso")->Fill(sqrt(invariant_mass_squared));
+          } else {
+            H1(collectionName + "_" + collectionName + "_mass_not_iso")->Fill(sqrt(invariant_mass_squared));
           }
         }
       }
     }
-  } else {
-    //oss << "not an event with at least two muons" << std::endl;
   }
-
-  std::cout << oss.str();
+  //oss << "number leptons in event < 1" << std::endl;
+  std::cout << oss.str(); 
 }

@@ -24,7 +24,7 @@ protected:
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   void jet_mass(const std::string&);
-  void di_muon_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
+  void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
 };
 
 #endif

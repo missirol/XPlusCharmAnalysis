@@ -50,15 +50,19 @@ cat <<EOF > ${OUT_DIR}/HPlusCharm_generateProcesses.txt
 import model SM_Hgg_HC_UFO
 
 generate p p > h c SMHLOOP=1
+add process p p > h c~ SMHLOOP=1
 output ${OUTPRC_SUM}
 
 generate p p > h c SMHLOOP==1
+add process p p > h c~ SMHLOOP==1
 output ${OUTPRC_YC0}
 
 generate p p > h c SMHLOOP=1 SMHLOOP^2==1
+add process p p > h c~ SMHLOOP=1 SMHLOOP^2==1
 output ${OUTPRC_YC1}
 
 generate p p > h c SMHLOOP=0
+add process p p > h c~ SMHLOOP=0
 output ${OUTPRC_YC2}
 
 exit

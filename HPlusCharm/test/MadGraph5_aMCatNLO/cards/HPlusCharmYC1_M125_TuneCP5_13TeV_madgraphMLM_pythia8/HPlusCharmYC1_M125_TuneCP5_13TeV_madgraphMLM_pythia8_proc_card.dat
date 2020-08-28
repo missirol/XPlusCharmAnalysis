@@ -36,4 +36,5 @@ define l- = e- mu-
 define vl = ve vm vt
 define vl~ = ve~ vm~ vt~
 generate p p > h c SMHLOOP=1 SMHLOOP^2==1
+add process p p > h c~ SMHLOOP=1 SMHLOOP^2==1
 output HPlusCharmYC1_M125_TuneCP5_13TeV_madgraphMLM_pythia8

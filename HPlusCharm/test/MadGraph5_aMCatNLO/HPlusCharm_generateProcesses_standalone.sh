@@ -20,6 +20,11 @@ if [ -d ${OUT_DIR} ]; then
 fi
 
 if [ ! -d ${MG5_DIR} ]; then
+  if [ ! -f SM_Hgg_HC_UFO.tar.xz ];  then
+    printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
+    exit 1
+  fi
+
   printf "%s\n" ">> setting up MadGraph: ${MG5_DIR}"
   [ -f MG5_aMC_v2.6.7.tar.gz ] || (wget https://launchpad.net/mg5amcnlo/2.0/2.6.x/+download/MG5_aMC_v2.6.7.tar.gz)
   tar xzf MG5_aMC_v2.6.7.tar.gz
@@ -45,15 +50,19 @@ cat <<EOF > ${OUT_DIR}/HPlusCharm_generateProcesses.txt
 import model SM_Hgg_HC_UFO
 
 generate p p > h c SMHLOOP=1
+add process p p > h c~ SMHLOOP=1
 output ${OUTPRC_SUM}
 
 generate p p > h c SMHLOOP==1
+add process p p > h c~ SMHLOOP==1
 output ${OUTPRC_YC0}
 
 generate p p > h c SMHLOOP=1 SMHLOOP^2==1
+add process p p > h c~ SMHLOOP=1 SMHLOOP^2==1
 output ${OUTPRC_YC1}
 
 generate p p > h c SMHLOOP=0
+add process p p > h c~ SMHLOOP=0
 output ${OUTPRC_YC2}
 
 exit

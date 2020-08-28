@@ -20,6 +20,11 @@ if [ -d ${OUT_DIR} ]; then
 fi
 
 if [ ! -d ${MG5_DIR} ]; then
+  if [ ! -f SM_Hgg_HC_UFO.tar.xz ];  then
+    printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
+    exit 1
+  fi
+
   printf "%s\n" ">> setting up MadGraph: ${MG5_DIR}"
   [ -f MG5_aMC_v2.6.7.tar.gz ] || (wget https://launchpad.net/mg5amcnlo/2.0/2.6.x/+download/MG5_aMC_v2.6.7.tar.gz)
   tar xzf MG5_aMC_v2.6.7.tar.gz

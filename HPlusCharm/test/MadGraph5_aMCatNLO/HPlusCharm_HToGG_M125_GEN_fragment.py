@@ -22,10 +22,16 @@ generator = cms.EDFilter('Pythia8HadronizerFilter',
         pythia8CommonSettingsBlock,
         pythia8CP5SettingsBlock,
         pythia8PSweightsSettingsBlock,
+        processParameters = cms.vstring(
+            '25:m0 = 125',
+            '25:onMode = off', 
+            '25:onIfMatch = 22 22', 
+        ),
         parameterSets = cms.vstring(
             'pythia8CommonSettings',
             'pythia8CP5Settings',
             'pythia8PSweightsSettings',
+            'processParameters',
         )
     )
 )

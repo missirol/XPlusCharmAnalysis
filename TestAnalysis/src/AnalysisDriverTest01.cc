@@ -1,5 +1,6 @@
 #include <XPlusCharmAnalysis/TestAnalysis/interface/AnalysisDriverTest01.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
+#define _USE_MATH_DEFINES
 #include <cmath>
 
 AnalysisDriverTest01::AnalysisDriverTest01(const std::string& tfile,
@@ -279,8 +280,29 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
       }
     }
     // ### parameter plots ###
+    // theta = 2*arctan(exp(-eta)
+    // eta = -ln(tan(theta/2))
+    //
+    float theta(const float eta) { 
+      return (2 * arctan(exp(-1*eta)))
+    } 
+    float theta1 = theta(Lept_eta->At(lept1); // TODO define lept1 and lept2
+    float theta2 = theta(Lept_eta->At(lept2);
+    float thetaZ = (theta1 + theta2) % (2*M_PI);
+    float phiZ = (Lept_phi->At(lept1) + Lept_phi->At(lept2)) % (2*M_PI);
+
     if( has_requi_muon_pair ) {
-       
+      H1(channel + "_channel_Z_mass")->Fill(sqrt(invariant_mass_squared(di_Muon_pt->At(muon1_Idx), 
+                                                                        di_Muon_pt->At(muon2_Idx), 
+                                                                        di_Muon_eta->At(muon1_Idx),
+                                                                        di_Muon_eta->At(muon2_Idx),
+                                                                        di_Muon_phi->At(muon1_Idx),
+                                                                        di_Muon_phi->At(muon2_Idx))));
+      H1(channel + "_channel_Z_eta")->Fill(thetaZ);
+      H1(channel + "_channel_Z_phi")->Fill(phiZ);
+
+
+
     }
     if( has_requi_elec_pair ) {
     }

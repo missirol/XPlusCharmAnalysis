@@ -1,4 +1,5 @@
 #include <XPlusCharmAnalysis/TestAnalysis/interface/AnalysisDriverTest01.h>
+#include <XPlusCharmAnalysis/TestAnalysis/interface/Lepton_pair.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #define _USE_MATH_DEFINES
 #include <cmath>
@@ -11,9 +12,17 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& tfile,
   setInputTTree(tfile, ttree);
 }
 
-AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, const std::string& outputFileMode)
+AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, 
+                                           const std::string& outputFileMode)
     : AnalysisDriverBase(outputFilePath, outputFileMode) {}
 
+Lepton_pair::Lepton_pair(const std::string& collection,
+                         const int first_lepton,
+                         const int secon_lepton) {
+  collectionName = collection;
+  lepton1Idx = first_lepton;
+  lepton2Idx = secon_lepton;
+}
 // pre-event-loop initialization
 //   - actions prior to event loop, e.g.
 //     creation of output histograms/trees,

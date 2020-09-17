@@ -209,6 +209,93 @@ void AnalysisDriverTest01::di_lepton_mass(const std::string& collectionName, con
   std::cout << oss.str(); 
 }
 
+void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
+                                          const float muon_pt_leading, 
+                                          const float muon_pt_subleading, 
+                                          const float muon_eta, // default 2.4
+                                          const float muon_Z_margin, 
+                                          const float elec_iso_tightness, // not described in paper
+                                          const float elec_pt_leading, 
+                                          const float elec_pt_subleading, 
+                                          const float elec_eta, // default 2.4
+                                          const float elec_Z_margin) {
+  std::ostringstream oss;
+  auto const di_nMuon(*value_ptr<uint>("nMuon", true));
+  auto const di_nElec(*value_ptr<uint>("nElectron", true));
+  auto const di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24", true));
+  // auto const di_HLT_TkMuon(*value_ptr<uint>("HLT_IsoTkMu24", true)); // mentioned in paper but not in nanoAOD branches 
+  auto const di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
+  bool has_requi_muon_pair = false;
+  bool has_requi_elec_pair = false;
+
+  if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) {
+  } else {
+
+    // ### check offline muon pair requirements ###
+    if( di_nMuon > 1 ) {  
+      for (size_t muon1_Idx = 0; muon1_Idx < di_nMuon; ++muon1_Idx) {
+        for (size_t muon2_Idx = muon1_Idx + 1; muon2_Idx < di_nMuon; ++muon2_Idx) { // prevent double counting
+
+          Lepton_pair muon_pair ("Muon", muon1_Idx, muon2_Idx);
+
+          bool has_pt_leading_muon = (abs(muon_pair.lepton1pt) > muon_pt_leading) || (abs(muon_pair.lepton2pt) > muon_pt_leading); // one needs to meet this requirement
+          bool has_pt_subleading_muon = (abs(muon_pair.lepton1pt) > muon_pt_subleading) && (abs(muon_pair.lepton2pt) > muon_pt_subleading); // both need to meet this requirement
+          bool has_eta_cut_muon = (abs(di_Muon_eta->At(muon1_Idx)) < muon_eta) && (abs(di_Muon_eta->At(muon2_Idx)) < muon_eta); // both with eta cut
+          bool has_opposite_charge = muon_pair == 0;
+          bool has_iso_muon1 = abs(muon_pair.lepton1iso) < muon_iso_tightness;
+          bool has_iso_muon2 = abs(muon_pair.lepton2iso) < muon_iso_tightness;
+
+          if( has_iso_muon1 && has_iso_muon2 && has_opposite_charge && has_pt_leading_muon && has_pt_subleading_muon && has_eta_cut_muon) { // check muon isolation, charge and cuts 
+            if( abs(muon_pai.invariant_mass - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
+              has_requi_muon_pair = true;
+            }
+          }
+        }
+      }
+    }
+    // ### check offline electron requriements ###
+    if( di_nElec > 1 || has_requi_muon_pair == false) {
+      for (size_t elec1_Idx = 0; elec1_Idx < di_nElec; ++elec1_Idx) {
+        for (size_t elec2_Idx = elec1_Idx + 1; elec2_Idx < di_nElec; ++elec2_Idx) { // prevent double counting
+
+          Lepton_pair elec_pair ("Electron", elec1_Idx, elec2_Idx);
+
+          bool has_pt_leading_elec = (abs(elec_pair.lepton1pt) > elec_pt_leading) || (abs(elec_pair.lepton2pt) > elec_pt_leading); // one needs to meet this requirement
+          bool has_pt_subleading_elec = (abs(di_Elec_pt->At(elec1_Idx)) > elec_pt_subleading) && (abs(di_Elec_pt->At(elec2_Idx)) > elec_pt_subleading); // both need to meet this requirement
+          bool has_eta_cut_elec = (abs(di_Elec_eta->At(elec1_Idx)) < elec_eta) && (abs(di_Elec_eta->At(elec2_Idx)) < elec_eta); // both with eta cut
+          bool has_opposite_charge = di_Elec_charge->At(elec1_Idx) * di_Elec_charge->At(elec2_Idx) < 0;
+          bool has_iso_elec1 = abs(di_Elec_pfRelIso->At(elec1_Idx)) < elec_iso_tightness;
+          bool has_iso_elec2 = abs(di_Elec_pfRelIso->At(elec2_Idx)) < elec_iso_tightness;
+
+          if( has_iso_elec1 && has_iso_elec2 && has_opposite_charge && has_pt_leading_elec && has_pt_subleading_elec && has_eta_cut_elec ) { // check elec isolation, charge and cuts 
+            if( abs(elec_pair.invariant_mass - 91.) < elec_Z_margin ) { // check if mass is within a margin  arround Z-mass
+              has_requi_elec_pair = true;
+            }
+          }
+        }
+      }
+    }
+    // ### parameter plots ###
+
+    if( has_requi_muon_pair ) {
+      H1(channel + "_channel_Z_mass")->Fill(sqrt(invariant_mass_squared(di_Muon_pt->At(muon1_Idx), 
+                                                                        di_Muon_pt->At(muon2_Idx), 
+                                                                        di_Muon_eta->At(muon1_Idx),
+                                                                        di_Muon_eta->At(muon2_Idx),
+                                                                        di_Muon_phi->At(muon1_Idx),
+                                                                        di_Muon_phi->At(muon2_Idx))));
+      H1(channel + "_channel_Z_eta")->Fill(thetaZ);
+      H1(channel + "_channel_Z_phi")->Fill(phiZ);
+
+
+
+    }
+    if( has_requi_elec_pair ) {
+    }
+    // ### hadronic jet selection ###
+  }
+  std::cout << oss.str();
+}
 
 void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                                           const float muon_pt_leading, 

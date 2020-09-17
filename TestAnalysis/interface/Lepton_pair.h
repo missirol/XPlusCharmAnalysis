@@ -18,7 +18,18 @@ public:
   auto const* lepton2eta(array_ptr<float>(collectionName + "_eta", true)->At(lepton2Idx));
   auto const* lepton1phi(array_ptr<float>(collectionName + "_phi", true)->At(lepton1Idx));
   auto const* lepton2phi(array_ptr<float>(collectionName + "_phi", true)->At(lepton2Idx));
+  auto const* lepton1charge(array_ptr<int>(collectionName + "_charge", true)->At(lepton1Idx));
+  auto const* lepton2charge(array_ptr<int>(collectionName + "_charge", true)->At(lepton2Idx));
+  std::string iso_radius;
+  if(collectionName == "Muon") {
+    iso_radius = "04";
+  }else if (collectionName == "Electron") {
+    iso_radius = "03";
+  }
+  auto const* lepton1iso(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius + "_all", true)->At(lepton1Idx));
+  auto const* lepton2iso(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius + "_all", true)->At(lepton2Idx));
 //protected:
+  int charge() {return lepton1charge + lepton2charge}
   float invariant_mass() {return (sqrt(2 * lepton1pt * lepton2pt * (cosh(lepton1eta - lepton2eta) - cos(lepton1phi - lepton2phi))))}
   float phi() {return (lepton1phi + lepton2phi)%(2*M_PI)}
   // theta = 2*arctan(exp(-eta)

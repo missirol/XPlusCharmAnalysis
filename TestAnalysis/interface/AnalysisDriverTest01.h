@@ -21,10 +21,31 @@ protected:
   float muonPt_min_;
   float pt_cut_;
   float eta_cut_;
+  // ### paper requirements ###
+  float muon_iso_tightness_;
+  float muon_pt_leading_;
+  float muon_pt_subleading_;
+  float muon_eta_;
+  float muon_Z_margin_;
+  float elec_iso_tightness_;
+  float elec_pt_leading_;
+  float elec_pt_subleading_;
+  float elec_eta_;
+  float elec_Z_margin_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   void jet_mass(const std::string&);
   void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
+  void paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
+                      const float muon_pt_leading, // 26GeV
+                      const float muon_pt_subleading, // 10GeV
+                      const float muon_eta, // 2.4
+                      const float muon_Z_margin, // +- 20GeV arround Z mass
+                      const float elec_iso_tightness, // not described in paper
+                      const float elec_pt_leading, // 29GeV
+                      const float elec_pt_subleading,// 10GeV
+                      const float elec_eta, // 2.4
+                      const float elec_Z_margin); // +- 20GeV arround Z mass
 };
 
 #endif

@@ -12,32 +12,43 @@ class Lepton_pair : public AnalysisDriverBase {
   size_t lepton1Idx;
   size_t lepton2Idx;
 public:
-  auto const* lepton1pt( array_ptr<float>(collectionName + "_pt",  true)->At(lepton1Idx));
-  auto const* lepton2pt( array_ptr<float>(collectionName + "_pt",  true)->At(lepton2Idx));
-  auto const* lepton1eta(array_ptr<float>(collectionName + "_eta", true)->At(lepton1Idx));
-  auto const* lepton2eta(array_ptr<float>(collectionName + "_eta", true)->At(lepton2Idx));
-  auto const* lepton1phi(array_ptr<float>(collectionName + "_phi", true)->At(lepton1Idx));
-  auto const* lepton2phi(array_ptr<float>(collectionName + "_phi", true)->At(lepton2Idx));
-  auto const* lepton1charge(array_ptr<int>(collectionName + "_charge", true)->At(lepton1Idx));
-  auto const* lepton2charge(array_ptr<int>(collectionName + "_charge", true)->At(lepton2Idx));
-  std::string iso_radius;
-  if(collectionName == "Muon") {
-    iso_radius = "04";
-  }else if (collectionName == "Electron") {
-    iso_radius = "03";
+  Lepton_pair (std::string, const size_t, const size_t);
+  auto lepton1pt()    { auto const* a(array_ptr<float>(collectionName + "_pt",  true)) ; return (a->At(lepton1Idx)); }
+  auto lepton2pt()    { auto const* b(array_ptr<float>(collectionName + "_pt",  true)) ; return (b->At(lepton2Idx)); }
+  auto lepton1eta()   { auto const* c(array_ptr<float>(collectionName + "_eta", true)) ; return (c->At(lepton1Idx)); }
+  auto lepton2eta()   { auto const* d(array_ptr<float>(collectionName + "_eta", true)) ; return (d->At(lepton2Idx)); }
+  auto lepton1phi()   { auto const* e(array_ptr<float>(collectionName + "_phi", true)) ; return (e->At(lepton1Idx)); }
+  auto lepton2phi()   { auto const* f(array_ptr<float>(collectionName + "_phi", true)) ; return (f->At(lepton2Idx)); }
+  auto lepton1charge(){ auto const* g(array_ptr<int>(collectionName + "_charge", true)); return (g->At(lepton1Idx)); }
+  auto lepton2charge(){ auto const* h(array_ptr<int>(collectionName + "_charge", true)); return (h->At(lepton2Idx)); }
+  std::string iso_radius() {
+    if(collectionName == "Electron") { return "03"; }
+    else {return "04"; }
   }
-  auto const* lepton1iso(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius + "_all", true)->At(lepton1Idx));
-  auto const* lepton2iso(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius + "_all", true)->At(lepton2Idx));
+  auto lepton1iso() { auto const* k(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (k->At(lepton1Idx)); }
+  auto lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
 //protected:
-  int charge() {return lepton1charge + lepton2charge}
-  float invariant_mass() {return (sqrt(2 * lepton1pt * lepton2pt * (cosh(lepton1eta - lepton2eta) - cos(lepton1phi - lepton2phi))))}
-  float phi() {return (lepton1phi + lepton2phi)%(2*M_PI)}
+  int charge() { return lepton1charge() + lepton2charge(); }
+  float invariant_mass() { return (sqrt(2 * lepton1pt() * lepton2pt() * (cosh(lepton1eta() - lepton2eta()) - cos(lepton1phi() - lepton2phi())))); }
+  float phi() { 
+    float phi_temp(lepton1phi() + lepton2phi()); 
+    while( phi_temp > (2*M_PI)) {
+      phi_temp -= (2*M_PI);
+    }
+    return phi_temp;
+  }
   // theta = 2*arctan(exp(-eta)
   // eta = -ln(tan(theta/2))
-  float theta() {return (2 * atan(exp(-1 * lepton1eta)) + 2 * atan(exp(-1 * lepton2eta)))%(2 * M_PI)}
-  float eta() {return (-log(tan(theta()/2)))}
+  float theta() { 
+    float theta_temp(2 * atan(exp(-1 * lepton1eta())) + 2 * atan(exp(-1 * lepton2eta())));
+    while(theta_temp > (2 * M_PI)) {
+      theta_temp -= (2 * M_PI);
+    }
+    return theta_temp;
+  }
+  float eta() { return (-log(tan(theta()/2))); }
   // pt = sqrt( (pt1*cos(phi1)+pt2*cos(phi2))^2 + (pt1*sin(phi1)+pt2*sin(phi2))^2 )
-  float pt() {return sqrt( pow(lepton1pt * cos(lepton1phi) + lepton2pt * cos(lepton2phi), 2) + pow(lepton1pt * sin(lepton1phi) + lepton2pt * sin(lepton2phi),2) )}
+  float pt() { return sqrt( pow(lepton1pt() * cos(lepton1phi()) + lepton2pt() * cos(lepton2phi()), 2) + pow(lepton1pt() * sin(lepton1phi()) + lepton2pt() * sin(lepton2phi()),2) ); }
 };
 
 #endif

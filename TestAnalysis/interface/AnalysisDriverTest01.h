@@ -34,6 +34,7 @@ protected:
   float elec_Z_margin_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
+  std::vector<float> linspace(float, float, size_t );
   void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes

@@ -35,7 +35,7 @@ protected:
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   void jet_mass(const std::string&);
-  void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
+  //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                       const float muon_pt_leading, // 26GeV
                       const float muon_pt_subleading, // 10GeV

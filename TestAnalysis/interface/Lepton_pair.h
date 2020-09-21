@@ -1,5 +1,5 @@
-#ifndef XPlusCharmAnalysis_TestAnalysis_AnalysisDriverTest01_h
-#define XPlusCharmAnalysis_TestAnalysis_AnalysisDriverTest01_h
+#ifndef XPlusCharmAnalysis_TestAnalysis_Lepton_pair_h
+#define XPlusCharmAnalysis_TestAnalysis_Lepton_pair_h
 
 #include <vector>
 #define _USE_MATH_DEFINES
@@ -9,8 +9,8 @@
 
 class Lepton_pair : public AnalysisDriverBase {
   std::string collectionName;
-  int lepton1Idx;
-  int lepton2Idx;
+  size_t lepton1Idx;
+  size_t lepton2Idx;
 public:
   auto const* lepton1pt( array_ptr<float>(collectionName + "_pt",  true)->At(lepton1Idx));
   auto const* lepton2pt( array_ptr<float>(collectionName + "_pt",  true)->At(lepton2Idx));
@@ -34,8 +34,8 @@ public:
   float phi() {return (lepton1phi + lepton2phi)%(2*M_PI)}
   // theta = 2*arctan(exp(-eta)
   // eta = -ln(tan(theta/2))
-  float theta() {return (2 * arctan(exp(-1 * lepton1eta)) + 2 * arctan(exp(-1 * lepton2eta)))%(2 * M_PI)}
-  float eta() {return (-ln(tan(theta()/2)))}
+  float theta() {return (2 * atan(exp(-1 * lepton1eta)) + 2 * atan(exp(-1 * lepton2eta)))%(2 * M_PI)}
+  float eta() {return (-log(tan(theta()/2)))}
   // pt = sqrt( (pt1*cos(phi1)+pt2*cos(phi2))^2 + (pt1*sin(phi1)+pt2*sin(phi2))^2 )
   float pt() {return sqrt( pow(lepton1pt * cos(lepton1phi) + lepton2pt * cos(lepton2phi), 2) + pow(lepton1pt * sin(lepton1phi) + lepton2pt * sin(lepton2phi),2) )}
 };

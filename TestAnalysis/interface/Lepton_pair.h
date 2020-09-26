@@ -13,6 +13,7 @@ class Lepton_pair : public AnalysisDriverBase {
   size_t lepton2Idx;
 public:
   Lepton_pair (std::string, const size_t, const size_t);
+  ~Lepton_pair() override {}
   auto lepton1pt()    { auto const* a(array_ptr<float>(collectionName + "_pt",  true)) ; return (a->At(lepton1Idx)); }
   auto lepton2pt()    { auto const* b(array_ptr<float>(collectionName + "_pt",  true)) ; return (b->At(lepton2Idx)); }
   auto lepton1eta()   { auto const* c(array_ptr<float>(collectionName + "_eta", true)) ; return (c->At(lepton1Idx)); }

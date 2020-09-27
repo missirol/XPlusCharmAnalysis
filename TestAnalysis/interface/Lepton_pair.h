@@ -19,22 +19,35 @@ class Lepton_pair : public AnalysisDriverBase {
 public:
   Lepton_pair (std::string, const size_t, const size_t);
   ~Lepton_pair() override {}
-  auto lepton1pt()    { auto const* a(array_ptr<float>(collectionName + "_pt",  true)) ; return (a->At(lepton1Idx)); }
-  auto lepton2pt()    { auto const* b(array_ptr<float>(collectionName + "_pt",  true)) ; return (b->At(lepton2Idx)); }
-  auto lepton1eta()   { auto const* c(array_ptr<float>(collectionName + "_eta", true)) ; return (c->At(lepton1Idx)); }
-  auto lepton2eta()   { auto const* d(array_ptr<float>(collectionName + "_eta", true)) ; return (d->At(lepton2Idx)); }
-  auto lepton1phi()   { auto const* e(array_ptr<float>(collectionName + "_phi", true)) ; return (e->At(lepton1Idx)); }
-  auto lepton2phi()   { auto const* f(array_ptr<float>(collectionName + "_phi", true)) ; return (f->At(lepton2Idx)); }
-  auto lepton1charge(){ auto const* g(array_ptr<int>(collectionName + "_charge", true)); return (g->At(lepton1Idx)); }
-  auto lepton2charge(){ auto const* h(array_ptr<int>(collectionName + "_charge", true)); return (h->At(lepton2Idx)); }
+/*
+  float lepton1pt()    { auto const* a(array_ptr<float>(collectionName + "_pt",  true)) ; return (a->At(lepton1Idx)); }
+  float lepton2pt()    { auto const* b(array_ptr<float>(collectionName + "_pt",  true)) ; return (b->At(lepton2Idx)); }
+  float lepton1eta()   { auto const* c(array_ptr<float>(collectionName + "_eta", true)) ; return (c->At(lepton1Idx)); }
+  float lepton2eta()   { auto const* d(array_ptr<float>(collectionName + "_eta", true)) ; return (d->At(lepton2Idx)); }
+  float lepton1phi()   { auto const* e(array_ptr<float>(collectionName + "_phi", true)) ; return (e->At(lepton1Idx)); }
+  float lepton2phi()   { auto const* f(array_ptr<float>(collectionName + "_phi", true)) ; return (f->At(lepton2Idx)); }
+  int   lepton1charge(){ auto const* g(array_ptr<int>(collectionName + "_charge", true)); return (g->At(lepton1Idx)); }
+  int   lepton2charge(){ auto const* h(array_ptr<int>(collectionName + "_charge", true)); return (h->At(lepton2Idx)); }
   std::string iso_radius() {
     if(collectionName == "Electron") { return "03"; }
     else {return "04"; }
   }
-  auto lepton1iso() { auto const* k(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (k->At(lepton1Idx)); }
-  auto lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
-//protected:
+  float lepton1iso() { auto const* k(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (k->At(lepton1Idx)); }
+  float lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
   int charge() { return lepton1charge() + lepton2charge(); }
+*/
+  float lepton1pt()    ;
+  float lepton2pt()    ;
+  float lepton1eta()   ;
+  float lepton2eta()   ;
+  float lepton1phi()   ;
+  float lepton2phi()   ;
+  int   lepton1charge();
+  int   lepton2charge();
+  std::string iso_radius();
+  float lepton1iso() ;
+  float lepton2iso() ;
+  int charge() ; 
 
 
 
@@ -65,9 +78,18 @@ public:
 
 
   // ----- kinematic variables the root way ----- //
-  ROOT::Math::PtEtaPhiMVector lepton1p4(lepton1pt(), lepton1eta(), lepton1phi(), 0.1057);
-  ROOT::Math::PtEtaPhiMVector lepton2p4(lepton2pt(), lepton2eta(), lepton2phi(), 0.1057);
-  ROOT::Math::PtEtaPhiMVector p4(lepton1p4 + lepton2p4);
+
+  double l1pt =  lepton1pt(); 
+  double l2pt =  lepton2pt(); 
+  double l1eta = lepton1eta();
+  double l2eta = lepton2eta();
+  double l1phi = lepton1phi();
+  double l2phi = lepton2phi();
+  ROOT::Math::PtEtaPhiMVector lepton1p4;
+  //lepton1p4.SetCoordinates(l1pt, l1eta, l1phi, 0.1057);
+  ROOT::Math::PtEtaPhiMVector lepton2p4; 
+  //lepton2p4.SetCoordinates(l2pt, l2eta, l2phi, 0.1057);
+  ROOT::Math::PtEtaPhiMVector p4 = lepton1p4 + lepton2p4;
 
   float invariant_mass(){return p4.M();}
   float pt(){return p4.Pt();}

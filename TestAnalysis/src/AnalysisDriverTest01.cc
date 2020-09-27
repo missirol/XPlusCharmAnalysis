@@ -24,12 +24,33 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
 Lepton_pair::Lepton_pair(const std::string collection,
                          const size_t first_lepton,
                          const size_t secon_lepton) 
-: AnalysisDriverBase() {
+/*: AnalysisDriverBase()*/ {
   collectionName = collection;
   lepton1Idx = first_lepton;
   lepton2Idx = secon_lepton;
+
+
+
+
+  lepton1p4.SetCoordinates(l1pt, l1eta, l1phi, 0.1057);
+  lepton2p4.SetCoordinates(l2pt, l2eta, l2phi, 0.1057);
 }
 
+float Lepton_pair::lepton1pt()    {return (array_ptr<float>(collectionName + "_pt",  true)) ->At(lepton1Idx); }
+float Lepton_pair::lepton2pt()    {return (array_ptr<float>(collectionName + "_pt",  true)) ->At(lepton2Idx); }
+float Lepton_pair::lepton1eta()   {return (array_ptr<float>(collectionName + "_eta", true)) ->At(lepton1Idx); }
+float Lepton_pair::lepton2eta()   {return (array_ptr<float>(collectionName + "_eta", true)) ->At(lepton2Idx); }
+float Lepton_pair::lepton1phi()   {return (array_ptr<float>(collectionName + "_phi", true)) ->At(lepton1Idx); }
+float Lepton_pair::lepton2phi()   {return (array_ptr<float>(collectionName + "_phi", true)) ->At(lepton2Idx); }
+int   Lepton_pair::lepton1charge(){return (array_ptr<int>(collectionName + "_charge", true))->At(lepton1Idx); }
+int   Lepton_pair::lepton2charge(){return (array_ptr<int>(collectionName + "_charge", true))->At(lepton2Idx); }
+std::string Lepton_pair::iso_radius() {
+  if(collectionName == "Electron") { return "03"; }
+  else {return "04"; }
+}
+float Lepton_pair::lepton1iso() { auto const* k(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (k->At(lepton1Idx)); }
+float Lepton_pair::lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
+int Lepton_pair::charge() { return lepton1charge() + lepton2charge(); }
 
 
 

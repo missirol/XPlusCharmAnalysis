@@ -5,6 +5,11 @@
 #define _USE_MATH_DEFINES
 #include <cmath>
 
+#include <Math/Vector4Dfwd.h>
+#include <Math/GenVector/LorentzVector.h>
+#include <Math/GenVector/PtEtaPhiM4D.h>
+
+
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
 
 class Lepton_pair : public AnalysisDriverBase {
@@ -30,7 +35,13 @@ public:
   auto lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
 //protected:
   int charge() { return lepton1charge() + lepton2charge(); }
+
+
+
+  // ----- kinematic variables the manual way ----- //
+  /*
   float invariant_mass() { return (sqrt(2 * lepton1pt() * lepton2pt() * (cosh(lepton1eta() - lepton2eta()) - cos(lepton1phi() - lepton2phi())))); }
+  // phi //
   float phi() { 
     float phi_temp(lepton1phi() + lepton2phi()); 
     while( phi_temp > (2*M_PI)) {
@@ -50,6 +61,20 @@ public:
   float eta() { return (-log(tan(theta()/2))); }
   // pt = sqrt( (pt1*cos(phi1)+pt2*cos(phi2))^2 + (pt1*sin(phi1)+pt2*sin(phi2))^2 )
   float pt() { return sqrt( pow(lepton1pt() * cos(lepton1phi()) + lepton2pt() * cos(lepton2phi()), 2) + pow(lepton1pt() * sin(lepton1phi()) + lepton2pt() * sin(lepton2phi()),2) ); }
+  */
+
+
+  // ----- kinematic variables the root way ----- //
+  ROOT::Math::PtEtaPhiMVector lepton1p4(lepton1pt(), lepton1eta(), lepton1phi(), 0.1057);
+  ROOT::Math::PtEtaPhiMVector lepton2p4(lepton2pt(), lepton2eta(), lepton2phi(), 0.1057);
+  ROOT::Math::PtEtaPhiMVector p4(lepton1p4 + lepton2p4);
+
+  float invariant_mass(){return p4.M();}
+  float pt(){return p4.Pt();}
+  float eta(){return p4.Eta();}
+  float phi(){return p4.Phi();}
+  //float theta(){return p4.Theta();}
+
 };
 
 #endif

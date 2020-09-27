@@ -16,45 +16,6 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
                                            const std::string& outputFileMode)
     : AnalysisDriverBase(outputFilePath, outputFileMode) {}
 
-
-
-
-
-
-Lepton_pair::Lepton_pair(const std::string collection,
-                         const size_t first_lepton,
-                         const size_t secon_lepton) 
-/*: AnalysisDriverBase()*/ {
-  collectionName = collection;
-  lepton1Idx = first_lepton;
-  lepton2Idx = secon_lepton;
-
-
-
-
-  lepton1p4.SetCoordinates(l1pt, l1eta, l1phi, 0.1057);
-  lepton2p4.SetCoordinates(l2pt, l2eta, l2phi, 0.1057);
-}
-
-float Lepton_pair::lepton1pt()    {return (array_ptr<float>(collectionName + "_pt",  true)) ->At(lepton1Idx); }
-float Lepton_pair::lepton2pt()    {return (array_ptr<float>(collectionName + "_pt",  true)) ->At(lepton2Idx); }
-float Lepton_pair::lepton1eta()   {return (array_ptr<float>(collectionName + "_eta", true)) ->At(lepton1Idx); }
-float Lepton_pair::lepton2eta()   {return (array_ptr<float>(collectionName + "_eta", true)) ->At(lepton2Idx); }
-float Lepton_pair::lepton1phi()   {return (array_ptr<float>(collectionName + "_phi", true)) ->At(lepton1Idx); }
-float Lepton_pair::lepton2phi()   {return (array_ptr<float>(collectionName + "_phi", true)) ->At(lepton2Idx); }
-int   Lepton_pair::lepton1charge(){return (array_ptr<int>(collectionName + "_charge", true))->At(lepton1Idx); }
-int   Lepton_pair::lepton2charge(){return (array_ptr<int>(collectionName + "_charge", true))->At(lepton2Idx); }
-std::string Lepton_pair::iso_radius() {
-  if(collectionName == "Electron") { return "03"; }
-  else {return "04"; }
-}
-float Lepton_pair::lepton1iso() { auto const* k(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (k->At(lepton1Idx)); }
-float Lepton_pair::lepton2iso() { auto const* l(array_ptr<float>(collectionName + "_pfRelIso" + iso_radius() + "_all", true)); return (l->At(lepton2Idx)); }
-int Lepton_pair::charge() { return lepton1charge() + lepton2charge(); }
-
-
-
-
 // pre-event-loop initialization
 //   - actions prior to event loop, e.g.
 //     creation of output histograms/trees,
@@ -132,7 +93,6 @@ void AnalysisDriverTest01::analyze() {
   //oss << "starting event loop" << std::endl;
   H1("eventsProcessed")->Fill(0.5, 1.);
 
-
   // printMuons("Muon", muonPt_min_);
   // printMuons("Electron", muonPt_min_);
   // jet_mass("Jet");
@@ -149,6 +109,7 @@ void AnalysisDriverTest01::analyze() {
                  elec_pt_subleading_,
                  elec_eta_,
                  elec_Z_margin_);
+
   oss << "------ paper analysis requirements applied : ------" << std::endl;
   oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
   oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
@@ -161,6 +122,7 @@ void AnalysisDriverTest01::analyze() {
   oss << "elec_eta_           = " << elec_eta_            << std::endl;
   oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
   oss << "---------------------------------------------------" << std::endl;
+
   std::cout << oss.str();
 }
 
@@ -288,26 +250,53 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   //bool has_requi_muon_pair = false;
   //bool has_requi_elec_pair = false;
 
+  auto const* Muon_pt(array_ptr<float>("Muon_pt", true));
+  auto const* Muon_eta(array_ptr<float>("Muon_eta", true));
+  auto const* Muon_phi(array_ptr<float>("Muon_phi", true));
+  auto const* Muon_mass(array_ptr<float>("Muon_mass", true));
+  auto const* Muon_charge(array_ptr<int>("Muon_charge", true));
+  auto const* Muon_pfRelIso(array_ptr<float>("Muon_pfRelIso04_all", true));
+
+  auto const* Elec_pt(array_ptr<float>("Electron_pt", true));
+  auto const* Elec_eta(array_ptr<float>("Electron_eta", true));
+  auto const* Elec_phi(array_ptr<float>("Electron_phi", true));
+  auto const* Elec_mass(array_ptr<float>("Electron_mass", true));
+  auto const* Elec_charge(array_ptr<int>("Electron_charge", true));
+  auto const* Elec_pfRelIso(array_ptr<float>("Electron_pfRelIso03_all", true));
+
   if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
+
   } else {
+
     oss << "\033[32m" << " ----- possible candidates in this event ----- " << "\033[0m" << std::endl;
     // ### muon channel ###
+
     if( di_nMuon > 1 ) {
       for (size_t muon1_Idx = 0; muon1_Idx < di_nMuon; ++muon1_Idx) {
         for (size_t muon2_Idx = muon1_Idx + 1; muon2_Idx < di_nMuon; ++muon2_Idx) { // prevent double counting
+
           oss << "creating muon pair object" << std::endl;
-          Lepton_pair muon_pair ("Muon", muon1_Idx, muon2_Idx);
+
+          Lepton_pair muon_pair(
+            ROOT::Math::PtEtaPhiMVector(Muon_pt->At(muon1_Idx), Muon_eta->At(muon1_Idx), Muon_phi->At(muon1_Idx), Muon_mass->At(muon1_Idx)),
+            ROOT::Math::PtEtaPhiMVector(Muon_pt->At(muon2_Idx), Muon_eta->At(muon2_Idx), Muon_phi->At(muon2_Idx), Muon_mass->At(muon2_Idx)),
+            Muon_charge->At(muon1_Idx),
+            Muon_charge->At(muon2_Idx),
+            Muon_pfRelIso->At(muon1_Idx),
+            Muon_pfRelIso->At(muon2_Idx)
+          );
+
           oss << "muon pair object created" << std::endl;
 
-          bool has_pt_leading_muon = (abs(muon_pair.lepton1pt()) > muon_pt_leading) || (abs(muon_pair.lepton2pt()) > muon_pt_leading); // one needs to meet this requirement
-          bool has_pt_subleading_muon = (abs(muon_pair.lepton1pt()) > muon_pt_subleading) && (abs(muon_pair.lepton2pt()) > muon_pt_subleading); // both need to meet this requirement
-          bool has_eta_cut_muon = (abs(muon_pair.lepton1eta()) < muon_eta) && (abs(muon_pair.lepton2eta()) < muon_eta); // both with eta cut
-          bool has_opposite_charge = muon_pair.charge() == 0;
-          bool has_iso_muon1 = abs(muon_pair.lepton1iso()) < muon_iso_tightness;
-          bool has_iso_muon2 = abs(muon_pair.lepton2iso()) < muon_iso_tightness;
+          bool const has_pt_leading_muon = (abs(muon_pair.lepton1pt()) > muon_pt_leading) || (abs(muon_pair.lepton2pt()) > muon_pt_leading); // one needs to meet this requirement
+          bool const has_pt_subleading_muon = (abs(muon_pair.lepton1pt()) > muon_pt_subleading) && (abs(muon_pair.lepton2pt()) > muon_pt_subleading); // both need to meet this requirement
+          bool const has_eta_cut_muon = (abs(muon_pair.lepton1eta()) < muon_eta) && (abs(muon_pair.lepton2eta()) < muon_eta); // both with eta cut
+          bool const has_opposite_charge = muon_pair.charge() == 0;
+          bool const has_iso_muon1 = abs(muon_pair.lepton1iso()) < muon_iso_tightness;
+          bool const has_iso_muon2 = abs(muon_pair.lepton2iso()) < muon_iso_tightness;
 
           if( has_iso_muon1 && has_iso_muon2 && has_opposite_charge && has_pt_leading_muon && has_pt_subleading_muon && has_eta_cut_muon) { // check muon isolation, charge and cuts 
-            if( abs(muon_pair.invariant_mass() - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
+            if( abs(muon_pair.mass() - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
               //has_requi_muon_pair = true;
               oss << "filling muon histograms" << std::endl;
               H1("Muon_channel_lepton1_pt")->Fill(muon_pair.lepton1pt());
@@ -316,7 +305,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
               H1("Muon_channel_lepton2_pt")->Fill(muon_pair.lepton2pt());
               H1("Muon_channel_lepton2_eta")->Fill(muon_pair.lepton2eta());
               H1("Muon_channel_lepton2_phi")->Fill(muon_pair.lepton2phi());
-              H1("Muon_channel_Z_mass")->Fill(muon_pair.invariant_mass());
+              H1("Muon_channel_Z_mass")->Fill(muon_pair.mass());
               H1("Muon_channel_Z_pt")->Fill(muon_pair.pt());
               H1("Muon_channel_Z_eta")->Fill(muon_pair.eta());
               H1("Muon_channel_Z_phi")->Fill(muon_pair.phi());
@@ -326,24 +315,34 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
         }
       }
     }
+
     // ### electron channel ###
     if( di_nElec > 1 /*|| has_requi_muon_pair == false*/) {
       for (size_t elec1_Idx = 0; elec1_Idx < di_nElec; ++elec1_Idx) {
         for (size_t elec2_Idx = elec1_Idx + 1; elec2_Idx < di_nElec; ++elec2_Idx) { // prevent double counting
 
           oss << "creating electron pair object" << std::endl;
-          Lepton_pair elec_pair ("Electron", elec1_Idx, elec2_Idx);
+
+          Lepton_pair elec_pair(
+            ROOT::Math::PtEtaPhiMVector(Elec_pt->At(elec1_Idx), Elec_eta->At(elec1_Idx), Elec_phi->At(elec1_Idx), Elec_mass->At(elec1_Idx)),
+            ROOT::Math::PtEtaPhiMVector(Elec_pt->At(elec2_Idx), Elec_eta->At(elec2_Idx), Elec_phi->At(elec2_Idx), Elec_mass->At(elec2_Idx)),
+            Elec_charge->At(elec1_Idx),
+            Elec_charge->At(elec2_Idx),
+            Elec_pfRelIso->At(elec1_Idx),
+            Elec_pfRelIso->At(elec2_Idx)
+          );
+
           oss << "electron pair object created" << std::endl;
 
-          bool has_pt_leading_elec = (abs(elec_pair.lepton1pt()) > elec_pt_leading) || (abs(elec_pair.lepton2pt()) > elec_pt_leading); // one needs to meet this requirement
-          bool has_pt_subleading_elec = (abs(elec_pair.lepton1pt()) > elec_pt_subleading) && (abs(elec_pair.lepton2pt()) > elec_pt_subleading); // both need to meet this requirement
-          bool has_eta_cut_elec = (abs(elec_pair.lepton1eta()) < elec_eta) && (abs(elec_pair.lepton2eta()) < elec_eta); // both with eta cut
-          bool has_opposite_charge = elec_pair.charge() == 0;
+          bool const has_pt_leading_elec = (abs(elec_pair.lepton1pt()) > elec_pt_leading) || (abs(elec_pair.lepton2pt()) > elec_pt_leading); // one needs to meet this requirement
+          bool const has_pt_subleading_elec = (abs(elec_pair.lepton1pt()) > elec_pt_subleading) && (abs(elec_pair.lepton2pt()) > elec_pt_subleading); // both need to meet this requirement
+          bool const has_eta_cut_elec = (abs(elec_pair.lepton1eta()) < elec_eta) && (abs(elec_pair.lepton2eta()) < elec_eta); // both with eta cut
+          bool const has_opposite_charge = elec_pair.charge() == 0;
           //bool has_iso_elec1 = abs(elec_pair.lepton1iso()) < elec_iso_tightness;
           //bool has_iso_elec2 = abs(elec_pair.lepton2iso()) < elec_iso_tightness;
 
           if( /*has_iso_elec1 && has_iso_elec2 &&*/ has_opposite_charge && has_pt_leading_elec && has_pt_subleading_elec && has_eta_cut_elec ) { // check elec isolation, charge and cuts 
-            if( abs(elec_pair.invariant_mass() - 91.) < elec_Z_margin ) { // check if mass is within a margin  arround Z-mass
+            if( abs(elec_pair.mass() - 91.) < elec_Z_margin ) { // check if mass is within a margin  arround Z-mass
               //has_requi_elec_pair = true;
               oss << "filling electron histograms" << std::endl;
               H1("Electron_channel_lepton1_pt")->Fill(elec_pair.lepton1pt());
@@ -352,7 +351,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
               H1("Electron_channel_lepton2_pt")->Fill(elec_pair.lepton2pt());
               H1("Electron_channel_lepton2_eta")->Fill(elec_pair.lepton2eta());
               H1("Electron_channel_lepton2_phi")->Fill(elec_pair.lepton2phi());
-              H1("Electron_channel_Z_mass")->Fill(elec_pair.invariant_mass());
+              H1("Electron_channel_Z_mass")->Fill(elec_pair.mass());
               H1("Electron_channel_Z_pt")->Fill(elec_pair.pt());
               H1("Electron_channel_Z_eta")->Fill(elec_pair.eta());
               H1("Electron_channel_Z_phi")->Fill(elec_pair.phi());
@@ -362,6 +361,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
         }
       }
     }
+
     oss << "\033[32m" << " ----- possible candidates in this event examined ----- " << "\033[0m" << std::endl;
   }
   std::cout << oss.str();

@@ -238,12 +238,12 @@ void AnalysisDriverTest01::di_lepton_mass(const std::string& collectionName, con
 void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                                           const float muon_pt_leading, 
                                           const float muon_pt_subleading, 
-                                          const float muon_eta, // default 2.4
+                                          const float muon_eta_cut, // default 2.4
                                           const float muon_Z_margin, 
                                           const float elec_iso_tightness, // not described in paper
                                           const float elec_pt_leading, 
                                           const float elec_pt_subleading, 
-                                          const float elec_eta, // default 2.4
+                                          const float elec_eta_cut, // default 2.4
                                           const float elec_Z_margin) {
   std::ostringstream oss;
   auto const di_nMuon(*value_ptr<uint>("nMuon", true));
@@ -251,11 +251,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   auto const di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24", true));
   // auto const di_HLT_TkMuon(*value_ptr<uint>("HLT_IsoTkMu24", true)); // mentioned in paper but not in nanoAOD branches 
   auto const di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
-
-  auto const* elec_pt    (array_ptr<float>("Electron" + "_pt",     true)) ;
-  auto const* elec_eta   (array_ptr<float>("Electron" + "_eta",    true)) ;
-  auto const* elec_phi   (array_ptr<float>("Electron" + "_phi",    true)) ;
-  auto const* elec_charge(array_ptr<int>(  "Electron" + "_charge", true)) ;
 
 
   if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
@@ -267,31 +262,31 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
     // ----- muon channel ----- //
     if( di_nMuon > 1 ) {
-      auto const* muon_pt    (array_ptr<float>("Muon" + "_pt",             true));
-      auto const* muon_eta   (array_ptr<float>("Muon" + "_eta",            true));
-      auto const* muon_phi   (array_ptr<float>("Muon" + "_phi",            true));
-      auto const* muon_charge(array_ptr<int>(  "Muon" + "_charge",         true));
-      auto const* muon_iso   (array_ptr<float>("Muon" + "_pfRelIso04_all", true));
+      auto const* muon_pt    (array_ptr<float>("Muon_pt",             true));
+      auto const* muon_eta   (array_ptr<float>("Muon_eta",            true));
+      auto const* muon_phi   (array_ptr<float>("Muon_phi",            true));
+      auto const* muon_charge(array_ptr<int>(  "Muon_charge",         true));
+      auto const* muon_iso   (array_ptr<float>("Muon_pfRelIso04_all", true));
 
-      for (size_t muon1_Idx = 0; muon1_Idx < di_nMuon; ++muon1_Idx) {
-        for (size_t muon2_Idx = muon1_Idx + 1; muon2_Idx < di_nMuon; ++muon2_Idx) { // prevent double counting
-          auto const* Muon1pt     = muon_pt    ->At(muon1Idx);
-          auto const* Muon1eta    = muon_eta   ->At(muon1Idx);
-          auto const* Muon1phi    = muon_phi   ->At(muon1Idx);
-          auto const* Muon1charge = muon_charge->At(muon1Idx);
-          auto const* Muon1iso    = muon_iso   ->At(muon1Idx);
-          auto const* Muon2pt     = muon_pt    ->At(muon2Idx);
-          auto const* Muon2eta    = muon_eta   ->At(muon2Idx);
-          auto const* Muon2phi    = muon_phi   ->At(muon2Idx);
-          auto const* Muon2charge = muon_charge->At(muon2Idx);
-          auto const* Muon2iso    = muon_iso   ->At(muon2Idx);
+      for (size_t muon1Idx = 0; muon1Idx < di_nMuon; ++muon1Idx) {
+        for (size_t muon2Idx = muon1Idx + 1; muon2Idx < di_nMuon; ++muon2Idx) { // prevent double counting
+          double const Muon1pt     = (muon_pt    ->At(muon1Idx));
+          double const Muon1eta    = (muon_eta   ->At(muon1Idx));
+          double const Muon1phi    = (muon_phi   ->At(muon1Idx));
+          int    const Muon1charge = (muon_charge->At(muon1Idx));
+          double const Muon1iso    = (muon_iso   ->At(muon1Idx));
+          double const Muon2pt     = (muon_pt    ->At(muon2Idx));
+          double const Muon2eta    = (muon_eta   ->At(muon2Idx));
+          double const Muon2phi    = (muon_phi   ->At(muon2Idx));
+          int    const Muon2charge = (muon_charge->At(muon2Idx));
+          double const Muon2iso    = (muon_iso   ->At(muon2Idx));
           ROOT::Math::PtEtaPhiMVector muon1p4(Muon1pt, Muon1eta, Muon1phi, 0.1057);
           ROOT::Math::PtEtaPhiMVector muon2p4(Muon2pt, Muon2eta, Muon2phi, 0.1057); 
           ROOT::Math::PtEtaPhiMVector muon_pair_p4 = muon1p4 + muon2p4;
 
           bool has_pt_leading_muon = (abs(Muon1pt) > muon_pt_leading) || (abs(Muon2pt) > muon_pt_leading); // only one needs to meet this requirement
           bool has_pt_subleading_muon = (abs(Muon1pt) > muon_pt_subleading) && (abs(Muon2pt) > muon_pt_subleading); // both need to meet this requirement
-          bool has_eta_cut_muon = (abs(Muon1eta) < muon_eta) && (abs(Muon2eta) < muon_eta); // both with eta cut
+          bool has_eta_cut_muon = (abs(Muon1eta) < muon_eta_cut) && (abs(Muon2eta) < muon_eta_cut); // both with eta cut
           bool has_opposite_charge = (Muon1charge + Muon2charge == 0);
           bool has_iso_muon1 = abs(Muon1iso) < muon_iso_tightness;
           bool has_iso_muon2 = abs(Muon2iso) < muon_iso_tightness;
@@ -321,31 +316,28 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
     // ### electron channel ###
     if( di_nElec > 1 ) {
-      auto const* elec_pt    (array_ptr<float>("Electron" + "_pt",             true));
-      auto const* elec_eta   (array_ptr<float>("Electron" + "_eta",            true));
-      auto const* elec_phi   (array_ptr<float>("Electron" + "_phi",            true));
-      auto const* elec_charge(array_ptr<int>(  "Electron" + "_charge",         true));
-      auto const* elec_iso   (array_ptr<float>("Electron" + "_pfRelIso04_all", true));
+      auto const* elec_pt    (array_ptr<float>("Electron_pt",             true));
+      auto const* elec_eta   (array_ptr<float>("Electron_eta",            true));
+      auto const* elec_phi   (array_ptr<float>("Electron_phi",            true));
+      auto const* elec_charge(array_ptr<int>(  "Electron_charge",         true));
 
-      for (size_t elec1_Idx = 0; elec1_Idx < di_nElec; ++elec1_Idx) {
-        for (size_t elec2_Idx = elec1_Idx + 1; elec2_Idx < di_nElec; ++elec2_Idx) { // prevent double counting
-          auto const* Elec1pt     = elec_pt    ->At(elec1Idx);
-          auto const* Elec1eta    = elec_eta   ->At(elec1Idx);
-          auto const* Elec1phi    = elec_phi   ->At(elec1Idx);
-          auto const* Elec1charge = elec_charge->At(elec1Idx);
-          auto const* Elec1iso    = elec_iso   ->At(elec1Idx);
-          auto const* Elec2pt     = elec_pt    ->At(elec2Idx);
-          auto const* Elec2eta    = elec_eta   ->At(elec2Idx);
-          auto const* Elec2phi    = elec_phi   ->At(elec2Idx);
-          auto const* Elec2charge = elec_charge->At(elec2Idx);
-          auto const* Elec2iso    = elec_iso   ->At(elec2Idx);
+      for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
+        for (size_t elec2Idx = elec1Idx + 1; elec2Idx < di_nElec; ++elec2Idx) { // prevent double counting
+          double const Elec1pt     = (elec_pt    ->At(elec1Idx));
+          double const Elec1eta    = (elec_eta   ->At(elec1Idx));
+          double const Elec1phi    = (elec_phi   ->At(elec1Idx));
+          int    const Elec1charge = (elec_charge->At(elec1Idx));
+          double const Elec2pt     = (elec_pt    ->At(elec2Idx));
+          double const Elec2eta    = (elec_eta   ->At(elec2Idx));
+          double const Elec2phi    = (elec_phi   ->At(elec2Idx));
+          int    const Elec2charge = (elec_charge->At(elec2Idx));
           ROOT::Math::PtEtaPhiMVector elec1p4(Elec1pt, Elec1eta, Elec1phi, 0.1057);
           ROOT::Math::PtEtaPhiMVector elec2p4(Elec2pt, Elec2eta, Elec2phi, 0.1057); 
           ROOT::Math::PtEtaPhiMVector elec_pair_p4 = elec1p4 + elec2p4;
 
           bool has_pt_leading_elec = (abs(Elec1pt) > elec_pt_leading) || (abs(Elec2pt) > elec_pt_leading); // one needs to meet this requirement
           bool has_pt_subleading_elec = (abs(Elec1pt) > elec_pt_subleading) && (abs(Elec2pt) > elec_pt_subleading); // both need to meet this requirement
-          bool has_eta_cut_elec = (abs(Elec1eta) < elec_eta) && (abs(Elec2eta) < elec_eta); // both with eta cut
+          bool has_eta_cut_elec = (abs(Elec1eta) < elec_eta_cut) && (abs(Elec2eta) < elec_eta_cut); // both with eta cut
           bool has_opposite_charge = (Elec1charge + Elec2charge == 0);
 
           if( has_opposite_charge && has_pt_leading_elec && has_pt_subleading_elec && has_eta_cut_elec ) { // check elec isolation, charge and cuts 

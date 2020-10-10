@@ -246,11 +246,120 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
                                           const float elec_eta_cut, // default 2.4
                                           const float elec_Z_margin) {
   std::ostringstream oss;
-  auto const di_nMuon(*value_ptr<uint>("nMuon", true));
-  auto const di_nElec(*value_ptr<uint>("nElectron", true));
-  auto const di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24", true));
+  auto const* di_nMuon   (*value_ptr<uint>("nMuon",                 true));
+  auto const* di_nElec   (*value_ptr<uint>("nElectron",             true));
+  auto const* di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24",           true));
+  auto const* di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
   // auto const di_HLT_TkMuon(*value_ptr<uint>("HLT_IsoTkMu24", true)); // mentioned in paper but not in nanoAOD branches 
-  auto const di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
+
+  auto const* muon_tightId       (array_ptr<bool>( "Muon_tightId",        true));
+  auto const* muon_isGlobal      (array_ptr<bool>( "Muon_isGlobal",       true));
+  auto const* muon_nStations     (array_ptr<int>(  "Muon_nStations",      true));
+  auto const* muon_dxy           (array_ptr<float>("Muon_dxy",            true));
+  auto const* muon_dz            (array_ptr<float>("Muon_dz",             true));
+  auto const* muon_nTrackerLayers(array_ptr<int>(  "Muon_nTrackerLayers", true));
+  auto const* muon_charge        (array_ptr<int>(  "Muon_charge",         true));
+  auto const* muon_iso           (array_ptr<float>("Muon_pfRelIso04_all", true));
+  auto const* muon_pt            (array_ptr<float>("Muon_pt",             true));
+  auto const* muon_eta           (array_ptr<float>("Muon_eta",            true));
+  auto const* muon_phi           (array_ptr<float>("Muon_phi",            true));
+
+  // ----- cut flow ----- //
+  // level     | cut
+  // ----------|-------------
+  // 0         | none
+  // 1         | nMuon>2 + HLT
+  // 2         | tightID
+  // 3         | Global + nStations + dxy + dz + nTracker
+  // 4         | isolation
+  // 5         | sub leading pt
+  // 6         | eta
+  // 7         | leading pt
+  // 8         | charge
+  //
+
+  std::vector<size_t> vec_level0;
+  std::vector<size_t> vec_level1;
+  std::vector<size_t> vec_level2;
+  std::vector<size_t> vec_level3;
+  std::vector<size_t> vec_level4;
+  std::vector<size_t> vec_level5;
+  std::vector<size_t> vec_level6;
+  std::vector<std::vector<size_t>> vec_level7;
+  std::vector<std::vector<size_t>> vec_level8;
+  
+
+  for (size_t muonIdx = 0; muonIdx < di_nMuon; ++muonIdx) {
+    vec_level0.push_back(muonIdx);
+    if((di_nMuon < 2 || di_HLT_Muon == false) ) continue;
+    vec_level1.push_back(muonIdx);
+    bool   const MuontightId        = (muon_tightId       ->At(muonIdx));
+    if(!MuontightId ) continue;
+    vec_level2.push_back(muonIdx);
+    bool   const MuonisGlobal       = (muon_isGlobal      ->At(muonIdx));
+    int    const MuonnStations      = (muon_nStations     ->At(muonIdx));
+    float  const Muondxy            = (muon_dxy           ->At(muonIdx));
+    float  const Muondz             = (muon_dz            ->At(muonIdx));
+    int    const MuonnTrackerLayers = (muon_nTrackerLayers->At(muonIdx));
+    bool has_nStations = (MuonnStations > 1);
+    bool has_impact_param = (Muondxy < 0.2) && (Muondz < 0.5);
+    bool has_nTrackerLayers = (MuonnTrackerLayers >= 6);
+    if(!has_nStations || !has_impact_param || !has_nTrackerLayers) continue;
+    vec_level3.push_back(muonIdx);
+    double const Muoniso            = (muon_iso           ->At(muonIdx));
+    bool has_iso_muon = abs(Muoniso) < muon_iso_tightness;
+    if(!has_iso_muon) continue;
+    vec_level4.push_back(muonIdx);
+    double const Muoneta            = (muon_eta           ->At(muonIdx));
+    bool has_eta_cut_muon = (abs(Muoneta) < muon_eta_cut);
+    if(!has_eta_cut_muon) continue;
+    vec_level5.push_back(muonIdx);
+    double const Muonpt             = (muon_pt            ->At(muonIdx));
+    bool has_pt_subleading_muon = (abs(Muonpt) > muon_pt_subleading);
+    if(!has_pt_subleading_muon) continue;
+    vec_level6.push_back(muonIdx);
+  }
+
+  for(size_t muon1 = 0; muon1 < vec_level6.size(); ++muon1) {
+    for(size_t muon2 = muon1 + 1; muon2Idx < vec_level6.size(); ++muon2) {
+      double const Muon1pt             = (muon_pt            ->At(muon1));
+      int    const Muon1charge         = (muon_charge        ->At(vec_level6.at(muon1)));
+      double const Muon2pt             = (muon_pt            ->At(muon2));
+      int    const Muon2charge         = (muon_charge        ->At(vec_level6.at(muon2)));
+
+      bool has_pt_leading_muon = (abs(Muon1pt) > muon_pt_leading) || (abs(Muon2pt) > muon_pt_leading); // only one needs to meet this requirement
+      bool has_opposite_charge = (Muon1charge + Muon2charge == 0);
+      
+      if(!has_pt_leading_muon) continue;
+      std::vector<size_t> vec_pair;
+      vec_pair = {vec_level6.at(muon1), vec_level6.at(muon2)};
+      vec_level7.push_back(vec_pair);
+      if(!has_opposite_charge) continue;
+      vec_pair = {vec_level6.at(muon1), vec_level6.at(muon2)};
+      vec_level8.push_back(vec_pair);
+    }
+  }
+  // 0         | none
+  // 1         | nMuon>2 + HLT
+  // 2         | tightID
+  // 3         | Global + nStations + dxy + dz + nTracker
+  // 4         | isolation
+  // 5         | sub leading pt
+  // 6         | eta
+  // 7         | leading pt
+  // 8         | charge
+
+  H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_level0.size());
+  H1("Amount_of_Muons_after_nMuon>2_+_HLT_cut")                           ->Fill(vec_level1.size());
+  H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_level2.size());
+  H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_level3.size());
+  H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_level4.size());
+  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_level5.size());
+  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_level6.size());
+  H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_level7.size()*2);
+  H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_level8.size()*2);
+
+
 
 
   if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
@@ -262,18 +371,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
     // ----- muon channel ----- //
     if( di_nMuon > 1 ) {
-      auto const* muon_tightId       (array_ptr<bool>( "Muon_tightId",        true));
-      auto const* muon_isGlobal      (array_ptr<bool>( "Muon_isGlobal",       true));
-      auto const* muon_nStations     (array_ptr<int>(  "Muon_nStations",      true));
-      auto const* muon_dxy           (array_ptr<float>("Muon_dxy",            true));
-      auto const* muon_dz            (array_ptr<float>("Muon_dz",             true));
-      auto const* muon_nTrackerLayers(array_ptr<int>(  "Muon_nTrackerLayers", true));
-      auto const* muon_charge        (array_ptr<int>(  "Muon_charge",         true));
-      auto const* muon_iso           (array_ptr<float>("Muon_pfRelIso04_all", true));
-      auto const* muon_pt            (array_ptr<float>("Muon_pt",             true));
-      auto const* muon_eta           (array_ptr<float>("Muon_eta",            true));
-      auto const* muon_phi           (array_ptr<float>("Muon_phi",            true));
-
       for (size_t muon1Idx = 0; muon1Idx < di_nMuon; ++muon1Idx) {
         for (size_t muon2Idx = muon1Idx + 1; muon2Idx < di_nMuon; ++muon2Idx) { // prevent double counting
           bool   const Muon1tightId        = (muon_tightId       ->At(muon1Idx));
@@ -314,6 +411,13 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
           bool has_pt_subleading_muon = (abs(Muon1pt) > muon_pt_subleading) && (abs(Muon2pt) > muon_pt_subleading); // both need to meet this requirement
           bool has_eta_cut_muon = (abs(Muon1eta) < muon_eta_cut) && (abs(Muon2eta) < muon_eta_cut); // both with eta cut
           
+          bool cut_level2 = Muon1tightId && Muon2tightId ;
+          bool cut_level3 = cut_level2 && Muon1isGlobal && Muon2isGlobal && has_nStations && has_impact_param && has_nTrackerLayers ;
+          bool cut_level4 = cut_level3 && has_opposite_charge ;
+          bool cut_level5 = cut_level4 && has_iso_muon1 && has_iso_muon2 ;
+          bool cut_level6 = cut_level5 && has_pt_subleading_muon ;
+          bool cut_level7 = cut_level6 && has_pt_leading_muon ;
+          bool cut_level8 = cut_level7 && has_eta_cut_muon ;
           if( Muon1tightId && Muon2tightId && Muon1isGlobal && Muon2isGlobal && has_nStations && has_impact_param && has_nTrackerLayers && has_opposite_charge && has_iso_muon1 && has_iso_muon2 && has_pt_leading_muon && has_pt_subleading_muon && has_eta_cut_muon) { // check Id criteria, Global muon, muon isolation, charge and cuts 
             if( abs(muon_pair_p4.M() - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
               oss << "filling muon histograms" << std::endl;

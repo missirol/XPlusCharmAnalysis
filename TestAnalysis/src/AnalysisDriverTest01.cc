@@ -26,6 +26,7 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
 //     creation of output histograms/trees,
 //     configuration of global parameters
 void AnalysisDriverTest01::init() {
+  std::ostringstream oss;
   muonPt_min_ = 20.;
   pt_cut_ = 26.;
   eta_cut_ = 2.4;
@@ -74,6 +75,18 @@ void AnalysisDriverTest01::init() {
   elec_pt_subleading_ = 10.;
   elec_eta_ = 2.4;
   elec_Z_margin_ = 20.;
+  oss << "------ paper analysis requirements applied : ------" << std::endl;
+  oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
+  oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
+  oss << "muon_pt_subleading_ = " << muon_pt_subleading_  << std::endl;
+  oss << "muon_eta_           = " << muon_eta_            << std::endl;
+  oss << "muon_Z_margin_      = " << muon_Z_margin_       << std::endl;
+  oss << "elec_iso_tightness  = " << elec_iso_tightness_  << std::endl;
+  oss << "elec_pt_leading_    = " << elec_pt_leading_     << std::endl;
+  oss << "elec_pt_subleading_ = " << elec_pt_subleading_  << std::endl;
+  oss << "elec_eta_           = " << elec_eta_            << std::endl;
+  oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
+  oss << "---------------------------------------------------" << std::endl;
   // ----- cut flow histograms ----- //
   addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_nMuon>2_+_HLT_cut",                            linspace(0, 9, 10));
@@ -87,18 +100,25 @@ void AnalysisDriverTest01::init() {
   // ----- paper analysis histograms ----- //
   std::string channel = "Muon";
   for(int i = 0 ; i < 2; ++i) {
-    addTH1D(channel + "_channel_lepton1_pt", linspace(0, 100, 101));
-    addTH1D(channel + "_channel_lepton1_eta", linspace(-2.4, 2.4, 101));
-    addTH1D(channel + "_channel_lepton1_phi", linspace(M_PI, M_PI, 101));
-    addTH1D(channel + "_channel_lepton2_pt", linspace(0, 100, 101));
-    addTH1D(channel + "_channel_lepton2_eta", linspace(-2.4, 2.4, 101));
-    addTH1D(channel + "_channel_lepton2_phi", linspace(M_PI, M_PI, 101));
-    addTH1D(channel + "_channel_Z_mass", linspace(70, 110, 101));
-    addTH1D(channel + "_channel_Z_pt", linspace(0, 100, 101));
-    addTH1D(channel + "_channel_Z_eta", linspace(-2.4, 2.4, 101));
-    addTH1D(channel + "_channel_Z_phi", linspace(M_PI, M_PI, 101));
+    addTH1D(channel + "_channel_lepton1_pt",       linspace(0, 100, 101));
+    addTH1D(channel + "_channel_lepton1_eta",      linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_lepton1_phi",      linspace(-4, 4, 101));
+    addTH1D(channel + "_channel_lepton2_pt",       linspace(0, 100, 101));
+    addTH1D(channel + "_channel_lepton2_eta",      linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_lepton2_phi",      linspace(-4, 4, 101));
+    addTH1D(channel + "_channel_lepton_plus_pt",   linspace(0, 100, 101));
+    addTH1D(channel + "_channel_lepton_plus_eta",  linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_lepton_plus_phi",  linspace(-4, 4, 101));
+    addTH1D(channel + "_channel_lepton_minus_pt",  linspace(0, 100, 101));
+    addTH1D(channel + "_channel_lepton_minus_eta", linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_lepton_minus_phi", linspace(-4, 4, 101));
+    addTH1D(channel + "_channel_Z_mass",           linspace(70, 110, 101));
+    addTH1D(channel + "_channel_Z_pt",             linspace(0, 100, 101));
+    addTH1D(channel + "_channel_Z_eta",            linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_Z_phi",            linspace(-4, 4, 101));
     channel = "Electron";
   }
+  std::cout << oss.str();
 }
 
 // event analysis: function executed inside the event loop
@@ -124,18 +144,6 @@ void AnalysisDriverTest01::analyze() {
                  elec_pt_subleading_,
                  elec_eta_,
                  elec_Z_margin_);
-  oss << "------ paper analysis requirements applied : ------" << std::endl;
-  oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
-  oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
-  oss << "muon_pt_subleading_ = " << muon_pt_subleading_  << std::endl;
-  oss << "muon_eta_           = " << muon_eta_            << std::endl;
-  oss << "muon_Z_margin_      = " << muon_Z_margin_       << std::endl;
-  oss << "elec_iso_tightness  = " << elec_iso_tightness_  << std::endl;
-  oss << "elec_pt_leading_    = " << elec_pt_leading_     << std::endl;
-  oss << "elec_pt_subleading_ = " << elec_pt_subleading_  << std::endl;
-  oss << "elec_eta_           = " << elec_eta_            << std::endl;
-  oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
-  oss << "---------------------------------------------------" << std::endl;
   std::cout << oss.str();
 }
 
@@ -255,10 +263,10 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
                                           const float elec_eta_cut, // default 2.4
                                           const float elec_Z_margin) {
   std::ostringstream oss;
-  auto const* di_nMuon   (*value_ptr<uint>("nMuon",                 true));
-  auto const* di_nElec   (*value_ptr<uint>("nElectron",             true));
-  auto const* di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24",           true));
-  auto const* di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
+  auto const di_nMuon   (*value_ptr<uint>("nMuon",                 true));
+  auto const di_nElec   (*value_ptr<uint>("nElectron",             true));
+  auto const di_HLT_Muon(*value_ptr<bool>("HLT_IsoMu24",           true));
+  auto const di_HLT_Elec(*value_ptr<bool>("HLT_Ele27_WPTight_Gsf", true));
   // auto const di_HLT_TkMuon(*value_ptr<uint>("HLT_IsoTkMu24", true)); // mentioned in paper but not in nanoAOD branches 
 
   auto const* muon_tightId       (array_ptr<bool>( "Muon_tightId",        true));
@@ -313,7 +321,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
     bool has_nStations = (MuonnStations > 1);
     bool has_impact_param = (Muondxy < 0.2) && (Muondz < 0.5);
     bool has_nTrackerLayers = (MuonnTrackerLayers >= 6);
-    if(!has_nStations || !has_impact_param || !has_nTrackerLayers) continue;
+    if(!MuonisGlobal || !has_nStations || !has_impact_param || !has_nTrackerLayers) continue;
     vec_level3.push_back(muonIdx);
     double const Muoniso            = (muon_iso           ->At(muonIdx));
     bool has_iso_muon = abs(Muoniso) < muon_iso_tightness;
@@ -330,7 +338,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   }
 
   for(size_t muon1 = 0; muon1 < vec_level6.size(); ++muon1) {
-    for(size_t muon2 = muon1 + 1; muon2Idx < vec_level6.size(); ++muon2) {
+    for(size_t muon2 = muon1 + 1; muon2 < vec_level6.size(); ++muon2) {
       double const Muon1pt             = (muon_pt            ->At(muon1));
       int    const Muon1charge         = (muon_charge        ->At(vec_level6.at(muon1)));
       double const Muon2pt             = (muon_pt            ->At(muon2));
@@ -413,6 +421,27 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
               H1("Muon_channel_lepton2_pt") ->Fill(Muon2pt);
               H1("Muon_channel_lepton2_eta")->Fill(Muon2eta);
               H1("Muon_channel_lepton2_phi")->Fill(Muon2phi);
+
+              if(Muon1charge > 0) {
+		H1("Muon_channel_lepton_plus_pt") ->Fill(Muon1pt);
+		H1("Muon_channel_lepton_plus_eta")->Fill(Muon1eta);
+		H1("Muon_channel_lepton_plus_phi")->Fill(Muon1phi);
+              }else if(Muon1charge < 0) {
+                H1("Muon_channel_lepton_minus_pt") ->Fill(Muon1pt);
+                H1("Muon_channel_lepton_minus_eta")->Fill(Muon1eta);
+                H1("Muon_channel_lepton_minus_phi")->Fill(Muon1phi);
+              }
+
+              if(Muon2charge > 0) {
+                H1("Muon_channel_lepton_plus_pt") ->Fill(Muon2pt);
+                H1("Muon_channel_lepton_plus_eta")->Fill(Muon2eta);
+                H1("Muon_channel_lepton_plus_phi")->Fill(Muon2phi);
+              }else if(Muon2charge < 0) {
+                H1("Muon_channel_lepton_minus_pt") ->Fill(Muon2pt);
+                H1("Muon_channel_lepton_minus_eta")->Fill(Muon2eta);
+                H1("Muon_channel_lepton_minus_phi")->Fill(Muon2phi);
+              }
+
               H1("Muon_channel_Z_mass")     ->Fill(muon_pair_p4.M());
               H1("Muon_channel_Z_pt")       ->Fill(muon_pair_p4.Pt());
               H1("Muon_channel_Z_eta")      ->Fill(muon_pair_p4.Eta());
@@ -468,6 +497,27 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
               H1("Electron_channel_lepton2_pt") ->Fill(Elec2pt);
               H1("Electron_channel_lepton2_eta")->Fill(Elec2eta);
               H1("Electron_channel_lepton2_phi")->Fill(Elec2phi);
+
+              if(Elec1charge > 0) {
+		H1("Electron_channel_lepton_plus_pt") ->Fill(Elec1pt);
+		H1("Electron_channel_lepton_plus_eta")->Fill(Elec1eta);
+		H1("Electron_channel_lepton_plus_phi")->Fill(Elec1phi);
+              }else if(Elec1charge < 0) {
+                H1("Electron_channel_lepton_minus_pt") ->Fill(Elec1pt);
+                H1("Electron_channel_lepton_minus_eta")->Fill(Elec1eta);
+                H1("Electron_channel_lepton_minus_phi")->Fill(Elec1phi);
+              }
+
+              if(Elec2charge > 0) {
+                H1("Electron_channel_lepton_plus_pt") ->Fill(Elec2pt);
+                H1("Electron_channel_lepton_plus_eta")->Fill(Elec2eta);
+                H1("Electron_channel_lepton_plus_phi")->Fill(Elec2phi);
+              }else if(Elec2charge < 0) {
+                H1("Electron_channel_lepton_minus_pt") ->Fill(Elec2pt);
+                H1("Electron_channel_lepton_minus_eta")->Fill(Elec2eta);
+                H1("Electron_channel_lepton_minus_phi")->Fill(Elec2phi);
+              }
+
               H1("Electron_channel_Z_mass")     ->Fill(elec_pair_p4.M());
               H1("Electron_channel_Z_pt")       ->Fill(elec_pair_p4.Pt());
               H1("Electron_channel_Z_eta")      ->Fill(elec_pair_p4.Eta());

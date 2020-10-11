@@ -280,6 +280,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   auto const* muon_pt            (array_ptr<float>("Muon_pt",             true));
   auto const* muon_eta           (array_ptr<float>("Muon_eta",            true));
   auto const* muon_phi           (array_ptr<float>("Muon_phi",            true));
+  auto const* muon_mass          (array_ptr<float>("Muon_mass",           true));
 
   // ----- cut flow ----- //
   // level     | cut
@@ -385,6 +386,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
           double const Muon1pt             = (muon_pt            ->At(muon1Idx));
           double const Muon1eta            = (muon_eta           ->At(muon1Idx));
           double const Muon1phi            = (muon_phi           ->At(muon1Idx));
+          double const Muon1mass           = (muon_mass          ->At(muon1Idx));
 
           bool   const Muon2tightId        = (muon_tightId       ->At(muon2Idx));
           bool   const Muon2isGlobal       = (muon_isGlobal      ->At(muon2Idx));
@@ -397,9 +399,10 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
           double const Muon2pt             = (muon_pt            ->At(muon2Idx));
           double const Muon2eta            = (muon_eta           ->At(muon2Idx));
           double const Muon2phi            = (muon_phi           ->At(muon2Idx));
+          double const Muon2mass           = (muon_mass          ->At(muon2Idx));
 
-          ROOT::Math::PtEtaPhiMVector muon1p4(Muon1pt, Muon1eta, Muon1phi, 0.1057);
-          ROOT::Math::PtEtaPhiMVector muon2p4(Muon2pt, Muon2eta, Muon2phi, 0.1057); 
+          ROOT::Math::PtEtaPhiMVector muon1p4(Muon1pt, Muon1eta, Muon1phi, Muon1mass);
+          ROOT::Math::PtEtaPhiMVector muon2p4(Muon2pt, Muon2eta, Muon2phi, Muon2mass); 
           ROOT::Math::PtEtaPhiMVector muon_pair_p4 = muon1p4 + muon2p4;
 
           bool has_nStations = (Muon1nStations > 1) && (Muon2nStations > 1);
@@ -463,6 +466,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
       auto const* elec_eta       (array_ptr<float>("Electron_eta",      true));
       auto const* elec_phi       (array_ptr<float>("Electron_phi",      true));
       auto const* elec_charge    (array_ptr<int>(  "Electron_charge",   true));
+      auto const* elec_mass      (array_ptr<float>("Electron_mass",     true));
 
       for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
         for (size_t elec2Idx = elec1Idx + 1; elec2Idx < di_nElec; ++elec2Idx) { // prevent double counting
@@ -471,14 +475,17 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
           double const Elec1eta      = (elec_eta     ->At(elec1Idx));
           double const Elec1phi      = (elec_phi     ->At(elec1Idx));
           int    const Elec1charge   = (elec_charge  ->At(elec1Idx));
+          double const Elec1mass     = (elec_mass    ->At(elec1Idx));
 
           int    const Elec2cutBased = (elec_cutBased->At(elec2Idx));
           double const Elec2pt       = (elec_pt      ->At(elec2Idx));
           double const Elec2eta      = (elec_eta     ->At(elec2Idx));
           double const Elec2phi      = (elec_phi     ->At(elec2Idx));
           int    const Elec2charge   = (elec_charge  ->At(elec2Idx));
-          ROOT::Math::PtEtaPhiMVector elec1p4(Elec1pt, Elec1eta, Elec1phi, 0.1057);
-          ROOT::Math::PtEtaPhiMVector elec2p4(Elec2pt, Elec2eta, Elec2phi, 0.1057); 
+          double const Elec2mass     = (elec_mass    ->At(elec2Idx));
+
+          ROOT::Math::PtEtaPhiMVector elec1p4(Elec1pt, Elec1eta, Elec1phi, Elec1mass);
+          ROOT::Math::PtEtaPhiMVector elec2p4(Elec2pt, Elec2eta, Elec2phi, Elec2mass); 
           ROOT::Math::PtEtaPhiMVector elec_pair_p4 = elec1p4 + elec2p4;
 
           bool has_medium_cutBased = (Elec1cutBased == 3) && (Elec2cutBased == 3);

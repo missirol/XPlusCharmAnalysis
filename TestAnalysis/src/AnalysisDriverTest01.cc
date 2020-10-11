@@ -63,7 +63,7 @@ void AnalysisDriverTest01::init() {
     H1(lept_histo_list[histo])->SetMarkerStyle(7);
   }
 */
-  // ### paper requirements ###
+  // ----- paper requirements ----- //
   muon_iso_tightness_ = 0.15;
   muon_pt_leading_ = 26.;
   muon_pt_subleading_ = 10.;
@@ -74,8 +74,17 @@ void AnalysisDriverTest01::init() {
   elec_pt_subleading_ = 10.;
   elec_eta_ = 2.4;
   elec_Z_margin_ = 20.;
-  
-  // ### paper analysis histograms ###
+  // ----- cut flow histograms ----- //
+  addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_nMuon>2_+_HLT_cut",                            linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_tightID_cut",                                  linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut", linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_isolation_cut",                                linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_subleading_pt_cut",                            linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_eta_cut",                                      linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_leading_pt_cut",                               linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_charge_cut",                                   linspace(0, 9, 10));
+  // ----- paper analysis histograms ----- //
   std::string channel = "Muon";
   for(int i = 0 ; i < 2; ++i) {
     addTH1D(channel + "_channel_lepton1_pt", linspace(0, 100, 101));
@@ -339,15 +348,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
       vec_level8.push_back(vec_pair);
     }
   }
-  // 0         | none
-  // 1         | nMuon>2 + HLT
-  // 2         | tightID
-  // 3         | Global + nStations + dxy + dz + nTracker
-  // 4         | isolation
-  // 5         | sub leading pt
-  // 6         | eta
-  // 7         | leading pt
-  // 8         | charge
 
   H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_level0.size());
   H1("Amount_of_Muons_after_nMuon>2_+_HLT_cut")                           ->Fill(vec_level1.size());
@@ -359,16 +359,9 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_level7.size()*2);
   H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_level8.size()*2);
 
-
-
-
   if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
   } else {
     oss << "\033[32m" << " ----- possible candidates in this event ----- " << "\033[0m" << std::endl;
-
-
-
-
     // ----- muon channel ----- //
     if( di_nMuon > 1 ) {
       for (size_t muon1Idx = 0; muon1Idx < di_nMuon; ++muon1Idx) {
@@ -411,13 +404,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
           bool has_pt_subleading_muon = (abs(Muon1pt) > muon_pt_subleading) && (abs(Muon2pt) > muon_pt_subleading); // both need to meet this requirement
           bool has_eta_cut_muon = (abs(Muon1eta) < muon_eta_cut) && (abs(Muon2eta) < muon_eta_cut); // both with eta cut
           
-          bool cut_level2 = Muon1tightId && Muon2tightId ;
-          bool cut_level3 = cut_level2 && Muon1isGlobal && Muon2isGlobal && has_nStations && has_impact_param && has_nTrackerLayers ;
-          bool cut_level4 = cut_level3 && has_opposite_charge ;
-          bool cut_level5 = cut_level4 && has_iso_muon1 && has_iso_muon2 ;
-          bool cut_level6 = cut_level5 && has_pt_subleading_muon ;
-          bool cut_level7 = cut_level6 && has_pt_leading_muon ;
-          bool cut_level8 = cut_level7 && has_eta_cut_muon ;
           if( Muon1tightId && Muon2tightId && Muon1isGlobal && Muon2isGlobal && has_nStations && has_impact_param && has_nTrackerLayers && has_opposite_charge && has_iso_muon1 && has_iso_muon2 && has_pt_leading_muon && has_pt_subleading_muon && has_eta_cut_muon) { // check Id criteria, Global muon, muon isolation, charge and cuts 
             if( abs(muon_pair_p4.M() - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
               oss << "filling muon histograms" << std::endl;

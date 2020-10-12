@@ -87,16 +87,24 @@ void AnalysisDriverTest01::init() {
   oss << "elec_eta_           = " << elec_eta_            << std::endl;
   oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
   oss << "---------------------------------------------------" << std::endl;
-  // ----- cut flow histograms ----- //
+  // ----- muon cut flow histograms ----- //
   addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_nMuon>2_+_HLT_cut",                            linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_tightID_cut",                                  linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut", linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_isolation_cut",                                linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_subleading_pt_cut",                            linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_eta_cut",                                      linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_subleading_pt_cut",                            linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_leading_pt_cut",                               linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_charge_cut",                                   linspace(0, 9, 10));
+  // ----- electron cut flow histograms ----- //
+  addTH1D("Amount_of_Electrons_after_no_cut",            linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_nElec>2_+_HLT_cut", linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_medium_cutBased",   linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_eta_cut",           linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_subleading_pt_cut", linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_leading_pt_cut",    linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_charge_cut",        linspace(0, 9, 10));
   // ----- paper analysis histograms ----- //
   std::string channel = "Muon";
   for(int i = 0 ; i < 2; ++i) {
@@ -282,7 +290,14 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   auto const* muon_phi           (array_ptr<float>("Muon_phi",            true));
   auto const* muon_mass          (array_ptr<float>("Muon_mass",           true));
 
-  // ----- cut flow ----- //
+  auto const* elec_cutBased  (array_ptr<int>(  "Electron_cutBased", true));
+  auto const* elec_pt        (array_ptr<float>("Electron_pt",       true));
+  auto const* elec_eta       (array_ptr<float>("Electron_eta",      true));
+  auto const* elec_phi       (array_ptr<float>("Electron_phi",      true));
+  auto const* elec_charge    (array_ptr<int>(  "Electron_charge",   true));
+  auto const* elec_mass      (array_ptr<float>("Electron_mass",     true));
+
+  // ----- muon cut flow ----- //
   // level     | cut
   // ----------|-------------
   // 0         | none
@@ -296,77 +311,156 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   // 8         | charge
   //
 
-  std::vector<size_t> vec_level0;
-  std::vector<size_t> vec_level1;
-  std::vector<size_t> vec_level2;
-  std::vector<size_t> vec_level3;
-  std::vector<size_t> vec_level4;
-  std::vector<size_t> vec_level5;
-  std::vector<size_t> vec_level6;
-  std::vector<std::vector<size_t>> vec_level7;
-  std::vector<std::vector<size_t>> vec_level8;
+  std::vector<size_t> vec_muon_level0;
+  std::vector<size_t> vec_muon_level1;
+  std::vector<size_t> vec_muon_level2;
+  std::vector<size_t> vec_muon_level3;
+  std::vector<size_t> vec_muon_level4;
+  std::vector<size_t> vec_muon_level5;
+  std::vector<size_t> vec_muon_level6;
+  std::vector<std::vector<size_t>> vec_muon_level7;
+  std::vector<std::vector<size_t>> vec_muon_level8;
   
 
   for (size_t muonIdx = 0; muonIdx < di_nMuon; ++muonIdx) {
-    vec_level0.push_back(muonIdx);
-    if((di_nMuon < 2 || di_HLT_Muon == false) ) continue;
-    vec_level1.push_back(muonIdx);
-    bool   const MuontightId        = (muon_tightId       ->At(muonIdx));
-    if(!MuontightId ) continue;
-    vec_level2.push_back(muonIdx);
-    bool   const MuonisGlobal       = (muon_isGlobal      ->At(muonIdx));
-    int    const MuonnStations      = (muon_nStations     ->At(muonIdx));
-    float  const Muondxy            = (muon_dxy           ->At(muonIdx));
-    float  const Muondz             = (muon_dz            ->At(muonIdx));
-    int    const MuonnTrackerLayers = (muon_nTrackerLayers->At(muonIdx));
+    vec_muon_level0.push_back(muonIdx);
+
+    if(di_nMuon < 2 || di_HLT_Muon == false) continue;
+    vec_muon_level1.push_back(muonIdx);
+
+    bool const MuontightId = (muon_tightId->At(muonIdx));
+    if(!MuontightId) continue;
+    vec_muon_level2.push_back(muonIdx);
+
+    bool  const MuonisGlobal       = (muon_isGlobal      ->At(muonIdx));
+    int   const MuonnStations      = (muon_nStations     ->At(muonIdx));
+    float const Muondxy            = (muon_dxy           ->At(muonIdx));
+    float const Muondz             = (muon_dz            ->At(muonIdx));
+    int   const MuonnTrackerLayers = (muon_nTrackerLayers->At(muonIdx));
+
     bool has_nStations = (MuonnStations > 1);
     bool has_impact_param = (Muondxy < 0.2) && (Muondz < 0.5);
     bool has_nTrackerLayers = (MuonnTrackerLayers >= 6);
     if(!MuonisGlobal || !has_nStations || !has_impact_param || !has_nTrackerLayers) continue;
-    vec_level3.push_back(muonIdx);
-    double const Muoniso            = (muon_iso           ->At(muonIdx));
+    vec_muon_level3.push_back(muonIdx);
+
+    double const Muoniso = (muon_iso->At(muonIdx));
     bool has_iso_muon = abs(Muoniso) < muon_iso_tightness;
     if(!has_iso_muon) continue;
-    vec_level4.push_back(muonIdx);
-    double const Muoneta            = (muon_eta           ->At(muonIdx));
+    vec_muon_level4.push_back(muonIdx);
+
+    double const Muoneta = (muon_eta->At(muonIdx));
     bool has_eta_cut_muon = (abs(Muoneta) < muon_eta_cut);
     if(!has_eta_cut_muon) continue;
-    vec_level5.push_back(muonIdx);
-    double const Muonpt             = (muon_pt            ->At(muonIdx));
+    vec_muon_level5.push_back(muonIdx);
+
+    double const Muonpt = (muon_pt->At(muonIdx));
     bool has_pt_subleading_muon = (abs(Muonpt) > muon_pt_subleading);
     if(!has_pt_subleading_muon) continue;
-    vec_level6.push_back(muonIdx);
+    vec_muon_level6.push_back(muonIdx);
   }
 
-  for(size_t muon1 = 0; muon1 < vec_level6.size(); ++muon1) {
-    for(size_t muon2 = muon1 + 1; muon2 < vec_level6.size(); ++muon2) {
-      double const Muon1pt             = (muon_pt            ->At(muon1));
-      int    const Muon1charge         = (muon_charge        ->At(vec_level6.at(muon1)));
-      double const Muon2pt             = (muon_pt            ->At(muon2));
-      int    const Muon2charge         = (muon_charge        ->At(vec_level6.at(muon2)));
+  for(size_t muon1 = 0; muon1 < vec_muon_level6.size(); ++muon1) {
+    for(size_t muon2 = muon1 + 1; muon2 < vec_muon_level6.size(); ++muon2) {
+      double const Muon1pt     = (muon_pt     ->At(muon1));
+      int    const Muon1charge = (muon_charge ->At(vec_muon_level6.at(muon1)));
+      double const Muon2pt     = (muon_pt     ->At(muon2));
+      int    const Muon2charge = (muon_charge ->At(vec_muon_level6.at(muon2)));
 
       bool has_pt_leading_muon = (abs(Muon1pt) > muon_pt_leading) || (abs(Muon2pt) > muon_pt_leading); // only one needs to meet this requirement
       bool has_opposite_charge = (Muon1charge + Muon2charge == 0);
       
       if(!has_pt_leading_muon) continue;
       std::vector<size_t> vec_pair;
-      vec_pair = {vec_level6.at(muon1), vec_level6.at(muon2)};
-      vec_level7.push_back(vec_pair);
+      vec_pair = {vec_muon_level6.at(muon1), vec_muon_level6.at(muon2)};
+      vec_muon_level7.push_back(vec_pair);
       if(!has_opposite_charge) continue;
-      vec_pair = {vec_level6.at(muon1), vec_level6.at(muon2)};
-      vec_level8.push_back(vec_pair);
+      vec_pair = {vec_muon_level6.at(muon1), vec_muon_level6.at(muon2)};
+      vec_muon_level8.push_back(vec_pair);
     }
   }
 
-  H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_level0.size());
-  H1("Amount_of_Muons_after_nMuon>2_+_HLT_cut")                           ->Fill(vec_level1.size());
-  H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_level2.size());
-  H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_level3.size());
-  H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_level4.size());
-  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_level5.size());
-  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_level6.size());
-  H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_level7.size()*2);
-  H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_level8.size()*2);
+  H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_muon_level0.size());
+  H1("Amount_of_Muons_after_nMuon>2_+_HLT_cut")                           ->Fill(vec_muon_level1.size());
+  H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_muon_level2.size());
+  H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_muon_level3.size());
+  H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_muon_level4.size());
+  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_muon_level6.size());
+  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_muon_level5.size());
+  H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_muon_level7.size()*2);
+  H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_muon_level8.size()*2);
+
+  // ----- electron cut flow ----- //
+  // level     | cut
+  // ----------|-------------
+  // 0         | no cuts
+  // 1         | nElec>2 + HLT
+  // 2         | medium_cutBased 
+  // 3         | eta_cut_elec
+  // 4         | pt_subleading_elec
+  // 5         | pt_leading_elec
+  // 6         | opposite_charge
+
+  std::vector<size_t> vec_elec_level0;
+  std::vector<size_t> vec_elec_level1;
+  std::vector<size_t> vec_elec_level2;
+  std::vector<size_t> vec_elec_level3;
+  std::vector<size_t> vec_elec_level4;
+  std::vector<std::vector<size_t>> vec_elec_level5;
+  std::vector<std::vector<size_t>> vec_elec_level6;
+
+  for (size_t elecIdx = 0; elecIdx < di_nElec; ++elecIdx) {
+    vec_elec_level0.push_back(elecIdx);
+
+    if(di_nElec < 2 || di_HLT_Elec == false) continue;
+    vec_elec_level1.push_back(elecIdx);
+
+    int const EleccutBased = (elec_cutBased->At(elecIdx));
+    bool has_medium_cutBased = (EleccutBased == 3);
+    if(!has_medium_cutBased) continue;
+    vec_elec_level2.push_back(elecIdx);
+
+    double const Eleceta = (elec_eta->At(elecIdx));
+    bool has_eta_cut_elec = (abs(Eleceta) < elec_eta_cut);
+    if(!has_eta_cut_elec) continue;
+    vec_elec_level3.push_back(elecIdx);
+
+    double const Elecpt = (elec_pt->At(elecIdx));
+    bool has_pt_subleading_elec = (abs(Elecpt) > elec_pt_subleading);
+    if(!has_pt_subleading_elec) continue;
+    vec_elec_level4.push_back(elecIdx);
+  }
+
+  for(size_t elec1 = 0; elec1 < vec_elec_level6.size(); ++elec1) {
+    for(size_t elec2 = elec1 + 1; elec2 < vec_elec_level6.size(); ++elec2) {
+      double const Elec1pt     = (elec_pt     ->At(elec1));
+      int    const Elec1charge = (elec_charge ->At(vec_elec_level4.at(elec1)));
+      double const Elec2pt     = (elec_pt     ->At(elec2));
+      int    const Elec2charge = (elec_charge ->At(vec_elec_level4.at(elec2)));
+
+      bool has_pt_leading_elec = (abs(Elec1pt) > elec_pt_leading) || (abs(Elec2pt) > elec_pt_leading); // only one needs to meet this requirement
+      bool has_opposite_charge = (Elec1charge + Elec2charge == 0);
+      
+      if(!has_pt_leading_elec) continue;
+      std::vector<size_t> vec_pair;
+      vec_pair = {vec_elec_level4.at(elec1), vec_elec_level4.at(elec2)};
+      vec_elec_level5.push_back(vec_pair);
+      if(!has_opposite_charge) continue;
+      vec_pair = {vec_elec_level4.at(elec1), vec_elec_level4.at(elec2)};
+      vec_elec_level6.push_back(vec_pair);
+    }
+  }
+
+  H1("Amount_of_Electrons_after_no_cut")            ->Fill(vec_elec_level0.size());
+  H1("Amount_of_Electrons_after_nElec>2_+_HLT_cut") ->Fill(vec_elec_level1.size());
+  H1("Amount_of_Electrons_after_medium_cutBased")   ->Fill(vec_elec_level2.size());
+  H1("Amount_of_Electrons_after_eta_cut")           ->Fill(vec_elec_level3.size());
+  H1("Amount_of_Electrons_after_subleading_pt_cut") ->Fill(vec_elec_level4.size());
+  H1("Amount_of_Electrons_after_leading_pt_cut")    ->Fill(vec_elec_level5.size()*2);
+  H1("Amount_of_Electrons_after_charge_cut")        ->Fill(vec_elec_level6.size()*2);
+
+
+
 
   if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
   } else {
@@ -461,13 +555,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
     // ----- electron channel ----- //
     if( di_nElec > 1 ) {
-      auto const* elec_cutBased  (array_ptr<int>(  "Electron_cutBased", true));
-      auto const* elec_pt        (array_ptr<float>("Electron_pt",       true));
-      auto const* elec_eta       (array_ptr<float>("Electron_eta",      true));
-      auto const* elec_phi       (array_ptr<float>("Electron_phi",      true));
-      auto const* elec_charge    (array_ptr<int>(  "Electron_charge",   true));
-      auto const* elec_mass      (array_ptr<float>("Electron_mass",     true));
-
       for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
         for (size_t elec2Idx = elec1Idx + 1; elec2Idx < di_nElec; ++elec2Idx) { // prevent double counting
           int    const Elec1cutBased = (elec_cutBased->At(elec1Idx));

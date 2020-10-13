@@ -89,7 +89,7 @@ void AnalysisDriverTest01::init() {
   oss << "---------------------------------------------------" << std::endl;
   // ----- muon cut flow histograms ----- //
   addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_nMuon>2_+_HLT_cut",                            linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_HLT_cut",                                      linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_tightID_cut",                                  linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut", linspace(0, 9, 10));
   addTH1D("Amount_of_Muons_after_isolation_cut",                                linspace(0, 9, 10));
@@ -99,7 +99,7 @@ void AnalysisDriverTest01::init() {
   addTH1D("Amount_of_Muons_after_charge_cut",                                   linspace(0, 9, 10));
   // ----- electron cut flow histograms ----- //
   addTH1D("Amount_of_Electrons_after_no_cut",            linspace(0, 9, 10));
-  addTH1D("Amount_of_Electrons_after_nElec>2_+_HLT_cut", linspace(0, 9, 10));
+  addTH1D("Amount_of_Electrons_after_HLT_cut",           linspace(0, 9, 10));
   addTH1D("Amount_of_Electrons_after_medium_cutBased",   linspace(0, 9, 10));
   addTH1D("Amount_of_Electrons_after_eta_cut",           linspace(0, 9, 10));
   addTH1D("Amount_of_Electrons_after_subleading_pt_cut", linspace(0, 9, 10));
@@ -325,7 +325,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   for (size_t muonIdx = 0; muonIdx < di_nMuon; ++muonIdx) {
     vec_muon_level0.push_back(muonIdx);
 
-    if(di_nMuon < 2 || di_HLT_Muon == false) continue;
+    if( di_HLT_Muon == false) continue;
     vec_muon_level1.push_back(muonIdx);
 
     bool const MuontightId = (muon_tightId->At(muonIdx));
@@ -381,7 +381,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   }
 
   H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_muon_level0.size());
-  H1("Amount_of_Muons_after_nMuon>2_+_HLT_cut")                           ->Fill(vec_muon_level1.size());
+  H1("Amount_of_Muons_after_HLT_cut")                                     ->Fill(vec_muon_level1.size());
   H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_muon_level2.size());
   H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_muon_level3.size());
   H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_muon_level4.size());
@@ -412,7 +412,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   for (size_t elecIdx = 0; elecIdx < di_nElec; ++elecIdx) {
     vec_elec_level0.push_back(elecIdx);
 
-    if(di_nElec < 2 || di_HLT_Elec == false) continue;
+    if( di_HLT_Elec == false) continue;
     vec_elec_level1.push_back(elecIdx);
 
     int const EleccutBased = (elec_cutBased->At(elecIdx));
@@ -452,7 +452,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   }
 
   H1("Amount_of_Electrons_after_no_cut")            ->Fill(vec_elec_level0.size());
-  H1("Amount_of_Electrons_after_nElec>2_+_HLT_cut") ->Fill(vec_elec_level1.size());
+  H1("Amount_of_Electrons_after_HLT_cut")           ->Fill(vec_elec_level1.size());
   H1("Amount_of_Electrons_after_medium_cutBased")   ->Fill(vec_elec_level2.size());
   H1("Amount_of_Electrons_after_eta_cut")           ->Fill(vec_elec_level3.size());
   H1("Amount_of_Electrons_after_subleading_pt_cut") ->Fill(vec_elec_level4.size());
@@ -462,7 +462,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
 
-  if( (di_nMuon < 2 || di_HLT_Muon == false) && (di_nElec < 2 || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
+  if( (!(di_nMuon == 2) || di_HLT_Muon == false) && (!(di_nElec == 2) || di_HLT_Elec == false) ) { // skip this event if no muon or electron pair exists and check the high level triggers
   } else {
     oss << "\033[32m" << " ----- possible candidates in this event ----- " << "\033[0m" << std::endl;
     // ----- muon channel ----- //

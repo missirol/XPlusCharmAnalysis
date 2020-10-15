@@ -305,8 +305,8 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   // 2         | tightID
   // 3         | Global + nStations + dxy + dz + nTracker
   // 4         | isolation
-  // 5         | sub leading pt
-  // 6         | eta
+  // 5         | eta
+  // 6         | sub leading pt
   // 7         | leading pt
   // 8         | charge
   //
@@ -385,8 +385,8 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_muon_level2.size());
   H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_muon_level3.size());
   H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_muon_level4.size());
-  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_muon_level6.size());
-  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_muon_level5.size());
+  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_muon_level5.size());
+  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_muon_level6.size());
   H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_muon_level7.size()*2);
   H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_muon_level8.size()*2);
 

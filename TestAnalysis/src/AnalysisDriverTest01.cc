@@ -88,15 +88,15 @@ void AnalysisDriverTest01::init() {
   oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
   oss << "---------------------------------------------------" << std::endl;
   // ----- muon cut flow histograms ----- //
-  addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_HLT_cut",                                      linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_tightID_cut",                                  linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut", linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_isolation_cut",                                linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_eta_cut",                                      linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_subleading_pt_cut",                            linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_leading_pt_cut",                               linspace(0, 9, 10));
-  addTH1D("Amount_of_Muons_after_charge_cut",                                   linspace(0, 9, 10));
+  addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_HLT_cut",                                      linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_tightID_cut",                                  linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut", linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_isolation_cut",                                linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_eta_cut",                                      linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_subleading_pt_cut",                            linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_leading_pt_cut",                               linspace(-4, 9, 14));
+  addTH1D("Amount_of_Muons_after_charge_cut",                                   linspace(-4, 9, 14));
   // ----- electron cut flow histograms ----- //
   addTH1D("Amount_of_Electrons_after_no_cut",            linspace(0, 9, 10));
   addTH1D("Amount_of_Electrons_after_HLT_cut",           linspace(0, 9, 10));
@@ -122,7 +122,7 @@ void AnalysisDriverTest01::init() {
     addTH1D(channel + "_channel_lepton_minus_phi", linspace(-4, 4, 101));
     addTH1D(channel + "_channel_Z_mass",           linspace(70, 110, 101));
     addTH1D(channel + "_channel_Z_pt",             linspace(0, 100, 101));
-    addTH1D(channel + "_channel_Z_eta",            linspace(-2.4, 2.4, 101));
+    addTH1D(channel + "_channel_Z_eta",            linspace(-6, 6, 101));
     addTH1D(channel + "_channel_Z_phi",            linspace(-4, 4, 101));
     channel = "Electron";
   }
@@ -186,6 +186,7 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
   }
   return return_vec;
 }
+
 
 void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
   std::ostringstream oss;
@@ -318,8 +319,8 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   std::vector<size_t> vec_muon_level4;
   std::vector<size_t> vec_muon_level5;
   std::vector<size_t> vec_muon_level6;
-  std::vector<std::vector<size_t>> vec_muon_level7;
-  std::vector<std::vector<size_t>> vec_muon_level8;
+  std::vector<size_t> vec_muon_level7;
+  std::vector<size_t> vec_muon_level8;
   
 
   for (size_t muonIdx = 0; muonIdx < di_nMuon; ++muonIdx) {
@@ -360,6 +361,42 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
     vec_muon_level6.push_back(muonIdx);
   }
 
+
+  for(size_t muonIdx = 0; muonIdx < vec_muon_level6.size(); ++muonIdx) {
+    double const Muonpt = (muon_pt->At(muonIdx));
+    if(abs(Muonpt) > muon_pt_leading) {
+      vec_muon_level7 = vec_muon_level6;
+      break;
+    }
+  }
+
+  if(vec_muon_level7.size() > 1) {
+    std::vector<std::vector<double>> tmp_vec_muon_level7;
+    for(size_t i = 0; i < vec_muon_level7.size(); ++i) {
+      double tmp_muon_Idx = vec_muon_level7.at(i);
+      double tmp_muon_pt = muon_pt->At(vec_muon_level7.at(i));
+      std::vector tmp_vec {tmp_muon_Idx, tmp_muon_pt};
+      tmp_vec_muon_level7.push_back(tmp_vec);
+    }
+    std::sort(tmp_vec_muon_level7.begin(), 
+              tmp_vec_muon_level7.end(), 
+              [](std::vector<double> a, std::vector<double> b) {return (a[1] > b[1]);});
+    int largest_pt_Idx = tmp_vec_muon_level7[0][0];
+    int second_largest_pt_Idx = -1;
+    for(size_t muon2 = 1; muon2 < vec_muon_level7.size(); ++muon2) {
+      size_t Muon2Idx = tmp_vec_muon_level7[muon2][0];
+      double const Muon2charge =       (muon_charge->At(Muon2Idx));
+      double const largest_pt_charge = (muon_charge->At(largest_pt_Idx));
+      if(largest_pt_charge == Muon2charge) continue;
+      second_largest_pt_Idx = tmp_vec_muon_level7[muon2][0];
+      break;
+    }
+    if(second_largest_pt_Idx != -1) {
+      vec_muon_level8.push_back(largest_pt_Idx);
+      vec_muon_level8.push_back(second_largest_pt_Idx);
+    }
+  }
+/*
   for(size_t muon1 = 0; muon1 < vec_muon_level6.size(); ++muon1) {
     for(size_t muon2 = muon1 + 1; muon2 < vec_muon_level6.size(); ++muon2) {
       double const Muon1pt     = (muon_pt     ->At(muon1));
@@ -379,16 +416,36 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
       vec_muon_level8.push_back(vec_pair);
     }
   }
+  */
 
-  H1("Amount_of_Muons_after_no_cut")                                      ->Fill(vec_muon_level0.size());
-  H1("Amount_of_Muons_after_HLT_cut")                                     ->Fill(vec_muon_level1.size());
-  H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_muon_level2.size());
-  H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_muon_level3.size());
-  H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_muon_level4.size());
-  H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_muon_level5.size());
-  H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_muon_level6.size());
-  H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_muon_level7.size()*2);
-  H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_muon_level8.size()*2);
+  if(di_nMuon == 0) {
+    H1("Amount_of_Muons_after_no_cut")                                      ->Fill(0);
+    H1("Amount_of_Muons_after_HLT_cut")                                     ->Fill(0);
+    H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(0);
+    H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(0);
+    H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(0);
+    H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(0);
+    H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(0);
+    H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(0);
+    H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(0);
+  } else {
+    if(vec_muon_level1.size() == 0) H1("Amount_of_Muons_after_HLT_cut")                                     ->Fill(-1., 1.);
+    if(vec_muon_level1.size() != 0) H1("Amount_of_Muons_after_HLT_cut")                                     ->Fill(vec_muon_level1.size());
+    if(vec_muon_level2.size() == 0) H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(0., 1.);
+    if(vec_muon_level2.size() != 0) H1("Amount_of_Muons_after_tightID_cut")                                 ->Fill(vec_muon_level2.size());
+    if(vec_muon_level3.size() == 0) H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(0., 1.);
+    if(vec_muon_level3.size() != 0) H1("Amount_of_Muons_after_Global_+_nStations_+_dxy_+_dz_+_nTracker_cut")->Fill(vec_muon_level3.size());
+    if(vec_muon_level4.size() == 0) H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(0., 1.);
+    if(vec_muon_level4.size() != 0) H1("Amount_of_Muons_after_isolation_cut")                               ->Fill(vec_muon_level4.size());
+    if(vec_muon_level5.size() == 0) H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(0., 1.);
+    if(vec_muon_level5.size() != 0) H1("Amount_of_Muons_after_eta_cut")                                     ->Fill(vec_muon_level5.size());
+    if(vec_muon_level6.size() == 0) H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(0., 1.);
+    if(vec_muon_level6.size() != 0) H1("Amount_of_Muons_after_subleading_pt_cut")                           ->Fill(vec_muon_level6.size());
+    if(vec_muon_level7.size() == 0) H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(-1., 1.);
+    if(vec_muon_level7.size() != 0) H1("Amount_of_Muons_after_leading_pt_cut")                              ->Fill(vec_muon_level7.size());
+    if(vec_muon_level8.size() == 0) H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(-1., 1.);
+    if(vec_muon_level8.size() != 0) H1("Amount_of_Muons_after_charge_cut")                                  ->Fill(vec_muon_level8.size());
+  }
 
   // ----- electron cut flow ----- //
   // level     | cut

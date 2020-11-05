@@ -78,14 +78,19 @@ cd ${BASE_DIR}/CMSSW_10_6_4_patch1/src
 eval `scram runtime -sh`
 cd ${OUTP_DIR}
 cmsDriver.py step1 --filein file:RECO.root --fileout file:MINIAOD.root --mc --eventcontent MINIAODSIM --runUnscheduled --datatier MINIAODSIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --step PAT --nThreads ${NUM_THREADS} --geometry DB:Extended --era Run2_2018 --python_filename MINIAOD_cfg.py --customise Configuration/DataProcessing/Utils.addMonitoring -n ${NUM_EVENTS}
-rm -f RECO.root
+#rm -f RECO.root
 
 ###
 ### step: NANOAOD
 ### ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18NanoAOD-00292
 ###
 export SCRAM_ARCH=slc7_amd64_gcc700
-cd ${BASE_DIR}/CMSSW_10_6_5/src
+cd ${BASE_DIR}/CMSSW_10_6_18/src
+#git cms-merge-topic missirol/devel_nAODGenWgts_mg26new
+##git cms-addpkg PhysicsTools/NanoAOD
+##git remote add kdlong https://github.com/kdlong/cmssw.git
+##git fetch kdlong
+##git checkout 9dc67039c06b6779193013782e90275b7f081d7b PhysicsTools/NanoAOD/plugins/GenWeightsTableProducer.cc
 eval `scram runtime -sh`
 cd ${OUTP_DIR}
 cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --mc --eventcontent NANOAODSIM --datatier NANOAODSIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --step NANO --nThreads ${NUM_THREADS} --era Run2_2018 --python_filename NANOAOD_cfg.py --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands "process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\n" -n ${NUM_EVENTS}

@@ -101,6 +101,10 @@ and the location of the corresponding gridpack is assumed to be
 genproductions/bin/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
 ```
 
+------------
+
+[START OF OUTDATED TEXT]
+
 The next step is to use the gridpack(s) to generate and reconstruct events,
 running the various steps of the simulation and reconstruction chain.
 The script `job_UL18.templ.sh` is an example of a *template*
@@ -132,5 +136,17 @@ this will be made more configurable in the near future.
 Currently, the only output of this workflow are the simulated events in NANOAOD format
 (other, intermediate, formats can be retained by commenting
 the relevant `rm` directives in `job_UL18.templ.sh`).
+
+[END OF OUTDATED TEXT]
+
+------------
+
+```
+scram project -n CMSSW_10_6_18_baseXPC CMSSW CMSSW_10_6_18
+cd CMSSW_10_6_18_baseXPC/src/
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+eval `scram runtime -sh`
+scram b
+```
 
 ------------

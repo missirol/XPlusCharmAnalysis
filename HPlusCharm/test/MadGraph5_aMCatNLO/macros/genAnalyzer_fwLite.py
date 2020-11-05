@@ -1,10 +1,11 @@
 #!/usr/bin/env python
-import argparse
 import os
+import argparse
 import glob
 import array
 import math
 import ROOT
+ROOT.PyConfig.IgnoreCommandLineOptions = True
 
 from DataFormats.FWLite import Runs, Events, Handle
 
@@ -74,8 +75,53 @@ def create_TH2D(name, binEdges):
 
     return _th2d
 
+### Run Analysis
+def analyse_run(run, handles, th1s={}, th2s={}, verbose=False):
+
+    if verbose:
+      print '-'*50
+      print 'Run =', run.runAuxiliary().run()
+      print '-'*50
+
+    run.getByLabel('externalLHEProducer', handles['LHERunInfoProduct'])
+    externalLHEProducer = handles['LHERunInfoProduct'].product()
+
+    headerIdx = 0
+    for aaaa in externalLHEProducer.headers_begin():
+      headerIdx += 1
+      if headerIdx > externalLHEProducer.headers_size(): break
+      if aaaa == externalLHEProducer.headers_end():
+        break
+      for bbbb in aaaa.lines():
+        print bbbb,
+    del headerIdx
+
+#    for lhew_i in externalLHEProducer.weights():
+##        if verbose:
+##          print '  LHE Weight:',
+##          print '  id={:}'.format(lhew_i.id),
+##          print '  wgt={:>8.5f}'.format(lhew_i.wgt/wgt_originalXWGTUP)
+#
+#        if lhew_i.id == 'rwgt_1':
+#           wgt_rwgt_1 = lhew_i.wgt/wgt_originalXWGTUP
+#        elif lhew_i.id == 'rwgt_2':
+#           wgt_rwgt_2 = lhew_i.wgt/wgt_originalXWGTUP
+#
+#    if verbose:
+#       print '  weight={:>5.9f}'.format(wgt_weight)
+#       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
+#       print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)
+#       print '  rwgt_2/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_2, wgt_rwgt_2*wgt_originalXWGTUP)
+
 ### Event Analysis
 def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
+
+    if verbose:
+      print '-'*50
+      print 'Run             =', event.eventAuxiliary().run()
+      print 'LuminosityBlock =', event.eventAuxiliary().luminosityBlock()
+      print 'Event           =', event.eventAuxiliary().event()
+      print '-'*50
 
     event.getByLabel('genParticles', handles['recoGenParticles'])
     genParticles = handles['recoGenParticles'].product()
@@ -96,9 +142,10 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
     wgt_rwgt_2 = -999.
 
     for lhew_i in externalLHEProducer.weights():
-#        print '  LHE Weight:',
-#        print '  id={:}'.format(lhew_i.id),
-#        print '  wgt={:>5.2f}'.format(lhew_i.wgt/wgt_originalXWGTUP)
+#        if verbose:
+#          print '  LHE Weight:',
+#          print '  id={:}'.format(lhew_i.id),
+#          print '  wgt={:>8.5f}'.format(lhew_i.wgt/wgt_originalXWGTUP)
 
         if lhew_i.id == 'rwgt_1':
            wgt_rwgt_1 = lhew_i.wgt/wgt_originalXWGTUP
@@ -109,10 +156,10 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
     th1s['wgt_rwgt_2'].Fill(wgt_rwgt_2)
 
     if verbose:
-       print '  weight={:>5.9f}'.format(wgt_weight),
-       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP),
-       print '  rwgt_1/originalXWGTUP={:>5.9f}'.format(wgt_rwgt_1),
-       print '  rwgt_2/originalXWGTUP={:>5.9f}'.format(wgt_rwgt_2)
+       print '  weight={:>5.9f}'.format(wgt_weight)
+       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
+       print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)
+       print '  rwgt_2/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_2, wgt_rwgt_2*wgt_originalXWGTUP)
 
     weightDict = {
       'Nom': wgt_weight,
@@ -179,11 +226,8 @@ if __name__ == '__main__':
    parser.add_argument('-i', '--inputs', dest='inputs', required=True, nargs='+', default=None,
                        help='path to input .root file(s)')
 
-   parser.add_argument('-o', '--output', dest='output', required=True, action='store', default=None,
+   parser.add_argument('-o', '--output', dest='output', action='store', default=None,
                        help='path to output .root file')
-
-   parser.add_argument('-t', '--tree', dest='tree', action='store', default='Events',
-                       help='key of TTree in input file(s)')
 
    parser.add_argument('-e', '--every', dest='every', action='store', type=int, default=1e2,
                        help='show progress of processing every N events')
@@ -207,26 +251,28 @@ if __name__ == '__main__':
    ### args validation
    INPUT_FILES = []
    for i_inpf in opts.inputs:
-       i_inpf_ls = glob.glob(i_inpf)
-       for i_inpf_2 in i_inpf_ls:
-           if os.path.isfile(i_inpf_2):
-              INPUT_FILES += [os.path.abspath(os.path.realpath(i_inpf_2))]
+     i_inpf_ls = glob.glob(i_inpf)
+     if len(i_inpf_ls) == 0: i_inpf_ls = [i_inpf]
+     print i_inpf_ls
+     for i_inpf_2 in i_inpf_ls:
+       i_inpfile = os.path.abspath(os.path.realpath(i_inpf_2)) if os.path.isfile(i_inpf_2) else i_inpf_2
+       INPUT_FILES += [i_inpfile]
 
    INPUT_FILES = sorted(list(set(INPUT_FILES)))
 
    if len(INPUT_FILES) == 0:
-      raise RuntimeError(log_prx+'empty list of input files [-i]')
+     raise RuntimeError(log_prx+'empty list of input files [-i]')
 
-   if os.path.exists(opts.output):
-      raise RuntimeError(log_prx+'target path to output .root file already exists [-o]: '+opts.output)
+   if (opts.output is not None) and os.path.exists(opts.output):
+     raise RuntimeError(log_prx+'target path to output .root file already exists [-o]: '+opts.output)
 
    SHOW_EVERY = opts.every
    if SHOW_EVERY <= 0:
-      WARNING(log_prx+'invalid (non-positive) value for option "-e/--every" ('+str(SHOW_EVERY)+'), value will be changed to 100')
-      SHOW_EVERY = 1e2
+     WARNING(log_prx+'invalid (non-positive) value for option "-e/--every" ('+str(SHOW_EVERY)+'), value will be changed to 100')
+     SHOW_EVERY = 1e2
 
    if len(opts_unknown) > 0:
-      raise RuntimeError(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
+     raise RuntimeError(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
 
    ## histograms
    th1s, th2s = create_histograms()
@@ -238,17 +284,38 @@ if __name__ == '__main__':
        if opts.verbose:
           print colored_text('[input]', ['1','94']), os.path.relpath(i_inpf)
 
-#      run = Runs(i_inpf)
+       try:
+          runs = Runs(i_inpf)
+       except:
+          WARNING(log_prx+'target TFile does not contain a TTree named "Runs" (file will be ignored) [-t]: '+i_inpf)
+          continue
+
+       runHandles = {
+         'LHERunInfoProduct': Handle('LHERunInfoProduct'),
+       }
+
+       skipRuns = 0
+
+       runIndex = 0
+       for run in runs:
+         if runIndex < skipRuns:
+           continue
+
+         if (not (runIndex % SHOW_EVERY)) and (runIndex > 0):
+           print '-'*10
+           print 'Run #'+str(runIndex)
+
+         analyse_run(run=run, handles=runHandles, verbose=opts.verbose)
+         runIndex += 1
 
        try:
           events = Events(i_inpf)
        except:
-          WARNING(log_prx+'target TFile does not contain a TTree named "'+opts.tree+'" (file will be ignored) [-t]: '+i_inpf)
+          WARNING(log_prx+'target TFile does not contain a TTree named "Events" (file will be ignored) [-t]: '+i_inpf)
           continue
 
-       handles = {
+       eventHandles = {
          'GenEventInfoProduct': Handle('GenEventInfoProduct'),
-         'LHERunInfoProduct': Handle('LHERunInfoProduct'),
          'LHEEventProduct': Handle('LHEEventProduct'),
          'recoGenParticles': Handle('std::vector<reco::GenParticle>'),
        }
@@ -257,56 +324,57 @@ if __name__ == '__main__':
 
        eventIndex = 0
        for event in events:
-           if (eventIndex < opts.skipEvents) or ((opts.maxEvents >= 0) and (nEvtProcessed >= opts.maxEvents)):
-              continue
+         if (eventIndex < skipEvents) or ((opts.maxEvents >= 0) and (nEvtProcessed >= opts.maxEvents)):
+           continue
 
-           if (not (eventIndex % SHOW_EVERY)) and (eventIndex > 0):
-              print '-'*10
-              print 'Event #'+str(eventIndex)
+         if (not (eventIndex % SHOW_EVERY)) and (eventIndex > 0):
+           print '-'*10
+           print 'Event #'+str(eventIndex)
 
-           analyse_event(event, handles, th1s=th1s, th2s=th2s, verbose=opts.verbose)
-           nEvtProcessed += 1
-           eventIndex += 1
+#         analyse_event(event=event, handles=eventHandles, th1s=th1s, th2s=th2s, verbose=opts.verbose)
+         nEvtProcessed += 1
+         eventIndex += 1
 
    print '='*30
    print colored_text('Events processed =', ['1']), nEvtProcessed
 
    ## output file
-   output_dirname = os.path.dirname(os.path.abspath(opts.output))
-   if not os.path.isdir(output_dirname): EXE('mkdir -p '+output_dirname)
-   del output_dirname
-
-   output_tfile = ROOT.TFile(opts.output, 'recreate')
-   if (not output_tfile) or output_tfile.IsZombie() or output_tfile.TestBit(ROOT.TFile.kRecovered):
-      raise SystemExit(1)
-
-   output_tfile.cd()
-
-   hEvtProcessed = create_TH1D('eventsProcessed', [0,1])
-   hEvtProcessed.SetBinContent(1, nEvtProcessed)
-   hEvtProcessed.SetBinError(1, math.sqrt(nEvtProcessed))
-   hEvtProcessed.Write()
-
-   for i_idx in sorted(th1s.keys() + th2s.keys()):
-
-       output_tfile.cd()
-
-       out_key = i_idx
-
-       while '/' in out_key:
-          slash_index = out_key.find('/')
-          out_dir = out_key[:slash_index]
-          out_key = out_key[slash_index+1:]
-          out_dir = getattr(output_tfile, 'Get' if output_tfile.Get(out_dir) else 'mkdir')(out_dir)
-          out_dir.cd()
-
-       the_dict = th1s if i_idx in th1s else th2s
-
-       the_dict[i_idx].SetName(out_key)
-       the_dict[i_idx].SetTitle(out_key)
-       the_dict[i_idx].Write()
-
-   output_tfile.Close()
-
-   print colored_text('[output]', ['1','94']), os.path.relpath(opts.output)
-   print '='*30
+   if opts.output is not None:
+     output_dirname = os.path.dirname(os.path.abspath(opts.output))
+     if not os.path.isdir(output_dirname): EXE('mkdir -p '+output_dirname)
+     del output_dirname
+  
+     output_tfile = ROOT.TFile(opts.output, 'recreate')
+     if (not output_tfile) or output_tfile.IsZombie() or output_tfile.TestBit(ROOT.TFile.kRecovered):
+        raise SystemExit(1)
+  
+     output_tfile.cd()
+  
+     hEvtProcessed = create_TH1D('eventsProcessed', [0,1])
+     hEvtProcessed.SetBinContent(1, nEvtProcessed)
+     hEvtProcessed.SetBinError(1, math.sqrt(nEvtProcessed))
+     hEvtProcessed.Write()
+  
+     for i_idx in sorted(th1s.keys() + th2s.keys()):
+  
+         output_tfile.cd()
+  
+         out_key = i_idx
+  
+         while '/' in out_key:
+            slash_index = out_key.find('/')
+            out_dir = out_key[:slash_index]
+            out_key = out_key[slash_index+1:]
+            out_dir = getattr(output_tfile, 'Get' if output_tfile.Get(out_dir) else 'mkdir')(out_dir)
+            out_dir.cd()
+  
+         the_dict = th1s if i_idx in th1s else th2s
+  
+         the_dict[i_idx].SetName(out_key)
+         the_dict[i_idx].SetTitle(out_key)
+         the_dict[i_idx].Write()
+  
+     output_tfile.Close()
+  
+     print colored_text('[output]', ['1','94']), os.path.relpath(opts.output)
+     print '='*30

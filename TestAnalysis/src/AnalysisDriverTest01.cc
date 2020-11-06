@@ -175,6 +175,11 @@ void AnalysisDriverTest01::printMuons(const std::string& collectionName, const f
   std::cout << oss.str();
 }
 
+
+
+
+
+
 std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t num_steps) {
   float step_size = (end - start)/(num_steps - 1);
   std::vector<float> return_vec;
@@ -185,6 +190,9 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
 }
 
 
+
+
+
 void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
   // plot Jet mass distribution
   auto const nJet(*value_ptr<uint>("n" + collectionName, true));
@@ -193,6 +201,11 @@ void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
     H1("Jet_mass")->Fill(Jet_mass->At(JetIdx));    
   }
 }
+
+
+
+
+
 
 void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                                           const float muon_pt_leading, 
@@ -538,7 +551,6 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
 
-
     // ----- electron channel ----- //
     if( di_nElec > 1 ) {
       for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
@@ -609,5 +621,98 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
     }
     //oss << "\033[32m" << " ----- possible candidates in this event examined ----- " << "\033[0m" << std::endl;
   }
+
+
+
+  // ----- Jet selection ----- //
+  // requirements: 
+  //   + pass loose JetID
+  //   + pass loose Jet pile-up ID
+  //   + pt > 30GeV
+  //   + |eta| < 2.4
+  //   + distance parameter R = 0.4 for anti k 
+  // dismissed if:
+  //   - overlap in cone dR = 0.4 with:
+  //     * signal muon
+  //     * muon (pt>15GeV, |eta|<2.4, pass ID)
+  // cuts:
+  //   CvsL > 0.59
+  //   CvsB > 0.05
+  // tight c-tag
+  //
+
+
+  auto const  nJet        (*value_ptr<uint>("nJet"         , true));
+
+  auto const* Jet_Id      (array_ptr<int>  ("Jet_jetId"    , true));
+  auto const* Jet_puId    (array_ptr<int>  ("Jet_puId"     , true));
+  //auto const* Jet_puIdDisc(array_ptr<int>  ("Jet_puIdDisc" , true));
+
+  auto const* Jet_mass    (array_ptr<float>("Jet_mass"     , true)); 
+  auto const* Jet_pt      (array_ptr<float>("Jet_pt"       , true)); 
+  auto const* Jet_eta     (array_ptr<float>("Jet_eta"      , true)); 
+  auto const* Jet_phi     (array_ptr<float>("Jet_phi"      , true)); 
+  // ----- NOTES ------ //
+  //
+  // For 2016 samples:
+  //     jetId==1 means: pass loose ID, fail tight, fail tightLepVeto
+  //     jetId==3 means: pass loose and tight ID, fail tightLepVeto
+  //     jetId==7 means: pass loose, tight, tightLepVeto ID.
+  // For 2017 and 2018 samples:
+  //     jetId==2 means: pass tight ID, fail tightLepVeto
+  //     jetId==6 means: pass tight and tightLepVeto ID.
+
+  // Jet_puId is a PU JetID flag corresponding to the different working points. PU JetID should be applied only to AK4 CHS jets with pt < 50 GeV. In this case: the flag represents passlooseID*4+passmediumID*2+passtightID*1. Then,
+
+  // puId==0 means 000: fail all PU ID;
+  // puId==4 means 100: pass loose ID, fail medium, fail tight;
+  // puId==6 means 110: pass loose and medium ID, fail tight;
+  // puId==7 means 111: pass loose, medium, tight ID
+  // ----- End NOTES -----//
+
+
+  // ----- Jet cut flow ----- //
+  std::vector<size_t> vec_jet_passed_0_cuts;
+  std::vector<size_t> vec_jet_passed_1_cuts;
+  std::vector<size_t> vec_jet_passed_2_cuts;
+  for( size_t jet_Idx = 0; jet_Idx < nJet; ++jet_Idx) {
+    int    jet_Id      = Jet_Id      ->At(jet_Idx);
+    int    jet_puId    = Jet_puId    ->At(jet_Idx);
+    int    jet_puIdDisc= Jet_puIdDisc->At(jet_Idx);
+
+    double jet_mass    = Jet_mass    ->At(jet_Idx);
+    double jet_pt      = Jet_pt      ->At(jet_Idx);
+    double jet_eta     = Jet_eta     ->At(jet_Idx);
+    double jet_phi     = Jet_phi     ->At(jet_Idx);
+
+    bool pass_loose_Id = jet_Id != 0;
+    bool pass_loose_puId = jet_puId != 0;
+
+    bool pass_jet_eta_cut = jet_eta < jet_eta_cut;
+    bool pass_jet_pt_cut  = jet_pt < jet_pt_cut;
+
+    bool passed_1_cut  = pass_jet_eta_cut;
+    bool passed_2_cuts = passed_1_cut && pass_jet_pt_cut;
+    bool passed_everything = pass_jet_eta_cut && pass_jet_pt_cut;
+
+    vec_jet_passed_0_cuts.push_back(jet_Idx);
+    if(passed_1_cut) vec_jet_passed_1_cuts.push_back(jet_Idx);
+    if(passed_2_cut) vec_jet_passed_2_cuts.push_back(jet_Idx);
+
+  }
+  H1("Amount_of_Jets_after_no_cut") ->Fill(vec_jet_passed_0_cuts.size());
+  H1("Amount_of_Jets_after_eta_cut")->Fill(vec_jet_passed_1_cuts.size());
+  H1("Amount_of_Jets_after_pt_cut") ->Fill(vec_jet_passed_2_cuts.size());
+  // ----- End jet cut flow ----- //
+  // ----- Fill jet histograms ----- //
+  std::vector<size_t> jet_passed_last_cut = jet_passed_2_cuts;
+  for( const auto& jet_Idx: jet_passed_last_cut) {
+    H1("Jet_mass")->Fill(Jet_mass->At(jet_Idx));
+    H1("Jet_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+    H1("Jet_eta") ->Fill(Jet_eta ->At(jet_Idx));
+    H1("Jet_phi") ->Fill(Jet_phi ->At(jet_Idx));
+  }
+  // ----- End fill jet histograms ----- //
+  // ----- End jet selection ----- //
   std::cout << oss.str();
 }

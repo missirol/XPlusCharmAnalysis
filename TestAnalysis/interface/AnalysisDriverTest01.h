@@ -32,6 +32,8 @@ protected:
   float elec_pt_subleading_;
   float elec_eta_;
   float elec_Z_margin_;
+  float jet_pt_cut_;
+  float jet_eta_cut_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );

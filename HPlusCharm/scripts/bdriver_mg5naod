@@ -54,7 +54,7 @@ if __name__ == '__main__':
     parser.add_argument('--runtime', dest='runtime', action='store', type=int, default=10800,
                         help='argument of HTCondor parameter "+RequestRuntime"')
 
-    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default=None,
+    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
                         help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
 
     parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,

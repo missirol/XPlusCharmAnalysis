@@ -150,3 +150,33 @@ scram b
 ```
 
 ------------
+
+```
+##
+## MG5 gridpacks
+## (optional: pre-made gridpacks can be downloaded from lxplus)
+##
+mkdir gridpacks
+cd gridpacks
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
+scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/SM_Hgg_HC_UFO.tar.xz .
+./HPlusCharm_create_gridpacks.sh
+
+##
+## generate H+c MC events in EDM format
+##
+cmsrel CMSSW_10_6_18
+cd CMSSW_10_6_18/src
+cmsenv
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+scram b
+cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
+scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz .
+voms-proxy-init --voms cms --rfc --valid 168:00
+bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz \
+-f HPlusCharm_HToGG_M125_GEN_fragment.py \
+-d ../../../../../../cmssw_areas \
+-o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
+-l 1 -j 10 -n 10
+```

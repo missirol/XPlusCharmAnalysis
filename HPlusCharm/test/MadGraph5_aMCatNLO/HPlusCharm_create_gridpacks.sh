@@ -17,9 +17,9 @@ fi
 
 samples=(
   HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-  HPlusCharmYC0_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-  HPlusCharmYC1_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-  HPlusCharmYC2_M125_TuneCP5_13TeV_madgraphMLM_pythia8
+#  HPlusCharmYC0_M125_TuneCP5_13TeV_madgraphMLM_pythia8
+#  HPlusCharmYC1_M125_TuneCP5_13TeV_madgraphMLM_pythia8
+#  HPlusCharmYC2_M125_TuneCP5_13TeV_madgraphMLM_pythia8
 )
 
 for sample_i in "${samples[@]}"; do

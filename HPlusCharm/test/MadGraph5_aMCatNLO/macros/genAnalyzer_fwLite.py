@@ -76,9 +76,9 @@ def create_TH2D(name, binEdges):
     return _th2d
 
 ### Run Analysis
-def analyse_run(run, handles, th1s={}, th2s={}, verbose=False):
+def analyse_run(run, handles, th1s={}, th2s={}, verbosity=False):
 
-    if verbose:
+    if verbosity:
       print '-'*50
       print 'Run =', run.runAuxiliary().run()
       print '-'*50
@@ -97,7 +97,7 @@ def analyse_run(run, handles, th1s={}, th2s={}, verbose=False):
     del headerIdx
 
 #    for lhew_i in externalLHEProducer.weights():
-##        if verbose:
+##        if verbosity:
 ##          print '  LHE Weight:',
 ##          print '  id={:}'.format(lhew_i.id),
 ##          print '  wgt={:>8.5f}'.format(lhew_i.wgt/wgt_originalXWGTUP)
@@ -107,16 +107,16 @@ def analyse_run(run, handles, th1s={}, th2s={}, verbose=False):
 #        elif lhew_i.id == 'rwgt_2':
 #           wgt_rwgt_2 = lhew_i.wgt/wgt_originalXWGTUP
 #
-#    if verbose:
+#    if verbosity:
 #       print '  weight={:>5.9f}'.format(wgt_weight)
 #       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
 #       print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)
 #       print '  rwgt_2/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_2, wgt_rwgt_2*wgt_originalXWGTUP)
 
 ### Event Analysis
-def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
+def analyse_event(event, handles, th1s={}, th2s={}, verbosity=0):
 
-    if verbose:
+    if verbosity > 1:
       print '-'*50
       print 'Run             =', event.eventAuxiliary().run()
       print 'LuminosityBlock =', event.eventAuxiliary().luminosityBlock()
@@ -138,28 +138,32 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
     wgt_originalXWGTUP = externalLHEProducer.originalXWGTUP()
     th1s['wgt_originalXWGTUP'].Fill(wgt_originalXWGTUP)
 
+    if verbosity > 1:
+      for lhew_i in externalLHEProducer.weights():
+        print '  LHE Weight (index : weight):',
+        print '   {:<10} : {:>8.5f}'.format(lhew_i.id, lhew_i.wgt / wgt_originalXWGTUP)
+
+      for genwIdx in range(len(generator.weights())):
+        print '  GEN Weight (index : weight):',
+        print '   {:<10} : {:>8.5f}'.format(genwIdx, generator.weights()[genwIdx])
+
     wgt_rwgt_1 = -999.
     wgt_rwgt_2 = -999.
 
     for lhew_i in externalLHEProducer.weights():
-#        if verbose:
-#          print '  LHE Weight:',
-#          print '  id={:}'.format(lhew_i.id),
-#          print '  wgt={:>8.5f}'.format(lhew_i.wgt/wgt_originalXWGTUP)
-
-        if lhew_i.id == 'rwgt_1':
-           wgt_rwgt_1 = lhew_i.wgt/wgt_originalXWGTUP
-        elif lhew_i.id == 'rwgt_2':
-           wgt_rwgt_2 = lhew_i.wgt/wgt_originalXWGTUP
+      if lhew_i.id == 'rwgt_1':
+        wgt_rwgt_1 = lhew_i.wgt/wgt_originalXWGTUP
+      elif lhew_i.id == 'rwgt_2':
+        wgt_rwgt_2 = lhew_i.wgt/wgt_originalXWGTUP
 
     th1s['wgt_rwgt_1'].Fill(wgt_rwgt_1)
     th1s['wgt_rwgt_2'].Fill(wgt_rwgt_2)
 
-    if verbose:
-       print '  weight={:>5.9f}'.format(wgt_weight)
-       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
-       print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)
-       print '  rwgt_2/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_2, wgt_rwgt_2*wgt_originalXWGTUP)
+    if verbosity:
+      print '  weight={:>5.9f}'.format(wgt_weight)
+      print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
+      print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)
+      print '  rwgt_2/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_2, wgt_rwgt_2*wgt_originalXWGTUP)
 
     weightDict = {
       'Nom': wgt_weight,
@@ -169,7 +173,7 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
     }
 
     for _tmp in weightDict:
-        th1s[_tmp+'/weight'].Fill(weightDict[_tmp])
+      th1s[_tmp+'/weight'].Fill(weightDict[_tmp])
 
     valDict = {
       'h125_isLastCopy_pt': [],
@@ -179,44 +183,44 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbose=False):
     }
 
     for genp_i in genParticles:
-        absPdgId = abs(genp_i.pdgId())
+      absPdgId = abs(genp_i.pdgId())
 
-        if verbose:
-           if absPdgId in [4, 25]:
-              print '  pdgId={:>2d}'.format(genp_i.pdgId()),
-              print '  (pt,eta,phi,m)={: >5.2f},{: >5.2f},{: >5.2f},{: >5.2f}'.format(genp_i.pt(), genp_i.eta(), genp_i.phi(), genp_i.mass()),
-              print '  status={:>4d}'.format(genp_i.status()),
-#             print '  collisionId={:>2d}'.format(genp_i.collisionId()),
-#             print '  isPromptFinalState={:>2d}'.format(genp_i.isPromptFinalState()),
-#             print '  isPromptDecayed={:>2d}'.format(genp_i.isPromptDecayed()),
-              print '  isPrompt={:>2d}'.format(genp_i.statusFlags().isPrompt()),
-              print '  isHardProcess={:>2d}'.format(genp_i.isHardProcess()),
-              print '  fromHardProcessFinalState={:>2d}'.format(genp_i.fromHardProcessFinalState()),
-              print '  fromHardProcessDecayed={:>2d}'.format(genp_i.fromHardProcessDecayed()),
-#             print '  isDirectHardProcessTauDecayProductFinalState={:>2d}'.format(genp_i.isDirectHardProcessTauDecayProductFinalState()),
-              print '  fromHardProcessBeforeFSR={:>2d}'.format(genp_i.fromHardProcessBeforeFSR()),
-#             print '  isMostlyLikePythia6Status3={:>2d}'.format(genp_i.isMostlyLikePythia6Status3()),
-              print '  isLastCopy={:>2d}'.format(genp_i.isLastCopy()),
-              print '  isLastCopyBeforeFSR={:>2d}'.format(genp_i.isLastCopyBeforeFSR())
+      if verbosity > 2:
+        if absPdgId in [4, 25]:
+          print '  pdgId={:>2d}'.format(genp_i.pdgId()),
+          print '  (pt,eta,phi,m)={: >5.2f},{: >5.2f},{: >5.2f},{: >5.2f}'.format(genp_i.pt(), genp_i.eta(), genp_i.phi(), genp_i.mass()),
+          print '  status={:>4d}'.format(genp_i.status()),
+#          print '  collisionId={:>2d}'.format(genp_i.collisionId()),
+#          print '  isPromptFinalState={:>2d}'.format(genp_i.isPromptFinalState()),
+#          print '  isPromptDecayed={:>2d}'.format(genp_i.isPromptDecayed()),
+          print '  isPrompt={:>2d}'.format(genp_i.statusFlags().isPrompt()),
+          print '  isHardProcess={:>2d}'.format(genp_i.isHardProcess()),
+          print '  fromHardProcessFinalState={:>2d}'.format(genp_i.fromHardProcessFinalState()),
+          print '  fromHardProcessDecayed={:>2d}'.format(genp_i.fromHardProcessDecayed()),
+#          print '  isDirectHardProcessTauDecayProductFinalState={:>2d}'.format(genp_i.isDirectHardProcessTauDecayProductFinalState()),
+          print '  fromHardProcessBeforeFSR={:>2d}'.format(genp_i.fromHardProcessBeforeFSR()),
+#          print '  isMostlyLikePythia6Status3={:>2d}'.format(genp_i.isMostlyLikePythia6Status3()),
+          print '  isLastCopy={:>2d}'.format(genp_i.isLastCopy()),
+          print '  isLastCopyBeforeFSR={:>2d}'.format(genp_i.isLastCopyBeforeFSR())
 
         if absPdgId == 25:
-           if genp_i.isLastCopy():
-              valDict['h125_isLastCopy_pt'] += [genp_i.pt()]
-           if genp_i.isHardProcess():
-              valDict['h125_isHardProcess_pt'] += [genp_i.pt()]
+          if genp_i.isLastCopy():
+            valDict['h125_isLastCopy_pt'] += [genp_i.pt()]
+          if genp_i.isHardProcess():
+            valDict['h125_isHardProcess_pt'] += [genp_i.pt()]
 
         elif (absPdgId == 4) and (genp_i.status() != 21):
-           if genp_i.isLastCopy():
-              valDict['charm_isLastCopy_pt'] += [genp_i.pt()]
-           if genp_i.isHardProcess():
-              valDict['charm_isHardProcess_pt'] += [genp_i.pt()]
+          if genp_i.isLastCopy():
+            valDict['charm_isLastCopy_pt'] += [genp_i.pt()]
+          if genp_i.isHardProcess():
+            valDict['charm_isHardProcess_pt'] += [genp_i.pt()]
 
     for val_key in valDict:
-        for val_idx in range(len(valDict[val_key])):
-            if (val_key == 'charm_isHardProcess_pt') and ((val_idx+1) != len(valDict[val_key])):
-               continue
-            for wgt_key in weightDict:
-                th1s[wgt_key+'/'+val_key].Fill(valDict[val_key][val_idx], weightDict[wgt_key])
+      for val_idx in range(len(valDict[val_key])):
+        if (val_key == 'charm_isHardProcess_pt') and ((val_idx+1) != len(valDict[val_key])):
+          continue
+          for wgt_key in weightDict:
+            th1s[wgt_key+'/'+val_key].Fill(valDict[val_key][val_idx], weightDict[wgt_key])
 
 ### main
 if __name__ == '__main__':
@@ -238,8 +242,8 @@ if __name__ == '__main__':
    parser.add_argument('-n', '--maxEvents', dest='maxEvents', action='store', type=int, default=-1,
                        help='maximum number of events to be processed (inclusive)')
 
-   parser.add_argument('-v', '--verbose', dest='verbose', action='store_true', default=False,
-                       help='enable verbose mode')
+   parser.add_argument('-v', '--verbosity', dest='verbosity', action='store', type=int, default=0,
+                       help='level of verbosity')
 
    opts, opts_unknown = parser.parse_known_args()
 
@@ -252,8 +256,8 @@ if __name__ == '__main__':
    INPUT_FILES = []
    for i_inpf in opts.inputs:
      i_inpf_ls = glob.glob(i_inpf)
-     if len(i_inpf_ls) == 0: i_inpf_ls = [i_inpf]
-     print i_inpf_ls
+     if len(i_inpf_ls) == 0:
+       i_inpf_ls = [i_inpf]
      for i_inpf_2 in i_inpf_ls:
        i_inpfile = os.path.abspath(os.path.realpath(i_inpf_2)) if os.path.isfile(i_inpf_2) else i_inpf_2
        INPUT_FILES += [i_inpfile]
@@ -281,7 +285,7 @@ if __name__ == '__main__':
 
    for i_inpf in INPUT_FILES:
 
-       if opts.verbose:
+       if opts.verbosity:
           print colored_text('[input]', ['1','94']), os.path.relpath(i_inpf)
 
        try:
@@ -305,7 +309,7 @@ if __name__ == '__main__':
            print '-'*10
            print 'Run #'+str(runIndex)
 
-         analyse_run(run=run, handles=runHandles, verbose=opts.verbose)
+         analyse_run(run=run, handles=runHandles, verbosity=opts.verbosity)
          runIndex += 1
 
        try:
@@ -331,7 +335,7 @@ if __name__ == '__main__':
            print '-'*10
            print 'Event #'+str(eventIndex)
 
-#         analyse_event(event=event, handles=eventHandles, th1s=th1s, th2s=th2s, verbose=opts.verbose)
+         analyse_event(event=event, handles=eventHandles, th1s=th1s, th2s=th2s, verbosity=opts.verbosity)
          nEvtProcessed += 1
          eventIndex += 1
 

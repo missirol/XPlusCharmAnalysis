@@ -487,7 +487,7 @@ opts.parseArguments()
 process.maxEvents.input = opts.maxEvents
 
 if hasattr(process, 'externalLHEProducer') and (opts.maxEvents > 0):
-  process.externalLHEProducer.nEvents = cms.untracked.uint32(opts.maxEvents)
+  process.externalLHEProducer.nEvents = opts.maxEvents
 
 # number of events to be skipped
 if process.source._TypedParameterizable__type == 'PoolSource':
@@ -503,6 +503,9 @@ if opts.secondaryInputFiles:
 
 # set value of luminosityBlock and seed for MC generation
 if opts.luminosityBlock is not None:
+  if opts.luminosityBlock <= 0:
+    raise RuntimeError('invalid value for luminosityBlock (must be positive): '+str(opts.luminosityBlock))
+
   process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.luminosityBlock
   process.source.numberEventsInLuminosityBlock = opts.maxEvents
   process.source.firstLuminosityBlock = opts.luminosityBlock
@@ -511,9 +514,9 @@ if opts.luminosityBlock is not None:
         configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
 
     ### create output batch scripts
-    outputname_postfix_format = '_{:0'+str(max(1, int(math.ceil(math.log10(opts.n_jobs)))))+'d}'
+    outputname_postfix_format = '_{:0'+str(max(1, int(math.ceil(math.log10(1+opts.n_jobs)))))+'d}'
 
-    for job_idx in range(opts.n_jobs):
+    for job_idx in range(1, 1+opts.n_jobs):
 
       lumiBlock_val = job_idx + opts.first_luminosityBlock
 

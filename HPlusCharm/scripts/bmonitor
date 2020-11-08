@@ -7,7 +7,7 @@ import os
 import math
 import glob
 
-from JMETriggerAnalysis.NTuplizers.utils.common import *
+from XPlusCharmAnalysis.Core.utils.common import *
 
 def monitor(options, log=''):
     # input directories

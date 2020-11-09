@@ -159,7 +159,7 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbosity=0):
     th1s['wgt_rwgt_1'].Fill(wgt_rwgt_1)
     th1s['wgt_rwgt_2'].Fill(wgt_rwgt_2)
 
-    if verbosity:
+    if verbosity > 0:
       print '  weight={:>5.9f}'.format(wgt_weight)
       print '  originalXWGTUP={:>5.9f}'.format(wgt_originalXWGTUP)
       print '  rwgt_1/originalXWGTUP={:>5.9f} (x originalXWGTUP -> {:>5.9f})'.format(wgt_rwgt_1, wgt_rwgt_1*wgt_originalXWGTUP)

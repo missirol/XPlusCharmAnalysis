@@ -484,7 +484,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
     // ----- muon channel ----- //
-    if( di_nMuon > 1 ) {
+    if( di_nMuon == 1 ) {
       for (size_t muon1Idx = 0; muon1Idx < di_nMuon; ++muon1Idx) {
         for (size_t muon2Idx = muon1Idx + 1; muon2Idx < di_nMuon; ++muon2Idx) { // prevent double counting
           bool   const Muon1tightId        = (muon_tightId       ->At(muon1Idx));
@@ -571,7 +571,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
     // ----- electron channel ----- //
-    if( di_nElec > 1 ) {
+    if( di_nElec == 1 ) {
       for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
         for (size_t elec2Idx = elec1Idx + 1; elec2Idx < di_nElec; ++elec2Idx) { // prevent double counting
           int    const Elec1cutBased = (elec_cutBased->At(elec1Idx));

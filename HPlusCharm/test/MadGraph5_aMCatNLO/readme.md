@@ -103,59 +103,19 @@ genproductions/bin/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_
 
 ------------
 
-[START OF OUTDATED TEXT]
-
 The next step is to use the gridpack(s) to generate and reconstruct events,
 running the various steps of the simulation and reconstruction chain.
-The script `job_UL18.templ.sh` is an example of a *template*
-where these different steps are executed in the correct sequence;
-it is a template in the sense that some environment variables contain
-placeholders which need to be replaced with actual configuration parameters,
-so the script cannot be executed as it is.
 
-The latter configuration is done by the script `jobs_driver.sh`,
-which effectively takes a certain template workflow (for example, `job_UL18.templ.sh`)
-and gridpack, and creates a set of multiple jobs that can be executed in parallel
-(TO BE UPDATED: enable workflow to submit jobs on a batch system, e.g. `HTCondor`);
-the executable for each of these jobs is a copy of the original template script,
-updated with the appropriate configuration parameters;
-the driver also takes care of setting up the enviroment
-(e.g. CMSSW areas) required for the jobs to run.
-
-To execute the full simulation and reconstruction chain on a few events, run
-```
-./jobs_driver.sh
-./output_hc/job_1/run.sh
-```
-In the example above, the first command configures
-a certain number of jobs (each in a given sub-directory named `job_*`),
-and the second command corresponds to executing the first job manually.
-Several parameters (e.g. number of jobs, number of events per job)
-are currently hard-coded in `jobs_driver.sh`;
-this will be made more configurable in the near future.
-Currently, the only output of this workflow are the simulated events in NANOAOD format
-(other, intermediate, formats can be retained by commenting
-the relevant `rm` directives in `job_UL18.templ.sh`).
-
-[END OF OUTDATED TEXT]
-
-------------
-
-```
-scram project -n CMSSW_10_6_18_baseXPC CMSSW CMSSW_10_6_18
-cd CMSSW_10_6_18_baseXPC/src/
-git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
-eval `scram runtime -sh`
-scram b
-```
-
-------------
+Below is a full recipe to run the workflow;
+a more detailed description of the workflow can be added,
+if anyone else needs to use it.
 
 ```
 ##
-## MG5 gridpacks
-## (optional: pre-made gridpacks can be downloaded from lxplus)
+## step-1: MG5 gridpacks
+## (optional: pre-made gridpacks can be downloaded from lxplus, see step-2)
 ##
+XPC_BASEDIR=${PWD}
 mkdir gridpacks
 cd gridpacks
 git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
@@ -164,8 +124,9 @@ scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/SM_Hgg_HC
 ./HPlusCharm_create_gridpacks.sh
 
 ##
-## generate H+c MC events in EDM format
+## step-2: generate H(gg)+c MC events in EDM format
 ##
+cd ${XPC_BASEDIR}
 cmsrel CMSSW_10_6_18
 cd CMSSW_10_6_18/src
 cmsenv
@@ -178,5 +139,11 @@ bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_
 -f HPlusCharm_HToGG_M125_GEN_fragment.py \
 -d ../../../../../../cmssw_areas \
 -o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
--l 1 -j 10 -n 10
+-l 1 -j 1000 -n 100
 ```
+
+Currently, the only output of this workflow are the simulated events in NANOAOD format
+(other, intermediate, formats can be retained by commenting
+the relevant `rm` directives in `bdriver_mg5naod`).
+
+------------

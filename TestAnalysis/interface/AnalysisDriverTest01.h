@@ -48,7 +48,9 @@ protected:
                       const float elec_pt_leading, // 29GeV
                       const float elec_pt_subleading,// 10GeV
                       const float elec_eta, // 2.4
-                      const float elec_Z_margin); // +- 20GeV arround Z mass
+                      const float elec_Z_margin,
+                      const float jet_pt_cut,
+                      const float jet_eta_cut); // +- 20GeV arround Z mass
 };
 
 #endif

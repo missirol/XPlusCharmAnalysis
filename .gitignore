@@ -7,4 +7,5 @@
 *.jpeg
 *.tar
 *.tar.gz
+__init__.py
 outputs_*/

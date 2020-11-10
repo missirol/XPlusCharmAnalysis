@@ -1,0 +1,592 @@
+#!/usr/bin/env python
+"""
+script to create area for submission of HTCondor batch jobs
+"""
+import argparse
+import os
+import stat
+import sys
+import math
+import json
+import datetime
+
+from XPlusCharmAnalysis.Core.utils.common import *
+from XPlusCharmAnalysis.Core.utils.das import load_dataset_data, skim_das_jsondump
+
+#### main
+if __name__ == '__main__':
+    ### args
+    parser = argparse.ArgumentParser(
+     prog='./'+os.path.basename(__file__),
+     formatter_class=argparse.RawDescriptionHelpFormatter,
+     description=__doc__)
+
+    parser.add_argument('-o', '--output', dest='output', action='store', default=None, required=True,
+                        help='path to output directory')
+
+    parser.add_argument('-g', '--gridpack', dest='gridpack', action='store', default=None, required=True,
+                        help='path to gridpack (archive file)')
+
+    parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
+                        help='path to fragment (python file)')
+
+    parser.add_argument('-d', '--dir-for-CMSSW-areas', dest='dir_for_CMSSW_areas', action='store', default=None, required=True,
+                        help='path to directory for CMSSW areas (required for individual MC-generation steps)')
+
+    parser.add_argument('-j', '--n-jobs', dest='n_jobs', action='store', type=int, default=None, required=True,
+                        help='number of jobs')
+
+    parser.add_argument('-n', '--n-events', dest='n_events', action='store', type=int, default=None, required=True,
+                        help='number of events per job')
+
+    parser.add_argument('-l', '--first-luminosityBlock', dest='first_luminosityBlock', action='store', type=int, default=1,
+                        help='value of first luminosityBlock')
+
+    parser.add_argument('--jobdirname', dest='jobdirname', action='store', default='job',
+                        help='prefix of batch-job sub-directories (example: [JOBDIRNAME]_[counter]/)')
+
+    parser.add_argument('--cpus', dest='cpus', action='store', type=int, default=1,
+                        help='argument of HTCondor parameter "RequestCpus"')
+
+    parser.add_argument('--memory', dest='memory', action='store', type=int, default=2000,
+                        help='argument of HTCondor parameter "RequestMemory"')
+
+    parser.add_argument('--runtime', dest='runtime', action='store', type=int, default=10800,
+                        help='argument of HTCondor parameter "+RequestRuntime"')
+
+    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
+                        help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
+
+    parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,
+                        help='argument of HTCondor parameter "+AccountingGroup" (by default, the parameter is not specified)')
+
+    parser.add_argument('--batch-name', dest='batch_name', action='store', default=None,
+                        help='argument of HTCondor parameter "batch_name" (if not specified, basename of argument of "--output" is used)')
+
+    parser.add_argument('-s', '--submit', dest='submit', action='store_true', default=False,
+                        help='submit job(s) on the batch system')
+
+    parser.add_argument('--export-LD-LIBRARY-PATH', dest='export_LD_LIBRARY_PATH', action='store_true', default=False,
+                        help='export explicitly the environment variable "LD_LIBRARY_PATH" in the batch-job executable')
+
+    parser.add_argument('--dry-run', dest='dry_run', action='store_true', default=False,
+                        help='enable dry-run mode')
+
+    parser.add_argument('-v', '--verbose', dest='verbose', action='store_true', default=False,
+                        help='enable verbose mode')
+
+    opts, opts_unknown = parser.parse_known_args()
+    ### -------------------------
+
+    log_prx = os.path.basename(__file__)+' -- '
+
+    ### opts --------------------
+    if len(opts_unknown) > 0:
+       KILL(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
+
+    if 'CMSSW_BASE' not in os.environ:
+       KILL(log_prx+'global variable CMSSW_BASE is not defined (set up CMSSW environment with "cmsenv" before submitting jobs)')
+
+    if os.path.exists(opts.output):
+       KILL(log_prx+'target path to output directory already exists [-o]: '+str(opts.output))
+
+    OUTPUT_DIR = os.path.abspath(opts.output)
+
+    if not os.path.isfile(opts.gridpack):
+       KILL(log_prx+'invalid path to gridpack (archive file) [-g]: '+str(opts.gridpack))
+
+    if not os.path.isfile(opts.fragment):
+       KILL(log_prx+'invalid path to fragment (python file) [-f]: '+str(opts.fragment))
+
+    if opts.n_jobs <= 0:
+       KILL(log_prx+'logic error: requesting non-positive number of jobs [-j]: '+str(opts.n_jobs))
+
+    if opts.n_events <= 0:
+       KILL(log_prx+'logic error: requesting non-positive number of events per job [-n]: '+str(opts.n_events))
+
+    if opts.first_luminosityBlock <= 0:
+       KILL(log_prx+'logic error: requesting non-positive value for first luminosityBlock (use positive value for argument of option "-l")')
+
+    if opts.submit and (not opts.dry_run):
+       which('condor_submit')
+
+    if opts.cpus <= 0:
+       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "RequestCpus": '+str(opts.cpus))
+
+    if opts.memory <= 0:
+       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "RequestMemory": '+str(opts.memory))
+
+    if opts.runtime <= 0:
+       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "+RequestRuntime": '+str(opts.runtime))
+
+    is_slc7_arch = False
+    if os.environ['SCRAM_ARCH'].startswith('slc7'): is_slc7_arch = True
+    elif os.environ['SCRAM_ARCH'].startswith('slc6'): pass
+    else:
+       KILL(log_prc+'could not infer architecture from environment variable "SCRAM_ARCH": '+str(os.environ['SCRAM_ARCH']))
+
+    ### voms proxy
+    voms_proxy_path = None
+
+    if ('X509_USER_PROXY' in os.environ):
+       voms_proxy_path = os.environ['X509_USER_PROXY']
+    else:
+       voms_proxy_path = '/tmp/x509up_u'+str(os.getuid())
+
+    if not os.path.isfile(voms_proxy_path):
+       EXE('voms-proxy-init --voms cms', verbose=opts.verbose, dry_run=opts.dry_run)
+
+    if not os.path.isfile(voms_proxy_path):
+       KILL(log_prx+'invalid path to voms proxy: '+voms_proxy_path)
+
+    MKDIRP(OUTPUT_DIR, verbose=opts.verbose, dry_run=opts.dry_run)
+    EXE('cp '+voms_proxy_path+' '+OUTPUT_DIR+'/X509_USER_PROXY', verbose=opts.verbose, dry_run=opts.dry_run)
+
+    ### copy driver command
+    if not opts.dry_run:
+      with open(os.path.abspath(OUTPUT_DIR+'/cmdLog'), 'w') as file_cmdLog:
+        file_cmdLog.write((' '.join(sys.argv[:]))+'\n')
+
+    ### condor submission file
+    SUBFILE_ABSPATH = OUTPUT_DIR+'/condor.sub'
+
+    if os.path.exists(SUBFILE_ABSPATH):
+       KILL(log_prx+'target output file already exists (condor submission file): '+SUBFILE_ABSPATH)
+
+    SUBFILE_LINES = [
+      'BASEDIR = '+OUTPUT_DIR,
+      'batch_name = '+(opts.batch_name if (opts.batch_name is not None) else '$Fn(BASEDIR)'),
+      'initialdir = $DIRNAME(QFILE)',
+      'executable = $(initialdir)/exe.sh',
+      'output = logs/out.$(Cluster).$(Process)',
+      'error  = logs/err.$(Cluster).$(Process)',
+      'log    = logs/log.$(Cluster).$(Process)',
+      '#arguments =',
+      '#transfer_executable = True',
+      '#transfer_input_files =',
+      'universe = vanilla',
+      'getenv = True',
+      'should_transfer_files = IF_NEEDED',
+      'when_to_transfer_output = ON_EXIT',
+      'requirements = (OpSysAndVer == "'+('CentOS7' if is_slc7_arch else 'SL6')+'")',
+      'RequestCpus = '+str(opts.cpus),
+      'RequestMemory = '+str(opts.memory),
+      '+RequestRuntime = '+str(opts.runtime),
+    ]
+
+    if opts.JobFlavour is not None:
+       JobFlavour = opts.JobFlavour
+       while JobFlavour.startswith("'") or JobFlavour.startswith('"'):
+         JobFlavour = JobFlavour[1:]
+       while JobFlavour.endswith("'") or JobFlavour.endswith('"'):
+         JobFlavour = JobFlavour[:-1]
+       SUBFILE_LINES += [
+         '+JobFlavour = "{:}"'.format(JobFlavour)
+       ]
+
+    if opts.AccountingGroup is not None:
+       AccountingGroup = opts.AccountingGroup
+       while AccountingGroup.startswith("'") or AccountingGroup.startswith('"'):
+         AccountingGroup = AccountingGroup[1:]
+       while AccountingGroup.endswith("'") or AccountingGroup.endswith('"'):
+         AccountingGroup = AccountingGroup[:-1]
+       SUBFILE_LINES += [
+         '+AccountingGroup = "{:}"'.format(AccountingGroup)
+       ]
+
+    SUBFILE_LINES += [
+      'x509userproxy = $(BASEDIR)/X509_USER_PROXY',
+      'queue QFILE matching files $(BASEDIR)/*/flag.queue',
+    ]
+
+    if not opts.dry_run:
+       with open(SUBFILE_ABSPATH, 'w') as f_subfile:
+          for _tmp in SUBFILE_LINES:
+              f_subfile.write(_tmp+'\n')
+
+    ### steps
+    gridpack_abspath = os.path.abspath(opts.gridpack)
+    fragment_abspath = os.path.abspath(opts.fragment)
+    fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
+
+    the_steps = [
+      {
+        'step': 'GEN',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18wmLHEGEN-00353',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_9',
+        'cmssw_setup_commands': [
+          'mkdir -p Configuration/GenProductions/python',
+          'sed "s|__GRIDPACK__|'+gridpack_abspath+'|g" '+fragment_abspath+' > '+fragment_localCMSSWpath,
+        ],
+        'cmsDriver': 'cmsDriver.py {0:} \
+--fileout file:GEN.root \
+--mc \
+--eventcontent RAWSIM,LHE \
+--datatier GEN,LHE \
+--conditions 106X_upgrade2018_realistic_v4 \
+--beamspot Realistic25ns13TeVEarly2018Collision \
+--step LHE,GEN \
+--geometry DB:Extended \
+--era Run2_2018 \
+--no_exec \
+-n {1:} \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--customise_commands "\
+process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 1\\n\
+process.source.numberEventsInLuminosityBlock = cms.untracked.uint32({1:})\\n\
+process.source.firstLuminosityBlock = cms.untracked.uint32(1)\\n\
+process.source.firstEvent = cms.untracked.uint32(1)\\n"'.format(fragment_localCMSSWpath, opts.n_events),
+        'job_commands': [
+          'cmsRun ../GEN_configDump.py maxEvents=${NUM_EVENTS} luminosityBlock=${NUM_LUMIBLOCK}',
+        ],
+      },
+      {
+        'step': 'SIM',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18SIM-00282',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:GEN.root \
+--fileout file:SIM.root \
+--mc \
+--eventcontent RAWSIM \
+--runUnscheduled \
+--datatier GEN-SIM \
+--conditions 106X_upgrade2018_realistic_v11_L1v1 \
+--beamspot Realistic25ns13TeVEarly2018Collision \
+--step SIM \
+--nThreads {0:} \
+--geometry DB:Extended \
+--era Run2_2018 \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../SIM_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f GEN.root GEN_inLHE.root',
+        ],
+      },
+      {
+        'step': 'DIGI',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18DIGIPremix-00281',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:SIM.root \
+--fileout file:DIGI.root \
+--pileup_input "dbs:/Neutrino_E-10_gun/RunIISummer19ULPrePremix-UL18_106X_upgrade2018_realistic_v11_L1v1-v2/PREMIX" \
+--mc \
+--eventcontent PREMIXRAW \
+--runUnscheduled \
+--datatier GEN-SIM-DIGI \
+--conditions 106X_upgrade2018_realistic_v11_L1v1 \
+--step DIGI,DATAMIX,L1,DIGI2RAW \
+--procModifiers premix_stage2 \
+--nThreads {0:} \
+--geometry DB:Extended \
+--datamix PreMix \
+--era Run2_2018 \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../DIGI_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f SIM.root',
+        ],
+      },
+      {
+        'step': 'HLT',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18HLT-00281',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_2_16_UL',
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:DIGI.root \
+--fileout file:HLT.root \
+--mc \
+--eventcontent RAWSIM \
+--datatier GEN-SIM-RAW \
+--conditions 102X_upgrade2018_realistic_v15 \
+--customise_commands "process.source.bypassVersionCheck = cms.untracked.bool(True)\\n" \
+--step HLT:2018v32 \
+--nThreads {0:} \
+--geometry DB:Extended \
+--era Run2_2018 \
+--python_filename HLT_cfg.py \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../HLT_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f DIGI.root',
+        ],
+      },
+      {
+        'step': 'RECO',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18RECO-00281',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:HLT.root \
+--fileout file:RECO.root \
+--mc \
+--eventcontent AODSIM \
+--runUnscheduled \
+--datatier AODSIM \
+--conditions 106X_upgrade2018_realistic_v11_L1v1 \
+--step RAW2DIGI,L1Reco,RECO,RECOSIM,EI \
+--nThreads {0:} \
+--geometry DB:Extended \
+--era Run2_2018 \
+--python_filename RECO_cfg.py \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../RECO_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f HLT.root',
+        ],
+      },
+      {
+        'step': 'MINIAOD',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18MiniAOD-00281',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:RECO.root \
+--fileout file:MINIAOD.root \
+--mc \
+--eventcontent MINIAODSIM \
+--runUnscheduled \
+--datatier MINIAODSIM \
+--conditions 106X_upgrade2018_realistic_v11_L1v1 \
+--step PAT \
+--nThreads {0:} \
+--geometry DB:Extended \
+--era Run2_2018 \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../MINIAOD_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f RECO.root',
+        ],
+      },
+      {
+        'step': 'NANOAOD',
+        'comments': [
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18NanoAOD-00292',
+        ],
+        'SCRAM_ARCH': 'slc7_amd64_gcc700',
+        'CMSSW_RELEASE': 'CMSSW_10_6_18',
+        'cmssw_setup_commands': [
+          'git cms-merge-topic missirol:devel_nAOD_106X',
+        ],
+        'cmsDriver': 'cmsDriver.py step1 \
+--filein file:MINIAOD.root \
+--fileout file:NANOAOD.root \
+--step NANO \
+--eventcontent NANOAODSIM \
+--datatier NANOAODSIM \
+--mc \
+--conditions 106X_upgrade2018_realistic_v11_L1v1 \
+--nThreads {0:} \
+--era Run2_2018 \
+--customise Configuration/DataProcessing/Utils.addMonitoring \
+--customise_commands "process.add_(cms.Service(\'InitRootHandlers\', EnableIMT = cms.untracked.bool(False)))\\n" \
+--no_exec \
+-n {1:}'.format(opts.cpus, opts.n_events),
+        'job_commands': [
+          'cmsRun ../NANOAOD_configDump.py maxEvents=${NUM_EVENTS}',
+          'rm -f MINIAOD.root',
+        ],
+      },
+    ]
+
+    ### copy steps information in .json format
+    if not opts.dry_run:
+      json.dump(the_steps, open(OUTPUT_DIR+'/steps.json', 'w'), sort_keys=True, indent=2)
+
+    ### create output directory and configuration files
+    ### (creates corresponding CMSSW areas, if not already available)
+    tmpDir = OUTPUT_DIR+'/.tmp'
+    MKDIRP(tmpDir, verbose=opts.verbose, dry_run=opts.dry_run)
+
+    baseDirForCMSSWAreas = os.path.abspath(opts.dir_for_CMSSW_areas)
+
+    for stepDict in the_steps:
+      step_commands = ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
+
+      cmsswAreaIsNew = not os.path.isdir(baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src')
+
+      if cmsswAreaIsNew:
+        step_commands += ['mkdir -p '+baseDirForCMSSWAreas]
+        step_commands += ['cd '+baseDirForCMSSWAreas]
+        step_commands += ['scram project CMSSW '+stepDict['CMSSW_RELEASE']]
+
+      step_commands += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
+      step_commands += ['eval `scram runtime -sh`']
+
+      if cmsswAreaIsNew:
+        if 'cmssw_setup_commands' in stepDict:
+          for _tmpSetupCmd in stepDict['cmssw_setup_commands']:
+            step_commands += [_tmpSetupCmd]
+
+      step_commands += ['scram b']
+      step_commands += [stepDict['cmsDriver']+' --python_filename '+tmpDir+'/'+stepDict['step']+'_cfg.py']
+      step_commands += ['edmConfigDump '+tmpDir+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+
+      #!! TBI: manual removal of wrongly-expanded module in DIGI step
+      #!! (https://github.com/cms-sw/cmssw/issues/28172)
+      if stepDict['step'] == 'DIGI':
+        step_commands += ['sed -i "s|, process.None||g" '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+
+      if not opts.dry_run:
+        with open(OUTPUT_DIR+'/'+stepDict['step']+'_setup.sh', 'w') as file_setup:
+          file_setup.write('#!/bin/bash'+'\n\n')
+          for _tmpStepCmd in step_commands:
+            file_setup.write(_tmpStepCmd+'\n')
+
+      EXE(' && '.join(step_commands), verbose=opts.verbose, dry_run=opts.dry_run)
+
+      ## add varParsing to configuration dump
+      with open(OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py', 'a') as configDump_file:
+        custom_str = """
+###
+### customization added by {:} [time-stamp: {:}]
+###
+
+import FWCore.ParameterSet.VarParsing as vpo
+opts = vpo.VarParsing('analysis')
+
+opts.register('skipEvents', 0,
+              vpo.VarParsing.multiplicity.singleton,
+              vpo.VarParsing.varType.int,
+              'number of events to be skipped')
+
+opts.register('luminosityBlock', None,
+              vpo.VarParsing.multiplicity.singleton,
+              vpo.VarParsing.varType.int,
+              'number assigned to luminosityBlock')
+
+opts.parseArguments()
+
+# max number of events to be processed
+process.maxEvents.input = opts.maxEvents
+
+if hasattr(process, 'externalLHEProducer') and (opts.maxEvents > 0):
+  process.externalLHEProducer.nEvents = opts.maxEvents
+
+# number of events to be skipped
+if process.source._TypedParameterizable__type == 'PoolSource':
+  process.source.skipEvents = cms.untracked.uint32(opts.skipEvents)
+
+# input EDM files [primary]
+if opts.inputFiles:
+  process.source.fileNames = cms.untracked.vstring(opts.inputFiles)
+
+# input EDM files [secondary]
+if opts.secondaryInputFiles:
+  process.source.secondaryFileNames = cms.untracked.vstring(opts.secondaryInputFiles)
+
+# set value of luminosityBlock and seed for MC generation
+if opts.luminosityBlock is not None:
+  if opts.luminosityBlock <= 0:
+    raise RuntimeError('invalid value for luminosityBlock (must be positive): '+str(opts.luminosityBlock))
+
+  process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.luminosityBlock
+  process.source.numberEventsInLuminosityBlock = opts.maxEvents
+  process.source.firstLuminosityBlock = opts.luminosityBlock
+  process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
+"""
+        configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
+
+    ### create output batch scripts
+    outputname_postfix_format = '_{:0'+str(max(1, int(math.ceil(math.log10(1+opts.n_jobs)))))+'d}'
+
+    for job_idx in range(1, 1+opts.n_jobs):
+
+      lumiBlock_val = job_idx + opts.first_luminosityBlock
+
+      # name of output sub-directory
+      i_OUTPUT_DIR = OUTPUT_DIR+'/'+opts.jobdirname+outputname_postfix_format.format(job_idx)
+
+      # create logs/ directory for HTCondor log-files
+      MKDIRP(i_OUTPUT_DIR+'/logs', verbose=opts.verbose, dry_run=opts.dry_run)
+
+      # create (empty) queue-file to trigger job submission
+      EXE('touch '+i_OUTPUT_DIR+'/flag.queue', verbose=opts.verbose, dry_run=opts.dry_run)
+
+      # number of events for this job
+      i_maxEvents = opts.n_events
+
+      EXEFILE_ABSPATH = i_OUTPUT_DIR+'/exe.sh'
+
+      if os.path.exists(EXEFILE_ABSPATH):
+         KILL(log_prx+'target output file already exists (executable of batch job): '+EXEFILE_ABSPATH)
+
+      if not opts.dry_run:
+         with open(EXEFILE_ABSPATH, 'w') as f_exefile:
+            f_exefile.write('#!/bin/bash\n')
+
+            # export explicitly the environment variable LD_LIBRARY_PATH
+            if opts.export_LD_LIBRARY_PATH:
+              if 'LD_LIBRARY_PATH' in os.environ:
+                f_exefile.write('\n'+'export LD_LIBRARY_PATH='+os.environ['LD_LIBRARY_PATH']+'\n')
+
+            i_SHELL_COMMANDS = [
+              ['set -e'],
+              ['JOBOUTPUT_DIR='+i_OUTPUT_DIR],
+              ['NUM_LUMIBLOCK='+str(job_idx)],
+              ['NUM_EVENTS='+str(opts.n_events)],
+              ['cd ${JOBOUTPUT_DIR}'],
+              ['[ ! -f flag.done ] || exit 0'],
+              ['source /cvmfs/cms.cern.ch/cmsset_default.sh'],
+            ]
+
+            for stepDict in the_steps:
+              stepCmds = ['### step: '+stepDict['step']]
+              for tmpStepComm in stepDict['comments']:
+                stepCmds += ['### '+tmpStepComm]
+
+              stepCmds += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
+              stepCmds += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
+              stepCmds += ['eval `scram runtime -sh`']
+              stepCmds += ['cd ${JOBOUTPUT_DIR}']
+
+              for _tmpJobCmd in stepDict['job_commands']:
+                stepCmds += [_tmpJobCmd]
+
+              i_SHELL_COMMANDS += [stepCmds]
+
+            i_SHELL_COMMANDS += [[
+              '### completion flag',
+              'cd ${JOBOUTPUT_DIR}',
+              'touch flag.done',
+            ]]
+
+            for _tmp1 in i_SHELL_COMMANDS:
+              f_exefile.write('\n')
+              for _tmp2 in _tmp1:
+                f_exefile.write(_tmp2+'\n')
+            del _tmp1, _tmp2
+
+      st = os.stat(EXEFILE_ABSPATH)
+      os.chmod(EXEFILE_ABSPATH, st.st_mode | stat.S_IEXEC)
+
+      print colored_text('output:', ['1', '94']), os.path.relpath(EXEFILE_ABSPATH, os.environ['PWD'])
+
+    if opts.submit:
+       EXE('condor_submit '+SUBFILE_ABSPATH, suspend=False, verbose=opts.verbose, dry_run=opts.dry_run)

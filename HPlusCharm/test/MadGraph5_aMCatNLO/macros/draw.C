@@ -1,7 +1,7 @@
 {
   gROOT->SetBatch(); 
 
-  double const lumi(137000.);
+  double const lumi(3000000.);
 
   TPaveText lumiLabel(0.5, 0.91, 0.75, 0.99, "NDC");
   lumiLabel.SetTextSize(0.045);

@@ -75,6 +75,8 @@ this is what is attempted in the example based on CMSSW.
 
 ### Event Simulation in CMSSW
 
+#### Step-1: gridpack
+
 The event simulation with `MG5_aMC` in CMSSW starts from the creation of a gridpack,
 which is the input needed to generate EDM events in LHE format.
 
@@ -98,39 +100,58 @@ In the following, the discussion is restricted to the simulation of the full sig
 (with the additional weights needed to separate its three components),
 and the location of the corresponding gridpack is assumed to be
 ```
-genproductions/bin/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
+${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
 ```
+
+Below is a self-contained recipe to create the gridpack:
+```
+##
+## step-1: MG5 gridpacks
+## (optional: pre-made gridpacks can be downloaded from lxplus, see step-2)
+##
+XPC_BASEDIR=${PWD}
+mkdir gridpacks
+cd gridpacks
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
+scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/SM_Hgg_HC_UFO.tar.xz .
+./HPlusCharm_create_gridpacks.sh
+```
+
+#### Step-2: generation and reconstruction of simulated events
 
 The next step is to use the gridpack(s) to generate and reconstruct events,
 running the various steps of the simulation and reconstruction chain.
-The script `job_UL18.templ.sh` is an example of a *template*
-where these different steps are executed in the correct sequence;
-it is a template in the sense that some environment variables contain
-placeholders which need to be replaced with actual configuration parameters,
-so the script cannot be executed as it is.
 
-The latter configuration is done by the script `jobs_driver.sh`,
-which effectively takes a certain template workflow (for example, `job_UL18.templ.sh`)
-and gridpack, and creates a set of multiple jobs that can be executed in parallel
-(TO BE UPDATED: enable workflow to submit jobs on a batch system, e.g. `HTCondor`);
-the executable for each of these jobs is a copy of the original template script,
-updated with the appropriate configuration parameters;
-the driver also takes care of setting up the enviroment
-(e.g. CMSSW areas) required for the jobs to run.
-
-To execute the full simulation and reconstruction chain on a few events, run
-```
-./jobs_driver.sh
-./output_hc/job_1/run.sh
-```
-In the example above, the first command configures
-a certain number of jobs (each in a given sub-directory named `job_*`),
-and the second command corresponds to executing the first job manually.
-Several parameters (e.g. number of jobs, number of events per job)
-are currently hard-coded in `jobs_driver.sh`;
-this will be made more configurable in the near future.
+Below is a self-contained recipe to create the scripts for the event simulation, and submit them a batch system.
+At the moment, only the HTCondor batch system (i.e. the one available on `lxplus` machines) is supported,
+so this recipe does not work on the PSI T3; this will be fixed in the near future.
+The recipe below uses a pre-made gridpack, which can downloaded from `lxplus`.
+The `bdriver_mg5naod` command can take several minutes to complete,
+because it requires the creation of several CMSSW areas and configuration files
+(one for each step of the simulation+reconstruction chain).
 Currently, the only output of this workflow are the simulated events in NANOAOD format
 (other, intermediate, formats can be retained by commenting
-the relevant `rm` directives in `job_UL18.templ.sh`).
+the relevant `rm` directives in `bdriver_mg5naod`).
+```
+##
+## step-2: generate H(gg)+c MC events in EDM format
+##
+cd ${XPC_BASEDIR}
+cmsrel CMSSW_10_6_18
+cd CMSSW_10_6_18/src
+cmsenv
+git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+scram b
+cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
+scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz .
+voms-proxy-init --voms cms --rfc --valid 168:00
+bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz \
+-f HPlusCharm_HToGG_M125_GEN_fragment.py \
+-d ../../../../../../cmssw_areas \
+-o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
+-l 1 -j 1000 -n 100
+bmonitor -i output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 -r
+```
 
 ------------

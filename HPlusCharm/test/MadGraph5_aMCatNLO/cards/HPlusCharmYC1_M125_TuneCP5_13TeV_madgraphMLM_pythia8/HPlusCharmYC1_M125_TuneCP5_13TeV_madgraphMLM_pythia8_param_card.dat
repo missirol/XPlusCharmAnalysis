@@ -11,7 +11,7 @@
 ###################################
 ## INFORMATION FOR CKMBLOCK
 ###################################
-Block ckmblock 
+Block ckmblock
     2 2.265000e-01 # CKMlambda 
     3 7.900000e-01 # CKMA 
     4 1.410000e-01 # CKMrho 
@@ -47,7 +47,7 @@ Block mass
 ###################################
 ## INFORMATION FOR SMINPUTS
 ###################################
-Block sminputs 
+Block sminputs
     1 7.815553e-03 # aEW 
     2 1.166379e-05 # Gf 
     3 1.179000e-01 # aS 
@@ -55,7 +55,7 @@ Block sminputs
 ###################################
 ## INFORMATION FOR YUKAWA
 ###################################
-Block yukawa 
+Block yukawa
     1 4.670000e-03 # ymdo 
     2 2.160000e-03 # ymup 
     3 9.300000e-02 # yms 

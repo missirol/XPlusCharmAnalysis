@@ -75,6 +75,8 @@ this is what is attempted in the example based on CMSSW.
 
 ### Event Simulation in CMSSW
 
+#### Step-1: gridpack
+
 The event simulation with `MG5_aMC` in CMSSW starts from the creation of a gridpack,
 which is the input needed to generate EDM events in LHE format.
 
@@ -98,18 +100,10 @@ In the following, the discussion is restricted to the simulation of the full sig
 (with the additional weights needed to separate its three components),
 and the location of the corresponding gridpack is assumed to be
 ```
-genproductions/bin/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
+${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
 ```
 
-------------
-
-The next step is to use the gridpack(s) to generate and reconstruct events,
-running the various steps of the simulation and reconstruction chain.
-
-Below is a full recipe to run the workflow;
-a more detailed description of the workflow can be added,
-if anyone else needs to use it.
-
+Below is a self-contained recipe to create the gridpack:
 ```
 ##
 ## step-1: MG5 gridpacks
@@ -122,7 +116,24 @@ git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b mast
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/SM_Hgg_HC_UFO.tar.xz .
 ./HPlusCharm_create_gridpacks.sh
+```
 
+#### Step-2: generation and reconstruction of simulated events
+
+The next step is to use the gridpack(s) to generate and reconstruct events,
+running the various steps of the simulation and reconstruction chain.
+
+Below is a self-contained recipe to create the scripts for the event simulation, and submit them a batch system.
+At the moment, only the HTCondor batch system (i.e. the one available on `lxplus` machines) is supported,
+so this recipe does not work on the PSI T3; this will be fixed in the near future.
+The recipe below uses a pre-made gridpack, which can downloaded from `lxplus`.
+The `bdriver_mg5naod` command can take several minutes to complete,
+because it requires the creation of several CMSSW areas and configuration files
+(one for each step of the simulation+reconstruction chain).
+Currently, the only output of this workflow are the simulated events in NANOAOD format
+(other, intermediate, formats can be retained by commenting
+the relevant `rm` directives in `bdriver_mg5naod`).
+```
 ##
 ## step-2: generate H(gg)+c MC events in EDM format
 ##
@@ -141,9 +152,5 @@ bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_
 -o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
 -l 1 -j 1000 -n 100
 ```
-
-Currently, the only output of this workflow are the simulated events in NANOAOD format
-(other, intermediate, formats can be retained by commenting
-the relevant `rm` directives in `bdriver_mg5naod`).
 
 ------------

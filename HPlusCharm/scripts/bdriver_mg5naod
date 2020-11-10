@@ -274,7 +274,7 @@ process.source.firstEvent = cms.untracked.uint32(1)\\n"'.format(fragment_localCM
       {
         'step': 'DIGI',
         'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18DIGIPremix-00281 [modified to use classical-mixing instead of pre-mixing]',
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18DIGIPremix-00281 [modified to use standard mixing instead of pre-mixing]',
         ],
         'SCRAM_ARCH': 'slc7_amd64_gcc700',
         'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',

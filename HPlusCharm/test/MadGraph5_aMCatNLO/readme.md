@@ -151,6 +151,7 @@ bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_
 -d ../../../../../../cmssw_areas \
 -o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
 -l 1 -j 1000 -n 100
+bmonitor -i output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 -r
 ```
 
 ------------

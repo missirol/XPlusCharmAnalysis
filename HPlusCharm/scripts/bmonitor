@@ -223,7 +223,7 @@ if __name__ == '__main__':
     log_prx = os.path.basename(__file__)+' -- '
 
     if len(opts_unknown) > 0:
-       KILL(log_prx+'unsupported command-line arguments: '+str(opts_unknown))
+       KILL(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
 
     if (opts.memory is not None) and (opts.memory <= 0):
        KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "RequestMemory": '+str(opts.memory))
@@ -237,17 +237,14 @@ if __name__ == '__main__':
     if opts.repeat != 0:
 
        if opts.repeat is not None:
-
           n_reps = 0
-
           SLEEP_CMD = 'sleep '+str(opts.frequency)
 
        while monitor(options=opts, log=log_prx):
-
           if opts.repeat is None: break
-
           n_reps += 1
 
-          if (opts.repeat >= 0) and (n_reps == opts.repeat): break
+          if (opts.repeat >= 0) and (n_reps == opts.repeat):
+            break
 
           EXE(SLEEP_CMD, verbose=opts.verbose, dry_run=opts.dry_run)

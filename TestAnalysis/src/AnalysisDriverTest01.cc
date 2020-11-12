@@ -212,6 +212,23 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
 
 
 
+double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
+  return Pc/(Pc+Pb_bb);
+}
+
+double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
+  double Pudsg = 1 - Pc - Pb_bb
+  return Pc/(Pc+Pudsg);
+}
+
+double AnalysisDriverTest01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
+  return Pc/(Pc+Pb_bb_lepb);
+}
+
+double AnalysisDriverTest01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
+  double Pudsg = 1 - Pc - Pb_bb_lepb
+  return Pc/(Pc+Pudsg);
+}
 
 /*
 void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {

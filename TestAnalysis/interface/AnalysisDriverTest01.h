@@ -34,10 +34,11 @@ protected:
   float elec_Z_margin_;
   float jet_pt_cut_;
   float jet_eta_cut_;
+  float deltaR_cut_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
-  void jet_mass(const std::string&);
+  //void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                       const float muon_pt_leading, // 26GeV
@@ -50,7 +51,8 @@ protected:
                       const float elec_eta, // 2.4
                       const float elec_Z_margin,
                       const float jet_pt_cut,
-                      const float jet_eta_cut); // +- 20GeV arround Z mass
+                      const float jet_eta_cut,
+                      const float deltaR_cut); // +- 20GeV arround Z mass
 };
 
 #endif

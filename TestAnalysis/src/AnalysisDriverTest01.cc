@@ -77,6 +77,7 @@ void AnalysisDriverTest01::init() {
   elec_Z_margin_ = 20.;
   jet_pt_cut_ = 30.;
   jet_eta_cut_ = 2.4;
+  deltaR_cut_ = 0.4;
   oss << "------ paper analysis requirements applied : ------" << std::endl;
   oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
   oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
@@ -90,6 +91,7 @@ void AnalysisDriverTest01::init() {
   oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
   oss << "jet_pt_cut_         = " << jet_pt_cut_          << std::endl;
   oss << "jet_eta_cut_        = " << jet_eta_cut_         << std::endl;
+  oss << "deltaR_cut_         = " << deltaR_cut_         << std::endl;
   oss << "---------------------------------------------------" << std::endl;
   // ----- muon cut flow histograms ----- //
   addTH1D("Amount_of_Muons_after_no_cut",                                       linspace(-1, 9, 11));
@@ -112,20 +114,20 @@ void AnalysisDriverTest01::init() {
   // ----- paper analysis histograms ----- //
   std::string channel = "Muon";
   for(int i = 0 ; i < 2; ++i) {
-    addTH1D(channel + "_channel_lepton1_pt",       linspace(0, 100, 1001));
+    addTH1D(channel + "_channel_lepton1_pt",       linspace(0, 100, 101));
     addTH1D(channel + "_channel_lepton1_eta",      linspace(-2.4, 2.4, 101));
     addTH1D(channel + "_channel_lepton1_phi",      linspace(-4, 4, 101));
-    addTH1D(channel + "_channel_lepton2_pt",       linspace(0, 100, 1001));
+    addTH1D(channel + "_channel_lepton2_pt",       linspace(0, 100, 101));
     addTH1D(channel + "_channel_lepton2_eta",      linspace(-2.4, 2.4, 101));
     addTH1D(channel + "_channel_lepton2_phi",      linspace(-4, 4, 101));
-    addTH1D(channel + "_channel_lepton_plus_pt",   linspace(0, 100, 1001));
+    addTH1D(channel + "_channel_lepton_plus_pt",   linspace(0, 100, 101));
     addTH1D(channel + "_channel_lepton_plus_eta",  linspace(-2.4, 2.4, 101));
     addTH1D(channel + "_channel_lepton_plus_phi",  linspace(-4, 4, 101));
-    addTH1D(channel + "_channel_lepton_minus_pt",  linspace(0, 100, 1001));
+    addTH1D(channel + "_channel_lepton_minus_pt",  linspace(0, 100, 101));
     addTH1D(channel + "_channel_lepton_minus_eta", linspace(-2.4, 2.4, 101));
     addTH1D(channel + "_channel_lepton_minus_phi", linspace(-4, 4, 101));
     addTH1D(channel + "_channel_Z_mass",           linspace(70, 110, 101));
-    addTH1D(channel + "_channel_Z_pt",             linspace(0, 100, 1001));
+    addTH1D(channel + "_channel_Z_pt",             linspace(0, 100, 101));
     addTH1D(channel + "_channel_Z_eta",            linspace(-6, 6, 101));
     addTH1D(channel + "_channel_Z_phi",            linspace(-4, 4, 101));
     channel = "Electron";
@@ -137,10 +139,11 @@ void AnalysisDriverTest01::init() {
   addTH1D("Amount_of_Jets_after_loose_puId_cut", linspace(0, 20, 21));
   addTH1D("Amount_of_Jets_after_eta_cut",        linspace(0, 20, 21));
   addTH1D("Amount_of_Jets_after_pt_cut",         linspace(0, 20, 21));
-  addTH1D("Jet_mass",                            linspace(0, 50, 1001));
-  addTH1D("Jet_pt",                              linspace(0, 400, 1001));
-  addTH1D("Jet_eta",                             linspace(-2.4, 2.4, 1001));
-  addTH1D("Jet_phi",                             linspace(-4, 4, 1001));
+  addTH1D("Amount_of_Jets_after_deltaRmuon_cut", linspace(0, 20, 21));
+  addTH1D("Jet_mass",                            linspace(0, 50, 101));
+  addTH1D("Jet_pt",                              linspace(0, 400, 401));
+  addTH1D("Jet_eta",                             linspace(-2.4, 2.4, 101));
+  addTH1D("Jet_phi",                             linspace(-4, 4, 101));
   std::cout << oss.str();
 }
 
@@ -165,7 +168,8 @@ void AnalysisDriverTest01::analyze() {
                  elec_eta_,
                  elec_Z_margin_,
                  jet_pt_cut_,
-                 jet_eta_cut_);
+                 jet_eta_cut_,
+                 deltaR_cut_);
   std::cout << oss.str();
 }
 
@@ -209,7 +213,7 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
 
 
 
-
+/*
 void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
   // plot Jet mass distribution
   auto const nJet(*value_ptr<uint>("n" + collectionName, true));
@@ -218,7 +222,7 @@ void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
     H1("Jet_mass")->Fill(Jet_mass->At(JetIdx));    
   }
 }
-
+*/
 
 
 
@@ -235,7 +239,8 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
                                           const float elec_eta_cut, // default 2.4
                                           const float elec_Z_margin,
                                           const float jet_pt_cut,
-                                          const float jet_eta_cut) {
+                                          const float jet_eta_cut,
+                                          const float deltaR_cut) {
   std::ostringstream oss;
   auto const di_nMuon   (*value_ptr<uint>("nMuon",                 true));
   auto const di_nElec   (*value_ptr<uint>("nElectron",             true));
@@ -484,7 +489,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
     // ----- muon channel ----- //
-    if( di_nMuon == 1 ) {
+    if( di_nMuon == 2 ) {
       for (size_t muon1Idx = 0; muon1Idx < di_nMuon; ++muon1Idx) {
         for (size_t muon2Idx = muon1Idx + 1; muon2Idx < di_nMuon; ++muon2Idx) { // prevent double counting
           bool   const Muon1tightId        = (muon_tightId       ->At(muon1Idx));
@@ -571,7 +576,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
 
 
     // ----- electron channel ----- //
-    if( di_nElec == 1 ) {
+    if( di_nElec == 2 ) {
       for (size_t elec1Idx = 0; elec1Idx < di_nElec; ++elec1Idx) {
         for (size_t elec2Idx = elec1Idx + 1; elec2Idx < di_nElec; ++elec2Idx) { // prevent double counting
           int    const Elec1cutBased = (elec_cutBased->At(elec1Idx));
@@ -671,6 +676,13 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   auto const* Jet_pt      (array_ptr<float>("Jet_pt"       , true)); 
   auto const* Jet_eta     (array_ptr<float>("Jet_eta"      , true)); 
   auto const* Jet_phi     (array_ptr<float>("Jet_phi"      , true)); 
+
+  size_t leading_signal_muon_Idx;
+  size_t sub_leading_signal_muon_Idx;
+  if(vec_muon_level8.size() > 0) {
+    leading_signal_muon_Idx  = vec_muon_level8[0];
+    sub_leading_signal_muon_Idx  = vec_muon_level8[1];
+  }
   // ----- NOTES ------ //
   //
   // For 2016 samples:
@@ -705,7 +717,7 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
     //double jet_mass    = Jet_mass    ->At(jet_Idx);
     double jet_pt      = Jet_pt      ->At(jet_Idx);
     double jet_eta     = Jet_eta     ->At(jet_Idx);
-    //double jet_phi     = Jet_phi     ->At(jet_Idx);
+    double jet_phi     = Jet_phi     ->At(jet_Idx);
 
     bool pass_loose_Id = jet_Id != 0;
     bool pass_loose_puId = jet_puId != 0;
@@ -713,26 +725,66 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
     bool pass_jet_eta_cut = abs(jet_eta) < jet_eta_cut;
     bool pass_jet_pt_cut  = jet_pt > jet_pt_cut;
 
-    bool passed_1_cut  = pass_loose_Id;
-    bool passed_2_cuts = passed_1_cut && pass_loose_puId;
+    bool intersec_signal_muon = false;
+    if(vec_muon_level8.size() > 0) {
+      float const leading_signal_muon_eta = (muon_eta->At(leading_signal_muon_Idx));
+      float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
+      float const leading_signal_muon_phi = (muon_phi->At(leading_signal_muon_Idx));
+      float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
+      float const leading_deltaR = utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi);
+      float const sub_leading_deltaR = utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi);
+      if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
+        intersec_signal_muon = true;
+      } else {
+        intersec_signal_muon = false;
+      }
+    }
+    // common_muon (pt>15GeV, |eta|<2.4, pass ID)
+    bool intersec_common_muon = false;
+    if(vec_muon_level2.size() > 0) {
+      for(const auto& common_muon_Idx: vec_muon_level2) {
+        float const common_muon_eta = muon_eta->At(common_muon_Idx);
+        float const common_muon_phi = muon_phi->At(common_muon_Idx);
+        float const common_muon_pt = muon_pt->At(common_muon_Idx);
+        float const common_muon_deltaR = utils::deltaR2(jet_eta, jet_phi, common_muon_eta, common_muon_phi);
+        if(abs(common_muon_eta) < 2.4 && common_muon_pt > 15.) {
+          if(common_muon_deltaR < deltaR_cut){
+            intersec_common_muon = true;
+            break;
+          } else {
+            intersec_common_muon = false;
+          }
+        } else {
+          intersec_common_muon = false;
+        }
+      } 
+    }
+    
+    bool intersec_muons = intersec_signal_muon || intersec_common_muon;
+
+    bool passed_1_cuts = pass_loose_Id;
+    bool passed_2_cuts = passed_1_cuts && pass_loose_puId;
     bool passed_3_cuts = passed_2_cuts && pass_jet_eta_cut;
     bool passed_4_cuts = passed_3_cuts && pass_jet_pt_cut;
+    bool passed_5_cuts = passed_4_cuts && !intersec_muons;
 
     vec_jet_passed_0_cuts.push_back(jet_Idx);
-    if(passed_1_cut) vec_jet_passed_1_cuts.push_back(jet_Idx);
+    if(passed_1_cuts) vec_jet_passed_1_cuts.push_back(jet_Idx);
     if(passed_2_cuts) vec_jet_passed_2_cuts.push_back(jet_Idx);
     if(passed_3_cuts) vec_jet_passed_3_cuts.push_back(jet_Idx);
     if(passed_4_cuts) vec_jet_passed_4_cuts.push_back(jet_Idx);
-
+    if(passed_5_cuts) vec_jet_passed_5_cuts.push_back(jet_Idx);
+    
   }
   H1("Amount_of_Jets_after_no_cut")         ->Fill(vec_jet_passed_0_cuts.size());
   H1("Amount_of_Jets_after_loose_Id_cut")   ->Fill(vec_jet_passed_1_cuts.size());
   H1("Amount_of_Jets_after_loose_puId_cut") ->Fill(vec_jet_passed_2_cuts.size());
   H1("Amount_of_Jets_after_eta_cut")        ->Fill(vec_jet_passed_3_cuts.size());
   H1("Amount_of_Jets_after_pt_cut")         ->Fill(vec_jet_passed_4_cuts.size());
+  H1("Amount_of_Jets_after_deltaRmuon_cut") ->Fill(vec_jet_passed_5_cuts.size());
   // ----- End jet cut flow ----- //
   // ----- Fill jet histograms ----- //
-  std::vector<size_t> vec_jet_passed_last_cut = vec_jet_passed_4_cuts;
+  std::vector<size_t> vec_jet_passed_last_cut = vec_jet_passed_5_cuts;
   for( const auto& jet_Idx: vec_jet_passed_last_cut) {
     H1("Jet_mass")->Fill(Jet_mass->At(jet_Idx));
     H1("Jet_pt")  ->Fill(Jet_pt  ->At(jet_Idx));

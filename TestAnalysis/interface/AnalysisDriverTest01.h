@@ -38,6 +38,12 @@ protected:
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
+
+  double DeepCSV_CvsB (double, double);
+  double DeepCSV_CvsL (double, double);
+  double DeepFlav_CvsB(double, double);
+  double DeepFlav_CvsL(double, double);
+
   //void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes

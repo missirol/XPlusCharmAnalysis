@@ -134,16 +134,45 @@ void AnalysisDriverTest01::init() {
   }
 
   // ----- Jet histograms ----- //
-  addTH1D("Amount_of_Jets_after_no_cut",         linspace(0, 20, 21));
-  addTH1D("Amount_of_Jets_after_loose_Id_cut",   linspace(0, 20, 21));
-  addTH1D("Amount_of_Jets_after_loose_puId_cut", linspace(0, 20, 21));
-  addTH1D("Amount_of_Jets_after_eta_cut",        linspace(0, 20, 21));
-  addTH1D("Amount_of_Jets_after_pt_cut",         linspace(0, 20, 21));
-  addTH1D("Amount_of_Jets_after_deltaRmuon_cut", linspace(0, 20, 21));
-  addTH1D("Jet_mass",                            linspace(0, 50, 101));
-  addTH1D("Jet_pt",                              linspace(0, 400, 401));
-  addTH1D("Jet_eta",                             linspace(-2.4, 2.4, 101));
-  addTH1D("Jet_phi",                             linspace(-4, 4, 101));
+  addTH1D("Z_Jet_btagDeepCSV_CvsB",  linspace(0, 1, 21));      
+  addTH1D("Z_Jet_btagDeepCSV_CvsL",  linspace(0, 1, 21));      
+  addTH1D("Z_Jet_btagDeepFlav_CvsB", linspace(0, 1, 21));     
+  addTH1D("Z_Jet_btagDeepFlav_CvsL", linspace(0, 1, 21));     
+
+  addTH2D("Z_Jet_btagDeepCSV_CvsL_CvsB",  linspace(0, 1, 101), linspace(0, 1, 101)); 
+  addTH2D("Z_Jet_btagDeepFlav_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+
+  addTH2D("Z_Jet_btagDeepCSV_CvsB_pt",  linspace(0, 1, 101), linspace(0, 400, 401));
+  addTH2D("Z_Jet_btagDeepCSV_CvsL_pt",  linspace(0, 1, 101), linspace(0, 400, 401));
+  addTH2D("Z_Jet_btagDeepFlav_CvsB_pt", linspace(0, 1, 101), linspace(0, 400, 401));
+  addTH2D("Z_Jet_btagDeepFlav_CvsL_pt", linspace(0, 1, 101), linspace(0, 400, 401));
+
+  addTH1D("Amount_of_Z_Jets_after_no_cut",         linspace(0, 20, 21));
+  addTH1D("Amount_of_Z_Jets_after_loose_Id_cut",   linspace(0, 20, 21));
+  addTH1D("Amount_of_Z_Jets_after_loose_puId_cut", linspace(0, 20, 21));
+  addTH1D("Amount_of_Z_Jets_after_eta_cut",        linspace(0, 20, 21));
+  addTH1D("Amount_of_Z_Jets_after_pt_cut",         linspace(0, 20, 21));
+  addTH1D("Amount_of_Z_Jets_after_deltaRmuon_cut", linspace(0, 20, 21));
+  addTH1D("Z_Jet_mass",                            linspace(0, 50, 101));
+  addTH1D("Z_Jet_pt",                              linspace(0, 400, 401));
+  addTH1D("Z_Jet_eta",                             linspace(-2.4, 2.4, 101));
+  addTH1D("Z_Jet_phi",                             linspace(-4, 4, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_mass",            linspace(0, 50, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_pt",              linspace(0, 400, 401));
+  addTH1D("Z_Jet_DeepCSV_tight_c_eta",             linspace(-2.4, 2.4, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_phi",             linspace(-4, 4, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_mass",           linspace(0, 50, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_pt",             linspace(0, 400, 401));
+  addTH1D("Z_Jet_DeepFlav_tight_c_eta",            linspace(-2.4, 2.4, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_phi",            linspace(-4, 4, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_true_c_mass",     linspace(0, 50, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_true_c_pt",       linspace(0, 400, 401));
+  addTH1D("Z_Jet_DeepCSV_tight_c_true_c_eta",      linspace(-2.4, 2.4, 101));
+  addTH1D("Z_Jet_DeepCSV_tight_c_true_c_phi",      linspace(-4, 4, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_true_c_mass",    linspace(0, 50, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_true_c_pt",      linspace(0, 400, 401));
+  addTH1D("Z_Jet_DeepFlav_tight_c_true_c_eta",     linspace(-2.4, 2.4, 101));
+  addTH1D("Z_Jet_DeepFlav_tight_c_true_c_phi",     linspace(-4, 4, 101));
   std::cout << oss.str();
 }
 
@@ -217,7 +246,7 @@ double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
 }
 
 double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
-  double Pudsg = 1 - Pc - Pb_bb
+  double Pudsg = 1 - Pc - Pb_bb;
   return Pc/(Pc+Pudsg);
 }
 
@@ -226,7 +255,7 @@ double AnalysisDriverTest01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
 }
 
 double AnalysisDriverTest01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
-  double Pudsg = 1 - Pc - Pb_bb_lepb
+  double Pudsg = 1 - Pc - Pb_bb_lepb;
   return Pc/(Pc+Pudsg);
 }
 
@@ -682,6 +711,23 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   // tight c-tag
   //
 
+  // ----- NOTES ------ //
+  //
+  // For 2016 samples:
+  //     jetId==1 means: pass loose ID, fail tight, fail tightLepVeto
+  //     jetId==3 means: pass loose and tight ID, fail tightLepVeto
+  //     jetId==7 means: pass loose, tight, tightLepVeto ID.
+  // For 2017 and 2018 samples:
+  //     jetId==2 means: pass tight ID, fail tightLepVeto
+  //     jetId==6 means: pass tight and tightLepVeto ID.
+  
+  // Jet_puId is a PU JetID flag corresponding to the different working points. PU JetID should be applied only to AK4 CHS jets with pt < 50 GeV. In this case: the flag represents passlooseID*4+passmediumID*2+passtightID*1. Then,
+  
+  // puId==0 means 000: fail all PU ID;
+  // puId==4 means 100: pass loose ID, fail medium, fail tight;
+  // puId==6 means 110: pass loose and medium ID, fail tight;
+  // puId==7 means 111: pass loose, medium, tight ID
+  // ----- End NOTES -----//
 
   auto const  nJet        (*value_ptr<uint>("nJet"         , true));
 
@@ -694,121 +740,172 @@ void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.2
   auto const* Jet_eta     (array_ptr<float>("Jet_eta"      , true)); 
   auto const* Jet_phi     (array_ptr<float>("Jet_phi"      , true)); 
 
+  auto const* Jet_btagDeepB     (array_ptr<float>("Jet_btagDeepB"     , true)); 
+  auto const* Jet_btagDeepC     (array_ptr<float>("Jet_btagDeepC"     , true)); 
+  auto const* Jet_btagDeepFlavB (array_ptr<float>("Jet_btagDeepFlavB" , true)); 
+  auto const* Jet_btagDeepFlavC (array_ptr<float>("Jet_btagDeepFlavC" , true)); 
+/**/
+  auto const* Jet_hadronFlavour (array_ptr<int>("Jet_hadronFlavour",true));
+/**/
   size_t leading_signal_muon_Idx;
   size_t sub_leading_signal_muon_Idx;
+  // ----- Combine jets with Z event selection ----- //
   if(vec_muon_level8.size() > 0) {
     leading_signal_muon_Idx  = vec_muon_level8[0];
     sub_leading_signal_muon_Idx  = vec_muon_level8[1];
-  }
-  // ----- NOTES ------ //
-  //
-  // For 2016 samples:
-  //     jetId==1 means: pass loose ID, fail tight, fail tightLepVeto
-  //     jetId==3 means: pass loose and tight ID, fail tightLepVeto
-  //     jetId==7 means: pass loose, tight, tightLepVeto ID.
-  // For 2017 and 2018 samples:
-  //     jetId==2 means: pass tight ID, fail tightLepVeto
-  //     jetId==6 means: pass tight and tightLepVeto ID.
+ 
+    // ----- Jet discriminators ----- //
+    for( size_t jet_Idx = 0; jet_Idx < nJet; ++jet_Idx) {
+      double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
+      double btagDeep_CvsL = DeepCSV_CvsL(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
+      double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
+      double btagDeepFlav_CvsL = DeepFlav_CvsL(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
+      double jet_pt = Jet_pt->At(jet_Idx);
 
-  // Jet_puId is a PU JetID flag corresponding to the different working points. PU JetID should be applied only to AK4 CHS jets with pt < 50 GeV. In this case: the flag represents passlooseID*4+passmediumID*2+passtightID*1. Then,
+      H1("Z_Jet_btagDeepCSV_CvsB")      ->Fill(btagDeep_CvsB);
+      H1("Z_Jet_btagDeepCSV_CvsL")      ->Fill(btagDeep_CvsL);
+      H1("Z_Jet_btagDeepFlav_CvsB")     ->Fill(btagDeepFlav_CvsB);
+      H1("Z_Jet_btagDeepFlav_CvsL")     ->Fill(btagDeepFlav_CvsL);
 
-  // puId==0 means 000: fail all PU ID;
-  // puId==4 means 100: pass loose ID, fail medium, fail tight;
-  // puId==6 means 110: pass loose and medium ID, fail tight;
-  // puId==7 means 111: pass loose, medium, tight ID
-  // ----- End NOTES -----//
-
-
-  // ----- Jet cut flow ----- //
-  std::vector<size_t> vec_jet_passed_0_cuts;
-  std::vector<size_t> vec_jet_passed_1_cuts;
-  std::vector<size_t> vec_jet_passed_2_cuts;
-  std::vector<size_t> vec_jet_passed_3_cuts;
-  std::vector<size_t> vec_jet_passed_4_cuts;
-  std::vector<size_t> vec_jet_passed_5_cuts;
-  for( size_t jet_Idx = 0; jet_Idx < nJet; ++jet_Idx) {
-    int    jet_Id      = Jet_Id      ->At(jet_Idx);
-    int    jet_puId    = Jet_puId    ->At(jet_Idx);
-    //int    jet_puIdDisc= Jet_puIdDisc->At(jet_Idx);
-
-    //double jet_mass    = Jet_mass    ->At(jet_Idx);
-    double jet_pt      = Jet_pt      ->At(jet_Idx);
-    double jet_eta     = Jet_eta     ->At(jet_Idx);
-    double jet_phi     = Jet_phi     ->At(jet_Idx);
-
-    bool pass_loose_Id = jet_Id != 0;
-    bool pass_loose_puId = jet_puId != 0;
-
-    bool pass_jet_eta_cut = abs(jet_eta) < jet_eta_cut;
-    bool pass_jet_pt_cut  = jet_pt > jet_pt_cut;
-
-    bool intersec_signal_muon = false;
-    if(vec_muon_level8.size() > 0) {
-      float const leading_signal_muon_eta = (muon_eta->At(leading_signal_muon_Idx));
-      float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
-      float const leading_signal_muon_phi = (muon_phi->At(leading_signal_muon_Idx));
-      float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
-      float const leading_deltaR = utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi);
-      float const sub_leading_deltaR = utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi);
-      if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
-        intersec_signal_muon = true;
-      } else {
-        intersec_signal_muon = false;
-      }
+      H2("Z_Jet_btagDeepCSV_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
+      H2("Z_Jet_btagDeepFlav_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+      
+      H2("Z_Jet_btagDeepCSV_CvsB_pt")   ->Fill(btagDeep_CvsB, jet_pt);
+      H2("Z_Jet_btagDeepCSV_CvsL_pt")   ->Fill(btagDeep_CvsL, jet_pt);
+      H2("Z_Jet_btagDeepFlav_CvsB_pt")  ->Fill(btagDeepFlav_CvsB, jet_pt);
+      H2("Z_Jet_btagDeepFlav_CvsL_pt")  ->Fill(btagDeepFlav_CvsL, jet_pt);
+      
     }
-    // common_muon (pt>15GeV, |eta|<2.4, pass ID)
-    bool intersec_common_muon = false;
-    if(vec_muon_level2.size() > 0) {
-      for(const auto& common_muon_Idx: vec_muon_level2) {
-        float const common_muon_eta = muon_eta->At(common_muon_Idx);
-        float const common_muon_phi = muon_phi->At(common_muon_Idx);
-        float const common_muon_pt = muon_pt->At(common_muon_Idx);
-        float const common_muon_deltaR = utils::deltaR2(jet_eta, jet_phi, common_muon_eta, common_muon_phi);
-        if(abs(common_muon_eta) < 2.4 && common_muon_pt > 15.) {
-          if(common_muon_deltaR < deltaR_cut){
-            intersec_common_muon = true;
-            break;
-          } else {
-            intersec_common_muon = false;
-          }
+    // ----- End Jet discriminators ----- //  
+    // ----- Jet cut flow ----- //
+    std::vector<size_t> vec_jet_passed_0_cuts;
+    std::vector<size_t> vec_jet_passed_1_cuts;
+    std::vector<size_t> vec_jet_passed_2_cuts;
+    std::vector<size_t> vec_jet_passed_3_cuts;
+    std::vector<size_t> vec_jet_passed_4_cuts;
+    std::vector<size_t> vec_jet_passed_5_cuts;
+    for( size_t jet_Idx = 0; jet_Idx < nJet; ++jet_Idx) {
+      int    jet_Id      = Jet_Id      ->At(jet_Idx);
+      int    jet_puId    = Jet_puId    ->At(jet_Idx);
+      //int    jet_puIdDisc= Jet_puIdDisc->At(jet_Idx);
+  
+      //double jet_mass    = Jet_mass    ->At(jet_Idx);
+      double jet_pt      = Jet_pt      ->At(jet_Idx);
+      double jet_eta     = Jet_eta     ->At(jet_Idx);
+      double jet_phi     = Jet_phi     ->At(jet_Idx);
+  
+      bool pass_loose_Id = jet_Id != 0;
+      bool pass_loose_puId = jet_puId != 0;
+  
+      bool pass_jet_eta_cut = abs(jet_eta) < jet_eta_cut;
+      bool pass_jet_pt_cut  = jet_pt > jet_pt_cut;
+  
+      bool intersec_signal_muon = false;
+      if(vec_muon_level8.size() > 0) {
+        float const leading_signal_muon_eta = (muon_eta->At(leading_signal_muon_Idx));
+        float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
+        float const leading_signal_muon_phi = (muon_phi->At(leading_signal_muon_Idx));
+        float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
+        float const leading_deltaR = utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi);
+        float const sub_leading_deltaR = utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi);
+        if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
+  	intersec_signal_muon = true;
         } else {
-          intersec_common_muon = false;
+  	intersec_signal_muon = false;
         }
-      } 
+      }
+      // common_muon (pt>15GeV, |eta|<2.4, pass ID)
+      bool intersec_common_muon = false;
+      if(vec_muon_level2.size() > 0) {
+        for(const auto& common_muon_Idx: vec_muon_level2) {
+  	float const common_muon_eta = muon_eta->At(common_muon_Idx);
+  	float const common_muon_phi = muon_phi->At(common_muon_Idx);
+  	float const common_muon_pt = muon_pt->At(common_muon_Idx);
+  	float const common_muon_deltaR = utils::deltaR2(jet_eta, jet_phi, common_muon_eta, common_muon_phi);
+  	if(abs(common_muon_eta) < 2.4 && common_muon_pt > 15.) {
+  	  if(common_muon_deltaR < deltaR_cut){
+  	    intersec_common_muon = true;
+  	    break;
+  	  } else {
+  	    intersec_common_muon = false;
+  	  }
+  	} else {
+  	  intersec_common_muon = false;
+  	}
+        } 
+      }
+      
+      bool intersec_muons = intersec_signal_muon || intersec_common_muon;
+  
+      bool passed_1_cuts = pass_loose_Id;
+      bool passed_2_cuts = passed_1_cuts && pass_loose_puId;
+      bool passed_3_cuts = passed_2_cuts && pass_jet_eta_cut;
+      bool passed_4_cuts = passed_3_cuts && pass_jet_pt_cut;
+      bool passed_5_cuts = passed_4_cuts && !intersec_muons;
+  
+      vec_jet_passed_0_cuts.push_back(jet_Idx);
+      if(passed_1_cuts) vec_jet_passed_1_cuts.push_back(jet_Idx);
+      if(passed_2_cuts) vec_jet_passed_2_cuts.push_back(jet_Idx);
+      if(passed_3_cuts) vec_jet_passed_3_cuts.push_back(jet_Idx);
+      if(passed_4_cuts) vec_jet_passed_4_cuts.push_back(jet_Idx);
+      if(passed_5_cuts) vec_jet_passed_5_cuts.push_back(jet_Idx);
+      
     }
-    
-    bool intersec_muons = intersec_signal_muon || intersec_common_muon;
+    H1("Amount_of_Z_Jets_after_no_cut")         ->Fill(vec_jet_passed_0_cuts.size());
+    H1("Amount_of_Z_Jets_after_loose_Id_cut")   ->Fill(vec_jet_passed_1_cuts.size());
+    H1("Amount_of_Z_Jets_after_loose_puId_cut") ->Fill(vec_jet_passed_2_cuts.size());
+    H1("Amount_of_Z_Jets_after_eta_cut")        ->Fill(vec_jet_passed_3_cuts.size());
+    H1("Amount_of_Z_Jets_after_pt_cut")         ->Fill(vec_jet_passed_4_cuts.size());
+    H1("Amount_of_Z_Jets_after_deltaRmuon_cut") ->Fill(vec_jet_passed_5_cuts.size());
+    // ----- End jet cut flow ----- //
+    // ----- Fill jet histograms ----- //
+    std::vector<size_t> vec_jet_passed_last_cut = vec_jet_passed_5_cuts;
+    for( const auto& jet_Idx: vec_jet_passed_last_cut) {
+      H1("Z_Jet_mass")->Fill(Jet_mass->At(jet_Idx));
+      H1("Z_Jet_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+      H1("Z_Jet_eta") ->Fill(Jet_eta ->At(jet_Idx));
+      H1("Z_Jet_phi") ->Fill(Jet_phi ->At(jet_Idx));
+      
+      double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
+      double btagDeep_CvsL = DeepCSV_CvsL(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
+      double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
+      double btagDeepFlav_CvsL = DeepFlav_CvsL(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
 
-    bool passed_1_cuts = pass_loose_Id;
-    bool passed_2_cuts = passed_1_cuts && pass_loose_puId;
-    bool passed_3_cuts = passed_2_cuts && pass_jet_eta_cut;
-    bool passed_4_cuts = passed_3_cuts && pass_jet_pt_cut;
-    bool passed_5_cuts = passed_4_cuts && !intersec_muons;
+      bool DeepCSV_tight_c_tag = btagDeep_CvsL > 0.66 || btagDeep_CvsB > 0.10;
+      bool DeepFlav_tight_c_tag = btagDeepFlav_CvsL > 0.48 || btagDeepFlav_CvsB > 0.05;
 
-    vec_jet_passed_0_cuts.push_back(jet_Idx);
-    if(passed_1_cuts) vec_jet_passed_1_cuts.push_back(jet_Idx);
-    if(passed_2_cuts) vec_jet_passed_2_cuts.push_back(jet_Idx);
-    if(passed_3_cuts) vec_jet_passed_3_cuts.push_back(jet_Idx);
-    if(passed_4_cuts) vec_jet_passed_4_cuts.push_back(jet_Idx);
-    if(passed_5_cuts) vec_jet_passed_5_cuts.push_back(jet_Idx);
-    
+      if(DeepCSV_tight_c_tag) {
+        H1("Z_Jet_DeepCSV_tight_c_mass")->Fill(Jet_mass->At(jet_Idx));
+        H1("Z_Jet_DeepCSV_tight_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+        H1("Z_Jet_DeepCSV_tight_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
+        H1("Z_Jet_DeepCSV_tight_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+      }
+      if(DeepFlav_tight_c_tag) {
+        H1("Z_Jet_DeepFlav_tight_c_mass")->Fill(Jet_mass->At(jet_Idx));
+        H1("Z_Jet_DeepFlav_tight_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+        H1("Z_Jet_DeepFlav_tight_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
+        H1("Z_Jet_DeepFlav_tight_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+      }
+/**/
+      if(Jet_hadronFlavour->At(jet_Idx) == 4) {
+        if(DeepCSV_tight_c_tag) {
+  	H1("Z_Jet_DeepCSV_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
+  	H1("Z_Jet_DeepCSV_tight_c_true_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+  	H1("Z_Jet_DeepCSV_tight_c_true_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
+  	H1("Z_Jet_DeepCSV_tight_c_true_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+        }
+        if(DeepFlav_tight_c_tag) {
+  	H1("Z_Jet_DeepFlav_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
+  	H1("Z_Jet_DeepFlav_tight_c_true_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
+  	H1("Z_Jet_DeepFlav_tight_c_true_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
+  	H1("Z_Jet_DeepFlav_tight_c_true_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+        }
+      }
+/**/
+    }
+    // ----- End fill jet histograms ----- //
+    // ----- End jet selection ----- //
   }
-  H1("Amount_of_Jets_after_no_cut")         ->Fill(vec_jet_passed_0_cuts.size());
-  H1("Amount_of_Jets_after_loose_Id_cut")   ->Fill(vec_jet_passed_1_cuts.size());
-  H1("Amount_of_Jets_after_loose_puId_cut") ->Fill(vec_jet_passed_2_cuts.size());
-  H1("Amount_of_Jets_after_eta_cut")        ->Fill(vec_jet_passed_3_cuts.size());
-  H1("Amount_of_Jets_after_pt_cut")         ->Fill(vec_jet_passed_4_cuts.size());
-  H1("Amount_of_Jets_after_deltaRmuon_cut") ->Fill(vec_jet_passed_5_cuts.size());
-  // ----- End jet cut flow ----- //
-  // ----- Fill jet histograms ----- //
-  std::vector<size_t> vec_jet_passed_last_cut = vec_jet_passed_5_cuts;
-  for( const auto& jet_Idx: vec_jet_passed_last_cut) {
-    H1("Jet_mass")->Fill(Jet_mass->At(jet_Idx));
-    H1("Jet_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-    H1("Jet_eta") ->Fill(Jet_eta ->At(jet_Idx));
-    H1("Jet_phi") ->Fill(Jet_phi ->At(jet_Idx));
-  }
-  // ----- End fill jet histograms ----- //
-  // ----- End jet selection ----- //
+  // ----- End combine jets with Z event selection ----- //
   std::cout << oss.str();
 }

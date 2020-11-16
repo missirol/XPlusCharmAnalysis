@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <typeinfo>
 #include <TFile.h>
+#include <TTree.h>
 #include <TTreeReader.h>
 #include <TTreeReaderValue.h>
 #include <TTreeReaderArray.h>
@@ -25,6 +26,8 @@ public:
   virtual ~AnalysisDriverBase() {}
 
   int setInputTTree(const std::string& tfile, const std::string& ttree);
+  int setInputTTree(TTree* ttree);
+  int loadTBranches();
 
   virtual void init() {}
   virtual void analyze() {}

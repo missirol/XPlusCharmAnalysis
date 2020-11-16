@@ -35,7 +35,10 @@ if __name__ == '__main__':
    parser.add_argument('-o', '--output', dest='output', required=True, action='store', default=None,
                        help='path to output .root file')
 
-   parser.add_argument('-t', '--tree', dest='tree', action='store', default='JMETriggerNTuple/Events',
+   parser.add_argument('--output-mode', dest='output_mode', action='store', default='create',
+                       help='option for output TFile constructor (default: create)')
+
+   parser.add_argument('-t', '--tree', dest='tree', action='store', default='Events',
                        help='key of TTree in input file(s)')
 
    parser.add_argument('--options', dest='options', nargs='+', default=[],
@@ -74,7 +77,7 @@ if __name__ == '__main__':
       raise RuntimeError(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
 
    ## output
-   if os.path.exists(opts.output):
+   if opts.output_mode != 'recreate' and os.path.exists(opts.output):
       raise RuntimeError(log_prx+'target path to output .root file already exists [-o]: '+opts.output)
 
    ## options
@@ -102,37 +105,37 @@ if __name__ == '__main__':
       raise RuntimeError(log_prx+'analysis plugin unavailable [-p]: '+opts.plugin)
 
    ## inputs
-   inputFileTreePairs = []
+   inputTreeDict = {} # {tree: files}
 
+   numOfValidInputs = 0
    for i_inpf in opts.inputs:
-
-       i_inpf_fpath, i_inpf_treekey = None, None
-
        i_inpf_split = i_inpf.split(':')
 
+       i_inpf_fpath, i_inpf_treekey = None, None
        if len(i_inpf_split) == 1:
-          i_inpf_fpath = i_inpf_split[0]
-          i_inpf_treekey = opts.tree
+         i_inpf_fpath = i_inpf_split[0]
+         i_inpf_treekey = opts.tree
 
        elif len(i_inpf_split) == 2:
-          i_inpf_fpath = i_inpf_split[0]
-          i_inpf_treekey = i_inpf_split[1]
+         i_inpf_fpath = i_inpf_split[0]
+         i_inpf_treekey = i_inpf_split[1]
 
        else:
-          print log_prx+'invalid format for input entry (will be skipped): '+i_inpf
-          continue
+         WARNING(log_prx+'invalid format for input entry (will be skipped): '+i_inpf)
+         continue
+
+       if i_inpf_treekey not in inputTreeDict:
+         inputTreeDict[i_inpf_treekey] = []
 
        i_inpf_ls = glob.glob(i_inpf_fpath)
-
        for i_inpf_2 in i_inpf_ls:
-           if os.path.isfile(i_inpf_2):
-              inputFileTreePairs += [(os.path.abspath(os.path.realpath(i_inpf_2)), i_inpf_treekey)]
-           elif opts.verbosity > 0:
-              print log_prx+'invalid path to input file (input entry will be skipped) [-i]: '+i_inpf_2
+         if os.path.isfile(i_inpf_2):
+           inputTreeDict[i_inpf_treekey].append(os.path.abspath(os.path.realpath(i_inpf_2)))
+           numOfValidInputs += 1
+         elif opts.verbosity > 0:
+           WARNING(log_prx+'invalid path to input file (input entry will be skipped) [-i]: '+i_inpf_2)
 
-   inputFileTreePairs = sorted(list(set(inputFileTreePairs)))
-
-   if len(inputFileTreePairs) == 0:
+   if numOfValidInputs == 0:
       raise RuntimeError(log_prx+'empty list of valid input entries [-i]')
 
    ## show-every flag
@@ -145,35 +148,38 @@ if __name__ == '__main__':
    ## create output directory
    output_dirname = os.path.dirname(os.path.abspath(opts.output))
    if not os.path.isdir(output_dirname):
-      EXE('mkdir -p '+output_dirname, verbose=options.verbosity > 0, dry_run=options.dry_run)
+     EXE('mkdir -p '+output_dirname, verbose=options.verbosity > 0, dry_run=options.dry_run)
    del output_dirname
 
    skipEvents = opts.skipEvents
    if (skipEvents != 0) and (len(inputFileTreePairs) != 1):
-      raise RuntimeError(log_prx+' -- invalid argument of --skipEvents option (non-zero value not supported for multiple input files)')
+     raise RuntimeError(log_prx+' -- invalid argument of --skipEvents option (non-zero value not supported for multiple input files)')
 
    if opts.verbosity > -99:
-      print '-'*50
-      print colored_text('[plugin]', ['1']), opts.plugin
+     print '-'*50
+     print colored_text('[plugin]', ['1']), opts.plugin
 
-   analyzer = getattr(ROOT, opts.plugin)(opts.output, 'recreate')
+   analyzer = getattr(ROOT, opts.plugin)(opts.output, opts.output_mode)
    analyzer.setVerbosity(opts.verbosity)
    analyzer.addOption('showEvery', str(SHOW_EVERY))
    for i_opt in optionsDict: analyzer.addOption(i_opt, optionsDict[i_opt])
    analyzer.init()
 
-   for [i_inpFile, i_inpTree] in inputFileTreePairs:
+   for inpTree_i in inputTreeDict:
+     i_maxEvents = -1 if (opts.maxEvents < 0) else (opts.maxEvents - analyzer.eventsProcessed())
 
-       i_maxEvents = -1 if (opts.maxEvents < 0) else (opts.maxEvents - analyzer.eventsProcessed())
+#     if opts.verbosity > -99:
+#       print colored_text('[input]', ['1']), os.path.relpath(i_inpFile)+':'+i_inpTree
+#       print 'skipEvents =', skipEvents
+#       print 'maxEvents =', i_maxEvents
+#       print '-'*50
 
-       if opts.verbosity > -99:
-          print colored_text('[input]', ['1']), os.path.relpath(i_inpFile)+':'+i_inpTree
-          print 'skipEvents =', skipEvents
-          print 'maxEvents =', i_maxEvents
-          print '-'*50
+     tchain_i = ROOT.TChain(inpTree_i)
+     for inpFile_j in inputTreeDict[inpTree_i]:
+       tchain_i.Add(inpFile_j)
 
-       analyzer.setInputTTree(i_inpFile, i_inpTree)
-       analyzer.process(skipEvents, i_maxEvents)
+     analyzer.setInputTTree(tchain_i)
+     analyzer.process(skipEvents, i_maxEvents)
 
    nEvtProcessed = analyzer.eventsProcessed()
 
@@ -184,7 +190,7 @@ if __name__ == '__main__':
       time_exe = time_finish - time_start
       timereport_str = 'execution time [sec]: {:.2f}'.format(time_exe)
       if nEvtProcessed > 0:
-         timereport_str += ' ({:.5f} evts/sec)'.format(time_exe/nEvtProcessed)
+         timereport_str += ' ({:.5f} sec/event)'.format(time_exe/nEvtProcessed)
       print timereport_str
 
       print 'output:', os.path.relpath(opts.output)

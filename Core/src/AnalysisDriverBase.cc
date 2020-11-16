@@ -21,10 +21,29 @@ int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::strin
   }
 
   theReader_.reset(new TTreeReader(ttree.c_str(), theFile_));
+
   if ((theReader_.get() == nullptr) || (theReader_->GetTree() == nullptr)) {
-    throw std::runtime_error("AnalysisDriverBase::AnalysisDriverBase -- invalid TTreeReader");
+    throw std::runtime_error("AnalysisDriverBase::setInputTTree(\""+tfile+"\", \""+ttree+"\") -- invalid TTreeReader");
   }
 
+  return loadTBranches();
+}
+
+int AnalysisDriverBase::setInputTTree(TTree* ttree) {
+  if (ttree == nullptr) {
+    throw std::runtime_error("AnalysisDriverBase::setInputTTree() -- null pointer to input TTree");
+  }
+
+  theReader_.reset(new TTreeReader(ttree));
+
+  if ((theReader_.get() == nullptr) || (theReader_->GetTree() == nullptr)) {
+    throw std::runtime_error("AnalysisDriverBase::setInputTTree() -- invalid TTreeReader");
+  }
+
+  return loadTBranches();
+}
+
+int AnalysisDriverBase::loadTBranches() {
   map_TTreeReaderValues_.clear();
   map_TTreeReaderArrays_.clear();
 
@@ -60,8 +79,7 @@ int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::strin
             leaf->GetName(), std::make_unique<TTreeReaderArray<unsigned long long>>(*theReader_, leaf->GetName())));
       } else {
         std::ostringstream ss_str;
-        ss_str << "AnalysisDriverBase::setInputTTree(\"" << tfile << "\", \"" << ttree
-               << "\") -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
+        ss_str << "AnalysisDriverBase::loadTBranches() -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
         throw std::runtime_error(ss_str.str());
       }
     } else {
@@ -107,8 +125,7 @@ int AnalysisDriverBase::setInputTTree(const std::string& tfile, const std::strin
             leaf->GetName(), std::make_unique<TTreeReaderValue<std::vector<double>>>(*theReader_, leaf->GetName())));
       } else {
         std::ostringstream ss_str;
-        ss_str << "AnalysisDriverBase::setInputTTree(\"" << tfile << "\", \"" << ttree
-               << "\") -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
+        ss_str << "AnalysisDriverBase::loadTBranches() -- invalid type for input TLeaf \"" << leaf->GetName() << "\": " << type;
         throw std::runtime_error(ss_str.str());
       }
     }

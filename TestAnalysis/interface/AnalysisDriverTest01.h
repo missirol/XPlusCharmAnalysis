@@ -37,7 +37,7 @@ protected:
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
-
+  void fill_kin_histos( std::string prefix, const float pt, const float eta, const float phi);
   double DeepCSV_CvsB (double, double);
   double DeepCSV_CvsL (double, double);
   double DeepFlav_CvsB(double, double);

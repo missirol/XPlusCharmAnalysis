@@ -204,7 +204,11 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
   return return_vec;
 }
 
-
+void AnalysisDriverTest01::fill_kin_histos( std::string prefix, const float pt, const float eta, const float phi) {
+  H1(prefix + "_pt") ->Fill(pt);
+  H1(prefix + "_eta")->Fill(eta);
+  H1(prefix + "_phi")->Fill(phi);
+}
 
 double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
   return Pc/(Pc+Pb_bb);
@@ -533,37 +537,22 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
           if( Muon1tightId && Muon2tightId && Muon1isGlobal && Muon2isGlobal && has_nStations && has_impact_param && has_nTrackerLayers && has_opposite_charge && has_iso_muon1 && has_iso_muon2 && has_pt_leading_muon && has_pt_subleading_muon && has_eta_cut_muon) { // check Id criteria, Global muon, muon isolation, charge and cuts 
             if( abs(muon_pair_p4.M() - 91.) < muon_Z_margin ) { // check if mass is within a margin arround Z-mass
               oss << "filling muon histograms" << std::endl;
-              H1("Muon_channel_lepton1_pt") ->Fill(Muon1pt);
-              H1("Muon_channel_lepton1_eta")->Fill(Muon1eta);
-              H1("Muon_channel_lepton1_phi")->Fill(Muon1phi);
-              H1("Muon_channel_lepton2_pt") ->Fill(Muon2pt);
-              H1("Muon_channel_lepton2_eta")->Fill(Muon2eta);
-              H1("Muon_channel_lepton2_phi")->Fill(Muon2phi);
-
+              fill_kin_histos("Muon_channel_lepton1", Muon1pt, Muon1eta, Muon1phi);
+              fill_kin_histos("Muon_channel_lepton2", Muon2pt, Muon2eta, Muon2phi);
               if(Muon1charge > 0) {
-                H1("Muon_channel_lepton_plus_pt") ->Fill(Muon1pt);
-                H1("Muon_channel_lepton_plus_eta")->Fill(Muon1eta);
-                H1("Muon_channel_lepton_plus_phi")->Fill(Muon1phi);
+                fill_kin_histos("Muon_channel_lepton_plus", Muon1pt, Muon1eta, Muon1phi);
               }else if(Muon1charge < 0) {
-                H1("Muon_channel_lepton_minus_pt") ->Fill(Muon1pt);
-                H1("Muon_channel_lepton_minus_eta")->Fill(Muon1eta);
-                H1("Muon_channel_lepton_minus_phi")->Fill(Muon1phi);
+                fill_kin_histos("Muon_channel_lepton_minus", Muon1pt, Muon1eta, Muon1phi);
               }
 
               if(Muon2charge > 0) {
-                H1("Muon_channel_lepton_plus_pt") ->Fill(Muon2pt);
-                H1("Muon_channel_lepton_plus_eta")->Fill(Muon2eta);
-                H1("Muon_channel_lepton_plus_phi")->Fill(Muon2phi);
+                fill_kin_histos("Muon_channel_lepton_plus", Muon2pt, Muon2eta, Muon2phi);
               }else if(Muon2charge < 0) {
-                H1("Muon_channel_lepton_minus_pt") ->Fill(Muon2pt);
-                H1("Muon_channel_lepton_minus_eta")->Fill(Muon2eta);
-                H1("Muon_channel_lepton_minus_phi")->Fill(Muon2phi);
+                fill_kin_histos("Muon_channel_lepton_minus", Muon2pt, Muon2eta, Muon2phi);
               }
 
               H1("Muon_channel_Z_mass")     ->Fill(muon_pair_p4.M());
-              H1("Muon_channel_Z_pt")       ->Fill(muon_pair_p4.Pt());
-              H1("Muon_channel_Z_eta")      ->Fill(muon_pair_p4.Eta());
-              H1("Muon_channel_Z_phi")      ->Fill(muon_pair_p4.Phi());
+              fill_kin_histos("Muon_channel_Z", muon_pair_p4.Pt(), muon_pair_p4.Eta(), muon_pair_p4.Phi());
               oss << "muon histograms filled" << std::endl;
             }
           }
@@ -604,37 +593,23 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
           if( has_medium_cutBased && has_opposite_charge && has_pt_leading_elec && has_pt_subleading_elec && has_eta_cut_elec ) { // check elec isolation, charge and cuts 
             if( abs(elec_pair_p4.M() - 91.) < elec_Z_margin ) { // check if mass is within a margin  arround Z-mass
               oss << "filling electron histograms" << std::endl;
-              H1("Electron_channel_lepton1_pt") ->Fill(Elec1pt);
-              H1("Electron_channel_lepton1_eta")->Fill(Elec1eta);
-              H1("Electron_channel_lepton1_phi")->Fill(Elec1phi);
-              H1("Electron_channel_lepton2_pt") ->Fill(Elec2pt);
-              H1("Electron_channel_lepton2_eta")->Fill(Elec2eta);
-              H1("Electron_channel_lepton2_phi")->Fill(Elec2phi);
+              fill_kin_histos("Electron_channel_lepton1", Elec1pt, Elec1eta, Elec1phi);
+              fill_kin_histos("Electron_channel_lepton2", Elec2pt, Elec2eta, Elec2phi);
 
               if(Elec1charge > 0) {
-                H1("Electron_channel_lepton_plus_pt") ->Fill(Elec1pt);
-                H1("Electron_channel_lepton_plus_eta")->Fill(Elec1eta);
-                H1("Electron_channel_lepton_plus_phi")->Fill(Elec1phi);
+                fill_kin_histos("Electron_channel_lepton_plus", Elec1pt, Elec1eta, Elec1phi);
               }else if(Elec1charge < 0) {
-                H1("Electron_channel_lepton_minus_pt") ->Fill(Elec1pt);
-                H1("Electron_channel_lepton_minus_eta")->Fill(Elec1eta);
-                H1("Electron_channel_lepton_minus_phi")->Fill(Elec1phi);
+                fill_kin_histos("Electron_channel_lepton_minus", Elec1pt, Elec1eta, Elec1phi);
               }
 
               if(Elec2charge > 0) {
-                H1("Electron_channel_lepton_plus_pt") ->Fill(Elec2pt);
-                H1("Electron_channel_lepton_plus_eta")->Fill(Elec2eta);
-                H1("Electron_channel_lepton_plus_phi")->Fill(Elec2phi);
+                fill_kin_histos("Electron_channel_lepton_plus", Elec2pt, Elec2eta, Elec2phi);
               }else if(Elec2charge < 0) {
-                H1("Electron_channel_lepton_minus_pt") ->Fill(Elec2pt);
-                H1("Electron_channel_lepton_minus_eta")->Fill(Elec2eta);
-                H1("Electron_channel_lepton_minus_phi")->Fill(Elec2phi);
+                fill_kin_histos("Electron_channel_lepton_minus", Elec2pt, Elec2eta, Elec2phi);
               }
 
               H1("Electron_channel_Z_mass")     ->Fill(elec_pair_p4.M());
-              H1("Electron_channel_Z_pt")       ->Fill(elec_pair_p4.Pt());
-              H1("Electron_channel_Z_eta")      ->Fill(elec_pair_p4.Eta());
-              H1("Electron_channel_Z_phi")      ->Fill(elec_pair_p4.Phi());
+              fill_kin_histos("Electron_channel_Z", elec_pair_p4.Pt(), elec_pair_p4.Eta(), elec_pair_p4.Phi());
               oss << "electron histograms filled" << std::endl;
             }
           }
@@ -696,9 +671,8 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
   auto const* Jet_btagDeepC     (array_ptr<float>("Jet_btagDeepC"     , true)); 
   auto const* Jet_btagDeepFlavB (array_ptr<float>("Jet_btagDeepFlavB" , true)); 
   auto const* Jet_btagDeepFlavC (array_ptr<float>("Jet_btagDeepFlavC" , true)); 
-/**/
   auto const* Jet_hadronFlavour (array_ptr<int>("Jet_hadronFlavour",true));
-/**/
+
   size_t leading_signal_muon_Idx;
   size_t sub_leading_signal_muon_Idx;
   // ----- Combine jets with Z event selection ----- //
@@ -761,9 +735,9 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
         float const leading_deltaR = utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi);
         float const sub_leading_deltaR = utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi);
         if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
-  	intersec_signal_muon = true;
+          intersec_signal_muon = true;
         } else {
-  	intersec_signal_muon = false;
+          intersec_signal_muon = false;
         }
       }
       // common_muon (pt>15GeV, |eta|<2.4, pass ID)
@@ -814,9 +788,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
     std::vector<size_t> vec_jet_passed_last_cut = vec_jet_passed_5_cuts;
     for( const auto& jet_Idx: vec_jet_passed_last_cut) {
       H1("Z_Jet_mass")->Fill(Jet_mass->At(jet_Idx));
-      H1("Z_Jet_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-      H1("Z_Jet_eta") ->Fill(Jet_eta ->At(jet_Idx));
-      H1("Z_Jet_phi") ->Fill(Jet_phi ->At(jet_Idx));
+      fill_kin_histos("Z_Jet", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi ->At(jet_Idx));
       
       double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
       double btagDeep_CvsL = DeepCSV_CvsL(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
@@ -828,29 +800,23 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
 
       if(DeepCSV_tight_c_tag) {
         H1("Z_Jet_DeepCSV_tight_c_mass")->Fill(Jet_mass->At(jet_Idx));
-        H1("Z_Jet_DeepCSV_tight_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-        H1("Z_Jet_DeepCSV_tight_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
-        H1("Z_Jet_DeepCSV_tight_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+        fill_kin_histos("Z_Jet_DeepCSV_tight_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
       }
       if(DeepFlav_tight_c_tag) {
         H1("Z_Jet_DeepFlav_tight_c_mass")->Fill(Jet_mass->At(jet_Idx));
-        H1("Z_Jet_DeepFlav_tight_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-        H1("Z_Jet_DeepFlav_tight_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
-        H1("Z_Jet_DeepFlav_tight_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+        fill_kin_histos("Z_Jet_DeepFlav_tight_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
       }
 /**/
-      if(Jet_hadronFlavour->At(jet_Idx) == 4) {
-        if(DeepCSV_tight_c_tag) {
-  	H1("Z_Jet_DeepCSV_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
-  	H1("Z_Jet_DeepCSV_tight_c_true_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-  	H1("Z_Jet_DeepCSV_tight_c_true_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
-  	H1("Z_Jet_DeepCSV_tight_c_true_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
-        }
-        if(DeepFlav_tight_c_tag) {
-  	H1("Z_Jet_DeepFlav_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
-  	H1("Z_Jet_DeepFlav_tight_c_true_c_pt")  ->Fill(Jet_pt  ->At(jet_Idx));
-  	H1("Z_Jet_DeepFlav_tight_c_true_c_eta") ->Fill(Jet_eta ->At(jet_Idx));
-  	H1("Z_Jet_DeepFlav_tight_c_true_c_phi") ->Fill(Jet_phi ->At(jet_Idx));
+      if(is_MC_analysis) {
+        if(Jet_hadronFlavour->At(jet_Idx) == 4) {
+          if(DeepCSV_tight_c_tag) {
+            H1("Z_Jet_DeepCSV_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepCSV_tight_c_true_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+          }
+          if(DeepFlav_tight_c_tag) {
+            H1("Z_Jet_DeepFlav_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepFlav_tight_c_true_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+          }
         }
       }
 /**/

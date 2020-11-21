@@ -211,12 +211,17 @@ void AnalysisDriverTest01::fill_kin_histos( std::string prefix, const float pt, 
 }
 
 double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
-  return Pc/(Pc+Pb_bb);
+  if(Pc < 0 || Pb_bb < 0) return -3;
+  else return Pc/(Pc+Pb_bb);
 }
 
 double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
-  double Pudsg = 1 - Pc - Pb_bb;
-  return Pc/(Pc+Pudsg);
+  if(Pc < 0 || Pb_bb < 0) {
+    return -3;
+  } else {
+    double Pudsg = 1 - Pc - Pb_bb;
+    return Pc/(Pc+Pudsg);
+  }
 }
 
 double AnalysisDriverTest01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
@@ -700,7 +705,6 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
       H2("Z_Jet_btagDeepCSV_CvsL_pt")   ->Fill(btagDeep_CvsL, jet_pt);
       H2("Z_Jet_btagDeepFlav_CvsB_pt")  ->Fill(btagDeepFlav_CvsB, jet_pt);
       H2("Z_Jet_btagDeepFlav_CvsL_pt")  ->Fill(btagDeepFlav_CvsL, jet_pt);
-      
     }
     // ----- End Jet discriminators ----- //  
     // ----- Jet cut flow ----- //

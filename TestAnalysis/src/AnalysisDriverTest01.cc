@@ -27,44 +27,13 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
 //     configuration of global parameters
 void AnalysisDriverTest01::init() {
   std::ostringstream oss;
-  muonPt_min_ = 20.;
-  pt_cut_ = 26.;
-  eta_cut_ = 2.4;
-/* 
-  // create vectors for histogram bins
-  std::vector<float> Jet_mass_binEdges;
-  for(int i=0; i<101; ++i){
-     Jet_mass_binEdges.push_back((float)i);
-  }
-*/
-  std::vector<float> muon_muon_mass_binEdges;
-  for(int j=0; j<111; ++j){
-     muon_muon_mass_binEdges.push_back((float)j);
-  }
 
   // histogram: events counter
   addTH1D("eventsProcessed", {0, 1});
-  //addTH1D("Jet_mass", Jet_mass_binEdges);
-  //std::cout << "number of bins in Jet mass histogram: " << H1("Jet_mass")->GetSize() << std::endl;
   //
-  // histograms: muons and electrons
-/*  const unsigned num_histos = 6;
-  std::string lept_histo_list[num_histos] = { "Muon_Muon_mass", 
-                                              "Muon_Muon_mass_iso", 
-                                              "Muon_Muon_mass_not_iso", 
-                                              "Electron_Electron_mass", 
-                                              "Electron_Electron_mass_iso", 
-                                              "Electron_Electron_mass_not_iso" };
-  for(size_t histo = 0 ; histo < num_histos; ++histo) {
-    addTH1D(lept_histo_list[histo], muon_muon_mass_binEdges);
-    //H1(lept_histo_list[histo])->SetTitle(lept_histo_list[histo]);
-    //H1(lept_histo_list[histo])->SetTitle("Mass of two leptons of opposite charge (" + lept_histo_list[histo] + ")");
-    H1(lept_histo_list[histo])->GetXaxis()->SetTitle("Mass /(GeV/c^2)");
-    H1(lept_histo_list[histo])->GetYaxis()->SetTitle("Entries");
-    H1(lept_histo_list[histo])->SetMarkerStyle(7);
-  }
-*/
+  muonPt_min_ = 20.;
   // ----- paper requirements ----- //
+  is_MC_analysis_ = true;
   muon_iso_tightness_ = 0.15;
   muon_pt_leading_ = 26.;
   muon_pt_subleading_ = 10.;
@@ -185,8 +154,8 @@ void AnalysisDriverTest01::analyze() {
 
   // printMuons("Muon", muonPt_min_);
   // printMuons("Electron", muonPt_min_);
-  // jet_mass("Jet");
-  paper_analysis(muon_iso_tightness_,
+  paper_analysis(is_MC_analysis_,
+                 muon_iso_tightness_,
                  muon_pt_leading_, 
                  muon_pt_subleading_,
                  muon_eta_,
@@ -226,10 +195,6 @@ void AnalysisDriverTest01::printMuons(const std::string& collectionName, const f
 }
 
 
-
-
-
-
 std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t num_steps) {
   float step_size = (end - start)/(num_steps - 1);
   std::vector<float> return_vec;
@@ -259,22 +224,9 @@ double AnalysisDriverTest01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
   return Pc/(Pc+Pudsg);
 }
 
-/*
-void AnalysisDriverTest01::jet_mass(const std::string& collectionName) {
-  // plot Jet mass distribution
-  auto const nJet(*value_ptr<uint>("n" + collectionName, true));
-  auto const* Jet_mass(array_ptr<float>(collectionName + "_mass", true)); 
-  for (size_t JetIdx = 0; JetIdx < nJet; ++JetIdx) {
-    H1("Jet_mass")->Fill(Jet_mass->At(JetIdx));    
-  }
-}
-*/
 
-
-
-
-
-void AnalysisDriverTest01::paper_analysis(const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
+void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
+                                          const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                                           const float muon_pt_leading, 
                                           const float muon_pt_subleading, 
                                           const float muon_eta_cut, // default 2.4

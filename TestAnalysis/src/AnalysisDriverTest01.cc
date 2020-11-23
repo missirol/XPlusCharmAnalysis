@@ -115,12 +115,12 @@ void AnalysisDriverTest01::init() {
                                                          "Z_Jet_btagDeepCSV_true_b_CvsL",  
                                                          "Z_Jet_btagDeepFlav_true_b_CvsB", 
                                                          "Z_Jet_btagDeepFlav_true_b_CvsL", 
-                                                         "Z_Jet_btagDeepCSV_true_lightFlav_CvsB", 
-                                                         "Z_Jet_btagDeepCSV_true_lightFlav_CvsL", 
-                                                         "Z_Jet_btagDeepFlav_true_lightFlav_CvsB",
-                                                         "Z_Jet_btagDeepFlav_true_lightFlav_CvsL"};
+                                                         "Z_Jet_btagDeepCSV_true_otherFlav_CvsB", 
+                                                         "Z_Jet_btagDeepCSV_true_otherFlav_CvsL", 
+                                                         "Z_Jet_btagDeepFlav_true_otherFlav_CvsB",
+                                                         "Z_Jet_btagDeepFlav_true_otherFlav_CvsL"};
   for(const auto& histo_title: list_1D_Jet_discriminators) {
-    addTH1D(histo_title, linspace(0, 1, 21));
+    addTH1D(histo_title, linspace(-3, 1, 81));
   }
 
   std::vector<std::string> list_2D_Jet_discriminators = {"Z_Jet_btagDeepCSV_CvsL_CvsB", 
@@ -129,8 +129,8 @@ void AnalysisDriverTest01::init() {
                                                          "Z_Jet_btagDeepFlav_true_c_CvsL_CvsB",
                                                          "Z_Jet_btagDeepCSV_true_b_CvsL_CvsB", 
                                                          "Z_Jet_btagDeepFlav_true_b_CvsL_CvsB",
-                                                         "Z_Jet_btagDeepCSV_true_lightFlav_CvsL_CvsB", 
-                                                         "Z_Jet_btagDeepFlav_true_lightFlav_CvsL_CvsB"};
+                                                         "Z_Jet_btagDeepCSV_true_otherFlav_CvsL_CvsB", 
+                                                         "Z_Jet_btagDeepFlav_true_otherFlav_CvsL_CvsB"};
   for(const auto& histo_title: list_2D_Jet_discriminators) {
     addTH2D(histo_title, linspace(0, 1, 101), linspace(0, 1, 101));
   }
@@ -140,6 +140,9 @@ void AnalysisDriverTest01::init() {
   addTH2D("Z_Jet_btagDeepCSV_CvsL_pt",  linspace(0, 1, 101), linspace(0, 400, 401));
   addTH2D("Z_Jet_btagDeepFlav_CvsB_pt", linspace(0, 1, 101), linspace(0, 400, 401));
   addTH2D("Z_Jet_btagDeepFlav_CvsL_pt", linspace(0, 1, 101), linspace(0, 400, 401));
+
+  addTH1D("Z_Jet_hadronFlavour_before_cuts", linspace(0, 21, 22));
+  addTH1D("Z_Jet_hadronFlavour_after_cuts", linspace(0, 21, 22));
 
   std::vector<std::string> list_1D_Jet_cut_flow = {"Amount_of_Z_Jets_after_no_cut",         
                                                    "Amount_of_Z_Jets_after_loose_Id_cut",   
@@ -152,21 +155,27 @@ void AnalysisDriverTest01::init() {
   }
 
   std::vector<std::string> list_1D_Jet_mass_kin = {"Z_Jet",
+                                                   "Z_Jet_DeepCSV_true_c",
+                                                   "Z_Jet_DeepCSV_true_b",
+                                                   "Z_Jet_DeepCSV_true_otherFlav",
                                                    "Z_Jet_DeepCSV_tight_c",
+                                                   "Z_Jet_DeepCSV_tight_b",
                                                    "Z_Jet_DeepCSV_tight_c_true_c",
                                                    "Z_Jet_DeepCSV_tight_b_true_c",
                                                    "Z_Jet_DeepCSV_tight_c_true_b",
                                                    "Z_Jet_DeepCSV_tight_b_true_b",
-                                                   "Z_Jet_DeepCSV_tight_c_true_lightFlav",
-                                                   "Z_Jet_DeepCSV_tight_b_true_lightFlav",
+                                                   "Z_Jet_DeepCSV_tight_c_true_otherFlav",
+                                                   "Z_Jet_DeepCSV_tight_b_true_otherFlav",
                                                    "Z_Jet_DeepFlav_tight_c",
+                                                   "Z_Jet_DeepFlav_tight_b",
                                                    "Z_Jet_DeepFlav_tight_c_true_c",
+                                                   "Z_Jet_DeepFlav_tight_b_true_c",
                                                    "Z_Jet_DeepFlav_tight_c_true_b",
                                                    "Z_Jet_DeepFlav_tight_b_true_b",
-                                                   "Z_Jet_DeepFlav_tight_c_true_lightFlav",
-                                                   "Z_Jet_DeepFlav_tight_b_true_lightFlav"};
+                                                   "Z_Jet_DeepFlav_tight_c_true_otherFlav",
+                                                   "Z_Jet_DeepFlav_tight_b_true_otherFlav"};
 
-  for(const auto& histo_title: list_1D_Jet_cut_flow) {
+  for(const auto& histo_title: list_1D_Jet_mass_kin) {
     addTH1D(histo_title + "_mass", linspace(0, 50, 101));
     addTH1D(histo_title + "_pt",   linspace(0, 400, 401));
     addTH1D(histo_title + "_eta",  linspace(-2.4, 2.4, 101));
@@ -746,6 +755,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
     std::vector<size_t> vec_jet_passed_4_cuts;
     std::vector<size_t> vec_jet_passed_5_cuts;
     for( size_t jet_Idx = 0; jet_Idx < nJet; ++jet_Idx) {
+      if(is_MC_analysis) H1("Z_Jet_hadronFlavour_before_cuts")->Fill(Jet_hadronFlavour->At(jet_Idx));
       int    jet_Id      = Jet_Id      ->At(jet_Idx);
       int    jet_puId    = Jet_puId    ->At(jet_Idx);
       //int    jet_puIdDisc= Jet_puIdDisc->At(jet_Idx);
@@ -824,7 +834,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
     for( const auto& jet_Idx: vec_jet_passed_last_cut) {
       H1("Z_Jet_mass")->Fill(Jet_mass->At(jet_Idx));
       fill_kin_histos("Z_Jet", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi ->At(jet_Idx));
-      
+      if(is_MC_analysis) H1("Z_Jet_hadronFlavour_after_cuts")->Fill(Jet_hadronFlavour->At(jet_Idx));
       double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
       double btagDeep_CvsL = DeepCSV_CvsL(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
       double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
@@ -843,23 +853,33 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
         H1("Z_Jet_DeepFlav_tight_c_mass")->Fill(Jet_mass->At(jet_Idx));
         fill_kin_histos("Z_Jet_DeepFlav_tight_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
       }
+      if(DeepCSV_tight_b_tag) {
+        H1("Z_Jet_DeepCSV_tight_b_mass")->Fill(Jet_mass->At(jet_Idx));
+        fill_kin_histos("Z_Jet_DeepCSV_tight_b", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+      }
+      if(DeepFlav_tight_b_tag) {
+        H1("Z_Jet_DeepFlav_tight_b_mass")->Fill(Jet_mass->At(jet_Idx));
+        fill_kin_histos("Z_Jet_DeepFlav_tight_b", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+      }
       if(is_MC_analysis) {
         bool is_true_c = Jet_hadronFlavour->At(jet_Idx) == 4;
         bool is_true_b = Jet_hadronFlavour->At(jet_Idx) == 5;
-        bool is_true_lightFlav = Jet_hadronFlavour->At(jet_Idx) != 0 && !is_true_c && !is_true_b;
+        bool is_true_otherFlav = Jet_hadronFlavour->At(jet_Idx) == 0;
 
         double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
         double btagDeep_CvsL = DeepCSV_CvsL(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
         double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
         double btagDeepFlav_CvsL = DeepFlav_CvsL(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
 
-        if(is_true_c) {
+        if(is_true_c && !is_true_b) {
           H1("Z_Jet_btagDeepCSV_true_c_CvsB")      ->Fill(btagDeep_CvsB);
           H1("Z_Jet_btagDeepCSV_true_c_CvsL")      ->Fill(btagDeep_CvsL);
           H1("Z_Jet_btagDeepFlav_true_c_CvsB")     ->Fill(btagDeepFlav_CvsB);
           H1("Z_Jet_btagDeepFlav_true_c_CvsL")     ->Fill(btagDeepFlav_CvsL);
           H2("Z_Jet_btagDeepCSV_true_c_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
           H2("Z_Jet_btagDeepFlav_true_c_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+          H1("Z_Jet_DeepCSV_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
+          fill_kin_histos("Z_Jet_DeepCSV_true_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           if(DeepCSV_tight_c_tag && !DeepCSV_tight_b_tag) {
             H1("Z_Jet_DeepCSV_tight_c_true_c_mass")->Fill(Jet_mass->At(jet_Idx));
             fill_kin_histos("Z_Jet_DeepCSV_tight_c_true_c", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
@@ -884,6 +904,8 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
           H1("Z_Jet_btagDeepFlav_true_b_CvsL")     ->Fill(btagDeepFlav_CvsL);
           H2("Z_Jet_btagDeepCSV_true_b_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
           H2("Z_Jet_btagDeepFlav_true_b_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+          H1("Z_Jet_DeepCSV_true_b_mass")->Fill(Jet_mass->At(jet_Idx));
+          fill_kin_histos("Z_Jet_DeepCSV_true_b", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           if(DeepCSV_tight_c_tag && !DeepCSV_tight_b_tag) {
             H1("Z_Jet_DeepCSV_tight_c_true_b_mass")->Fill(Jet_mass->At(jet_Idx));
             fill_kin_histos("Z_Jet_DeepCSV_tight_c_true_b", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
@@ -901,28 +923,30 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
             fill_kin_histos("Z_Jet_DeepFlav_tight_b_true_b", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           }
         }
-        if(is_true_lightFlav) {
-          H1("Z_Jet_btagDeepCSV_true_lightFlav_CvsB")      ->Fill(btagDeep_CvsB);
-          H1("Z_Jet_btagDeepCSV_true_lightFlav_CvsL")      ->Fill(btagDeep_CvsL);
-          H1("Z_Jet_btagDeepFlav_true_lightFlav_CvsB")     ->Fill(btagDeepFlav_CvsB);
-          H1("Z_Jet_btagDeepFlav_true_lightFlav_CvsL")     ->Fill(btagDeepFlav_CvsL);
-          H2("Z_Jet_btagDeepCSV_true_lightFlav_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
-          H2("Z_Jet_btagDeepFlav_true_lightFlav_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+        if(is_true_otherFlav && !is_true_b && !is_true_c) {
+          H1("Z_Jet_btagDeepCSV_true_otherFlav_CvsB")      ->Fill(btagDeep_CvsB);
+          H1("Z_Jet_btagDeepCSV_true_otherFlav_CvsL")      ->Fill(btagDeep_CvsL);
+          H1("Z_Jet_btagDeepFlav_true_otherFlav_CvsB")     ->Fill(btagDeepFlav_CvsB);
+          H1("Z_Jet_btagDeepFlav_true_otherFlav_CvsL")     ->Fill(btagDeepFlav_CvsL);
+          H2("Z_Jet_btagDeepCSV_true_otherFlav_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
+          H2("Z_Jet_btagDeepFlav_true_otherFlav_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+          H1("Z_Jet_DeepCSV_true_otherFlav_mass")->Fill(Jet_mass->At(jet_Idx));
+          fill_kin_histos("Z_Jet_DeepCSV_true_otherFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           if(DeepCSV_tight_c_tag && !DeepCSV_tight_b_tag) {
-            H1("Z_Jet_DeepCSV_tight_c_true_lightFlav_mass")->Fill(Jet_mass->At(jet_Idx));
-            fill_kin_histos("Z_Jet_DeepCSV_tight_c_true_lightFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+            H1("Z_Jet_DeepCSV_tight_c_true_otherFlav_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepCSV_tight_c_true_otherFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           }
           if(DeepFlav_tight_c_tag && !DeepFlav_tight_b_tag) {
-            H1("Z_Jet_DeepFlav_tight_c_true_lightFlav_mass")->Fill(Jet_mass->At(jet_Idx));
-            fill_kin_histos("Z_Jet_DeepFlav_tight_c_true_lightFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+            H1("Z_Jet_DeepFlav_tight_c_true_otherFlav_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepFlav_tight_c_true_otherFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           }
           if(DeepCSV_tight_b_tag) {
-            H1("Z_Jet_DeepCSV_tight_b_true_lightFlav_mass")->Fill(Jet_mass->At(jet_Idx));
-            fill_kin_histos("Z_Jet_DeepCSV_tight_b_true_lightFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+            H1("Z_Jet_DeepCSV_tight_b_true_otherFlav_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepCSV_tight_b_true_otherFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           }
           if(DeepFlav_tight_b_tag) {
-            H1("Z_Jet_DeepFlav_tight_b_true_lightFlav_mass")->Fill(Jet_mass->At(jet_Idx));
-            fill_kin_histos("Z_Jet_DeepFlav_tight_b_true_lightFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
+            H1("Z_Jet_DeepFlav_tight_b_true_otherFlav_mass")->Fill(Jet_mass->At(jet_Idx));
+            fill_kin_histos("Z_Jet_DeepFlav_tight_b_true_otherFlav", Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi->At(jet_Idx));
           }
         }
       }

@@ -38,10 +38,38 @@ protected:
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
   void fill_kin_histos( std::string prefix, const float pt, const float eta, const float phi);
+  void fill_mass_kin_histos( std::string prefix, const float mass, const float pt, const float eta, const float phi);
   double DeepCSV_CvsB (double, double);
   double DeepCSV_CvsL (double, double);
   double DeepFlav_CvsB(double, double);
   double DeepFlav_CvsL(double, double);
+  std::vector<size_t> Jet_cut_flow(std::string accompanying_boson,
+                                   std::string event_flavour, 
+                                   std::vector<size_t> Jet_indices,
+                                   size_t leading_signal_muon_Idx,
+                                   size_t sub_leading_signal_muon_Idx,
+                                   const float jet_pt_cut,
+                                   const float jet_eta_cut,
+                                   const float deltaR_cut); 
+  std::string GenJetFlavour(); 
+  void Fill_Jet_histograms(bool is_MC_analysis,
+                           std::string accompanying_boson,
+                           std::string event_flavour, 
+                           std::vector<size_t> Jet_indices);
+  void MC_Jet_analysis(std::string accompanying_boson,
+                       std::vector<size_t> Jet_indices,
+                       size_t leading_signal_muon_Idx,
+                       size_t sub_leading_signal_muon_Idx,
+                       const float jet_pt_cut,
+                       const float jet_eta_cut,
+                       const float deltaR_cut); 
+  void Data_Jet_analysis(std::string accompanying_boson,
+                         std::vector<size_t> Jet_indices,
+                         size_t leading_signal_muon_Idx,
+                         size_t sub_leading_signal_muon_Idx,
+                         const float jet_pt_cut,
+                         const float jet_eta_cut,
+                         const float deltaR_cut); 
 
   //void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);

@@ -33,7 +33,7 @@ void AnalysisDriverTest01::init() {
   //
   muonPt_min_ = 20.;
   // ----- paper requirements ----- //
-  is_MC_analysis_ = true;
+  is_MC_analysis_ = false;
   muon_iso_tightness_ = 0.15;
   muon_pt_leading_ = 26.;
   muon_pt_subleading_ = 10.;
@@ -164,7 +164,7 @@ void AnalysisDriverTest01::init() {
     for(const auto& histo_title: list_1D_Jet_mass_kin) {
       addTH1D(histo_title + "_mass", linspace(0, 50, 101));
       addTH1D(histo_title + "_pt",   linspace(0, 400, 401));
-      addTH1D(histo_title + "_eta",  linspace(-2.4, 2.4, 101));
+      addTH1D(histo_title + "_eta",  linspace(-6, 6, 101));
       addTH1D(histo_title + "_phi",  linspace(-4, 4, 101));
     }
   }

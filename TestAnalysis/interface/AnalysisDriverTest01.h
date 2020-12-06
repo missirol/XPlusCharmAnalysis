@@ -37,8 +37,21 @@ protected:
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
-  void fill_kin_histos( std::string prefix, const float pt, const float eta, const float phi);
-  void fill_mass_kin_histos( std::string prefix, const float mass, const float pt, const float eta, const float phi);
+  void fill_kin_histos(std::string prefix, const float pt, const float eta, const float phi);
+  void fill_mass_kin_histos(std::string prefix, const float mass, const float pt, const float eta, const float phi);
+  std::vector<size_t> Muon_cut_flow(std::vector<size_t> muon_indices,
+                                    const float muon_iso_tightness,
+                                    const float muon_pt_leading, 
+                                    const float muon_pt_subleading, 
+                                    const float muon_eta_cut);
+  std::vector<size_t> Muon_cut_flow_alt(std::vector<size_t> muon_indices,
+                                        const float muon_iso_tightness,
+                                        const float muon_pt_leading, 
+                                        const float muon_pt_subleading, 
+                                        const float muon_eta_cut);
+  std::vector<size_t> Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin);
+  void Fill_muon_histograms(std::string event_flavour, size_t muon1Idx, size_t muon2Idx, const float muon_Z_margin);
+
   double DeepCSV_CvsB (double, double);
   double DeepCSV_CvsL (double, double);
   double DeepFlav_CvsB(double, double);

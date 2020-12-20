@@ -49,7 +49,22 @@ protected:
                                         const float muon_pt_leading, 
                                         const float muon_pt_subleading, 
                                         const float muon_eta_cut);
+  std::vector<size_t> Marinos_Muon_cut_flow(std::string event_flavour,
+                                            std::vector<size_t> muon_indices,
+                                            const float muon_iso_tightness,
+                                            const float muon_pt_leading, 
+                                            const float muon_pt_subleading, 
+                                            const float muon_eta_cut);
+
+  void Muon_selection_comparison(std::string event_flavour,
+                                 std::vector<size_t> muon_indices,
+                                 const float muon_iso_tightness,
+                                 const float muon_pt_leading, 
+                                 const float muon_pt_subleading, 
+                                 const float muon_eta_cut);
+
   std::vector<size_t> Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin);
+
   void Fill_muon_histograms(std::string event_flavour, size_t muon1Idx, size_t muon2Idx, const float muon_Z_margin);
 
   double DeepCSV_CvsB (double, double);

@@ -33,7 +33,7 @@ void AnalysisDriverTest01::init() {
   //
   muonPt_min_ = 20.;
   // ----- paper requirements ----- //
-  is_MC_analysis_ = true;
+  is_MC_analysis_ = false;
   muon_iso_tightness_ = 0.15;
   muon_pt_leading_ = 26.;
   muon_pt_subleading_ = 10.;
@@ -197,7 +197,7 @@ void AnalysisDriverTest01::analyze() {
                  elec_pt_subleading_,
                  elec_eta_,
                  elec_Z_margin_,
-                 jet_pt_cut_,// - 15., // temporary change from 30 to 15 GeV
+                 jet_pt_cut_ - 15., // temporary change from 30 to 15 GeV
                  jet_eta_cut_,
                  deltaR_cut_);
   std::cout << oss.str();
@@ -999,7 +999,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                                                             muon_eta_cut);
 // ----- Muon selection tests ----- //
 
-  bool muon_selection_test = false;
+  bool muon_selection_test = true;
   std::vector<size_t> ambiguous_muons;
   if(muon_selection_test) {
     Muon_selection_comparison(event_flavour,
@@ -1008,16 +1008,16 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                               muon_pt_leading, 
                               muon_pt_subleading, 
                               muon_eta_cut);
-    if(Muon_indices.size() == 2) {
-      if(Marinos_muons != Good_muon_pair_alt) ambiguous_muons = Marinos_muons;
-    }
+    //if(Muon_indices.size() == 2) {
+      if(Good_muon_pair != Good_muon_pair_alt) ambiguous_muons = Good_muon_pair;
+    //}
   }
 
 // ----- End Muon selection tests ----- //
 
 
   std::vector<size_t> Z_muon_pair;
-  std::vector<size_t> muon_pair = Good_muon_pair;
+  std::vector<size_t> muon_pair = ambiguous_muons;
   if(muon_selection_test) Z_muon_pair = muon_pair; 
   if(muon_pair.size() == 2) {
     Z_muon_pair = Cut_muon_Z_mass_window(muon_pair, muon_Z_margin);

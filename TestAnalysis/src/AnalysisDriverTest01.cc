@@ -110,6 +110,7 @@ void AnalysisDriverTest01::init() {
 
     addTH1D(event_flavour + "_event_Marinos_Muon_selection", linspace(0, 9, 10));
     addTH1D(event_flavour + "_event_Muon_selection_comparison", linspace(0, 15, 16));
+    addTH1D(event_flavour + "_event_Muon_selections_event_counter", linspace(0, 12, 13));
 
   // ----- Jet histograms ----- //
     addTH1D(accompanying_boson + "_" + event_flavour + "_event_Jet_hadronFlavour_before_cuts", linspace(0, 21, 22));
@@ -264,7 +265,7 @@ std::vector<size_t> AnalysisDriverTest01::Muon_cut_flow(std::vector<size_t> muon
   auto const* muon_dz            (array_ptr<float>("Muon_dz",             true));
   auto const* muon_nTrackerLayers(array_ptr<int>(  "Muon_nTrackerLayers", true));
 */
-  auto const* muon_charge        (array_ptr<int>(  "Muon_charge",         true));
+  //auto const* muon_charge        (array_ptr<int>(  "Muon_charge",         true));
   auto const* muon_iso           (array_ptr<float>("Muon_pfRelIso04_all", true));
   auto const* muon_pt            (array_ptr<float>("Muon_pt",             true));
   auto const* muon_eta           (array_ptr<float>("Muon_eta",            true));
@@ -332,7 +333,7 @@ std::vector<size_t> AnalysisDriverTest01::Muon_cut_flow(std::vector<size_t> muon
   }
 
   // ----- select events that have at least one leading pt muon ----- //
-  for(size_t muonIdx = 0; muonIdx < vec_muon_level6.size(); ++muonIdx) {
+  for(const auto&  muonIdx : vec_muon_level6) {
     double const Muonpt = (muon_pt->At(muonIdx));
     if(std::abs(Muonpt) > muon_pt_leading) {
       vec_muon_level7 = vec_muon_level6;
@@ -352,7 +353,7 @@ std::vector<size_t> AnalysisDriverTest01::Muon_cut_flow(std::vector<size_t> muon
   //
   // 8) sanity check if the largest and second largest pt muons are the same or not
   // 9) store both in the vector for this cut flow level
-  if(vec_muon_level7.size() > 1) { // 1)
+/*  if(vec_muon_level7.size() > 1) { // 1)
     std::vector<std::vector<double>> tmp_vec_muon_level7; // 2)
     for(size_t i = 0; i < vec_muon_level7.size(); ++i) {
       double tmp_muon_Idx = vec_muon_level7.at(i);
@@ -378,7 +379,9 @@ std::vector<size_t> AnalysisDriverTest01::Muon_cut_flow(std::vector<size_t> muon
       vec_muon_level8.push_back(second_largest_pt_Idx);
     }
   }
-
+*/
+//  if(vec_muon_level8 != Choose_a_muon_pair(vec_muon_level7)) std::cout << "not matching muon pair" << std::endl;
+  vec_muon_level8 = Choose_a_muon_pair(vec_muon_level7);
   // ----- fill muon cut flow histograms ----- //
   if(muon_indices.size() == 0) {
     H1("Amount_of_Muons_after_no_cut")                                      ->Fill(0);
@@ -496,6 +499,44 @@ std::vector<size_t> AnalysisDriverTest01::Marinos_Muon_cut_flow(std::string even
   }
   H1(event_flavour + "_event_Marinos_Muon_selection")->Fill(better_muons.size());
   return better_muons;
+}
+
+
+std::vector<size_t> AnalysisDriverTest01::Choose_a_muon_pair(std::vector<size_t> input_muons) {
+  auto const* muon_pt     (array_ptr<float>("Muon_pt",     true));
+  auto const* muon_charge (array_ptr<int>(  "Muon_charge", true));
+  std::vector<size_t> output_muon_pair;
+  if(input_muons.size() > 1) {
+      
+    std::vector<std::vector<double>> tmp_muon_mapping;
+    for(const auto& muon_Idx : input_muons) {
+      double tmp_muon_Idx = muon_Idx;
+      double tmp_muon_pt = muon_pt->At(muon_Idx);
+      std::vector<double> tmp_vec {tmp_muon_Idx, tmp_muon_pt};
+      tmp_muon_mapping.push_back(tmp_vec);
+    }
+
+    std::sort(tmp_muon_mapping.begin(),
+              tmp_muon_mapping.end(), 
+              [](std::vector<double> a, std::vector<double> b) {return (a[1] > b[1]);});
+    int leading_Idx = tmp_muon_mapping[0][0]; // highest pt in first element
+    int subleading_Idx = -1;
+
+    for(size_t muon2 = 1; muon2 < input_muons.size(); ++muon2) {
+      size_t Muon2Idx = tmp_muon_mapping[muon2][0];
+      double const Muon2charge =       (muon_charge->At(Muon2Idx));
+      double const leading_charge = (muon_charge->At(leading_Idx));
+      if(leading_charge == Muon2charge) continue;
+      subleading_Idx = Muon2Idx;
+      break;
+    }
+
+    if(subleading_Idx != -1) {
+      output_muon_pair.push_back(leading_Idx);
+      output_muon_pair.push_back(subleading_Idx);
+    }
+  }
+  return output_muon_pair;
 }
 
 void AnalysisDriverTest01::Muon_selection_comparison(std::string event_flavour,
@@ -638,6 +679,7 @@ std::vector<size_t> AnalysisDriverTest01::Cut_muon_Z_mass_window(std::vector<siz
                                       muon_phi->At(muon_indices[1]), 
                                       muon_mass->At(muon_indices[1]));
   ROOT::Math::PtEtaPhiMVector muon_pair_p4 = muon1p4 + muon2p4;
+  std::cout << muon_pair_p4.M() << ", " << muon1p4.Pt() << ", " << muon2p4.Pt() << std::endl;
   if(std::abs(muon_pair_p4.M() - 91.) < muon_Z_margin) { // check if mass is within a margin arround Z-mass
     output_vector = muon_indices;
   }
@@ -997,6 +1039,49 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                                                             muon_pt_leading, 
                                                             muon_pt_subleading, 
                                                             muon_eta_cut);
+
+
+
+  std::vector<size_t> Marinos_muon_pair1;
+  if(Marinos_muons.size() == 2) Marinos_muon_pair1 = Marinos_muons;
+
+
+  std::vector<size_t> Marinos_muon_pair2;
+  Marinos_muon_pair2 = Choose_a_muon_pair(Marinos_muons);
+/*  if(Marinos_muons.size() > 1) {
+    std::vector<std::vector<double>> tmp_muon_mapping;
+
+    for(const auto& tmp_muon_Idx : Marinos_muons) {
+      double tmp_muon_pt = muon_pt->At(tmp_muon_Idx);
+      std::vector tmp_vec {tmp_muon_Idx, tmp_muon_pt};
+      tmp_muon_mapping.push_back(tmp_vec);
+    }
+
+    std::sort(tmp_muon_mapping.begin(),
+              tmp_muon_mapping.end(), 
+              [](std::vector<double> a, std::vector<double> b) {return (a[1] > b[1]);});
+    int leading_Idx = tmp_muon_mapping[0][0]; // highest pt in first element
+    int subleading_Idx = -1;
+
+    for(size_t muon2 = 1; muon2 < Marinos_muons.size(); ++muon2) {
+      size_t Muon2Idx = tmp_muon_mapping[muon2][0];
+      double const Muon2charge =       (muon_charge->At(Muon2Idx));
+      double const leading_charge = (muon_charge->At(leading_Idx));
+      if(leading_charge == Muon2charge) continue;
+      subleading_Idx = Muon2Idx;
+      break;
+    }
+
+    if(subleading_Idx != -1) {
+      Marinos_muon_pair2.push_back(leading_Idx);
+      Marinos_muon_pair2.push_back(subleading_Idx);
+    }
+  }*/
+
+
+
+
+
 // ----- Muon selection tests ----- //
 
   bool muon_selection_test = true;
@@ -1009,8 +1094,31 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                               muon_pt_subleading, 
                               muon_eta_cut);
     //if(Muon_indices.size() == 2) {
-      if(Good_muon_pair != Good_muon_pair_alt) ambiguous_muons = Good_muon_pair;
+      if(Good_muon_pair != Marinos_muon_pair2) ambiguous_muons = Good_muon_pair;
     //}
+    bool bin1 = Good_muon_pair.size() > 0;
+    bool bin2 = Good_muon_pair_alt.size() > 0;
+    bool bin3 = bin1 && bin2 && ((Good_muon_pair == Good_muon_pair_alt) || (Good_muon_pair[0] == Good_muon_pair_alt[1] && Good_muon_pair[1] == Good_muon_pair_alt[0]));
+    bool bin4 = bin1 && bin2 && !((Good_muon_pair == Good_muon_pair_alt) || (Good_muon_pair[0] == Good_muon_pair_alt[1] && Good_muon_pair[1] == Good_muon_pair_alt[0]));
+    bool bin5 = Good_muon_pair.size() > 0 && Good_muon_pair_alt.size() == 0;
+    bool bin6 = Marinos_muon_pair1.size() > 0;
+    bool bin7 = Marinos_muon_pair2.size() > 0;
+    bool bin8 = bin1 && Good_muon_pair == Marinos_muon_pair1;
+    bool bin9 = bin1 && Good_muon_pair == Marinos_muon_pair2;
+    bool bin10 = Good_muon_pair != Marinos_muon_pair1;
+    bool bin11 = Good_muon_pair != Marinos_muon_pair2;
+
+    if(bin1) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(1);
+    if(bin2) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(2);
+    if(bin3) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(3);
+    if(bin4) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(4);
+    if(bin5) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(5);
+    if(bin6) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(6);
+    if(bin7) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(7);
+    if(bin8) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(8);
+    if(bin9) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(9);
+    if(bin10) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(10);
+    if(bin11) H1(event_flavour + "_event_Muon_selections_event_counter")->Fill(11);
   }
 
 // ----- End Muon selection tests ----- //

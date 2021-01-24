@@ -55,6 +55,7 @@ protected:
                                             const float muon_pt_leading, 
                                             const float muon_pt_subleading, 
                                             const float muon_eta_cut);
+  std::vector<size_t> Choose_a_muon_pair(std::vector<size_t> input_muons);
 
   void Muon_selection_comparison(std::string event_flavour,
                                  std::vector<size_t> muon_indices,

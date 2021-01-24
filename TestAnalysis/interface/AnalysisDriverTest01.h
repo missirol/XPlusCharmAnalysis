@@ -39,30 +39,13 @@ protected:
   std::vector<float> linspace(float, float, size_t );
   void fill_kin_histos(std::string prefix, const float pt, const float eta, const float phi);
   void fill_mass_kin_histos(std::string prefix, const float mass, const float pt, const float eta, const float phi);
-  std::vector<size_t> Muon_cut_flow(std::vector<size_t> muon_indices,
-                                    const float muon_iso_tightness,
-                                    const float muon_pt_leading, 
-                                    const float muon_pt_subleading, 
-                                    const float muon_eta_cut);
-  std::vector<size_t> Muon_cut_flow_alt(std::vector<size_t> muon_indices,
-                                        const float muon_iso_tightness,
-                                        const float muon_pt_leading, 
-                                        const float muon_pt_subleading, 
-                                        const float muon_eta_cut);
+
   std::vector<size_t> Marinos_Muon_cut_flow(std::string event_flavour,
                                             std::vector<size_t> muon_indices,
                                             const float muon_iso_tightness,
                                             const float muon_pt_leading, 
                                             const float muon_pt_subleading, 
                                             const float muon_eta_cut);
-  std::vector<size_t> Choose_a_muon_pair(std::vector<size_t> input_muons);
-
-  void Muon_selection_comparison(std::string event_flavour,
-                                 std::vector<size_t> muon_indices,
-                                 const float muon_iso_tightness,
-                                 const float muon_pt_leading, 
-                                 const float muon_pt_subleading, 
-                                 const float muon_eta_cut);
 
   std::vector<size_t> Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin);
 
@@ -72,6 +55,7 @@ protected:
   double DeepCSV_CvsL (double, double);
   double DeepFlav_CvsB(double, double);
   double DeepFlav_CvsL(double, double);
+  
   std::vector<size_t> Jet_cut_flow(std::string accompanying_boson,
                                    std::string event_flavour, 
                                    std::vector<size_t> Jet_indices,
@@ -81,10 +65,12 @@ protected:
                                    const float jet_eta_cut,
                                    const float deltaR_cut); 
   std::string GenJetFlavour(); 
+  
   void Fill_Jet_histograms(bool is_MC_analysis,
                            std::string accompanying_boson,
                            std::string event_flavour, 
                            std::vector<size_t> Jet_indices);
+  
   void MC_Jet_analysis(std::string accompanying_boson,
                        std::vector<size_t> Jet_indices,
                        size_t leading_signal_muon_Idx,
@@ -92,6 +78,7 @@ protected:
                        const float jet_pt_cut,
                        const float jet_eta_cut,
                        const float deltaR_cut); 
+  
   void Data_Jet_analysis(std::string accompanying_boson,
                          std::vector<size_t> Jet_indices,
                          size_t leading_signal_muon_Idx,

@@ -393,7 +393,10 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     double jet_phi  = Jet_phi  ->At(jet_Idx);
     // basic cuts
     bool pass_loose_Id = jet_Id != 0;
-    bool pass_loose_puId = jet_puId != 0;
+    bool pass_loose_puId = jet_puId == 4;
+    bool pass_medium_puId = jet_puId == 6;
+    bool pass_tight_puId = jet_puId == 7 ;
+    bool pass_puId =  pass_loose_puId || pass_medium_puId || pass_tight_puId;
     bool pass_jet_eta_cut = std::abs(jet_eta) < jet_eta_cut;
     bool pass_jet_pt_cut  = jet_pt > (jet_pt_cut);
     // muon cleaning
@@ -413,7 +416,7 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     bool intersec_muons = intersec_signal_muon;
     
     bool passed_1_cuts = pass_loose_Id;
-    bool passed_2_cuts = passed_1_cuts && pass_loose_puId;
+    bool passed_2_cuts = passed_1_cuts && pass_puId;
     bool passed_3_cuts = passed_2_cuts && pass_jet_eta_cut;
     bool passed_4_cuts = passed_3_cuts && pass_jet_pt_cut;
     bool passed_5_cuts = passed_4_cuts && !intersec_muons;
@@ -437,17 +440,21 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
 
 
 // ----- Define event flavour ----- //
-std::string AnalysisDriverTest01::GenJetFlavour() {
+std::string AnalysisDriverTest01::GenJetFlavour(const float jet_pt_cut, const float jet_eta_cut) {
   //std::ostringstream oss;
-  auto const  nGenJet             (*value_ptr<uint>("nJet"      , true));
-  auto const* GenJet_hadronFlavour(array_ptr<unsigned char>  ("GenJet_hadronFlavour" , true));
+  auto const  nGenJet             (*value_ptr<uint>("nJet" , true));
+  auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
+  auto const* GenJet_eta          (array_ptr<float>         ("GenJet_eta"           , true));
+  auto const* GenJet_pt           (array_ptr<float>         ("GenJet_pt"            , true));
   int b_jet = 0;
   int c_jet = 0;
+  int light_jet = 0;
   std::string output;
   if(nGenJet == 0) {
     output = "none";
   } else {
     for(size_t genjet_Idx = 0; genjet_Idx < nGenJet; ++genjet_Idx) {
+      if(GenJet_eta->At(genjet_Idx) > jet_eta_cut || GenJet_pt->At(genjet_Idx) < jet_pt_cut) continue;
       size_t hadrFlav = GenJet_hadronFlavour->At(genjet_Idx);
       //oss << hadrFlav << " ";
       if(hadrFlav == 5) {
@@ -455,6 +462,8 @@ std::string AnalysisDriverTest01::GenJetFlavour() {
         break;
       } else if(hadrFlav == 4) {
         ++c_jet;
+      } else {
+        ++light_jet;
       }
     }
     if(b_jet > 0) {
@@ -463,8 +472,10 @@ std::string AnalysisDriverTest01::GenJetFlavour() {
       output = "c";
     } else if(c_jet > 1) {
       output = "cc";
-    } else {
+    } else if(light_jet > 0) {
       output = "light";
+    } else {
+      output = "none";
     }
   }
   //oss << "\t" << "\t" << output << std::endl;
@@ -566,7 +577,7 @@ void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
                                            const float jet_eta_cut,
                                            const float deltaR_cut) { 
   //std::ostringstream oss;
-  std::string event_flavour = GenJetFlavour();
+  std::string event_flavour = GenJetFlavour(jet_pt_cut, jet_eta_cut);
   //if(event_flavour != "light") oss << event_flavour << std::endl;
   std::vector<size_t> Good_Jets = Jet_cut_flow(accompanying_boson,
                                                event_flavour, 
@@ -649,7 +660,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
   }
   
   std::string event_flavour;
-  if(is_MC_analysis == true) event_flavour = GenJetFlavour();
+  if(is_MC_analysis == true) event_flavour = GenJetFlavour(jet_pt_cut, jet_eta_cut);
   else event_flavour = "Data";
 
   std::vector<size_t> Marinos_muons = Marinos_Muon_cut_flow(event_flavour,

@@ -64,7 +64,7 @@ protected:
                                    const float jet_pt_cut,
                                    const float jet_eta_cut,
                                    const float deltaR_cut); 
-  std::string GenJetFlavour(); 
+  std::string GenJetFlavour(const float, const float); 
   
   void Fill_Jet_histograms(bool is_MC_analysis,
                            std::string accompanying_boson,

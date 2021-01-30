@@ -33,7 +33,7 @@ void AnalysisDriverTest01::init() {
   //
   muonPt_min_ = 20.;
   // ----- paper requirements ----- //
-  is_MC_analysis_ = true;
+  is_MC_analysis_ = false;
   muon_iso_tightness_ = 0.15;
   muon_pt_leading_ = 26.;
   muon_pt_subleading_ = 10.;
@@ -44,23 +44,32 @@ void AnalysisDriverTest01::init() {
   elec_pt_subleading_ = 10.;
   elec_eta_ = 2.4;
   elec_Z_margin_ = 20.;
-  jet_pt_cut_ = 30.-15.;
+  least_jet_Id_ = 1; // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
+  least_jet_puId_ = 4; // 0=nothing, 4=loose, 6=medium, 7=tight
+  jet_pt_cut_ = 30.; // in Z+c papar at 30GeV
   jet_eta_cut_ = 2.4;
   deltaR_cut_ = 0.4;
+  genjet_pt_cut_ = 10.;
+  genjet_eta_cut_ = jet_eta_cut_;
+  
   oss << "------ paper analysis requirements applied: ------" << std::endl;
   oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
   oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
   oss << "muon_pt_subleading_ = " << muon_pt_subleading_  << std::endl;
   oss << "muon_eta_           = " << muon_eta_            << std::endl;
   oss << "muon_Z_margin_      = " << muon_Z_margin_       << std::endl;
-  oss << "elec_iso_tightness  = " << elec_iso_tightness_  << std::endl;
+  oss << "elec_iso_tightness_ = " << elec_iso_tightness_  << std::endl;
   oss << "elec_pt_leading_    = " << elec_pt_leading_     << std::endl;
   oss << "elec_pt_subleading_ = " << elec_pt_subleading_  << std::endl;
   oss << "elec_eta_           = " << elec_eta_            << std::endl;
   oss << "elec_Z_margin_      = " << elec_Z_margin_       << std::endl;
+  oss << "least_jet_Id_       = " << least_jet_Id_        << std::endl;
+  oss << "least_jet_puId_     = " << least_jet_puId_      << std::endl;
   oss << "jet_pt_cut_         = " << jet_pt_cut_          << std::endl;
   oss << "jet_eta_cut_        = " << jet_eta_cut_         << std::endl;
   oss << "deltaR_cut_         = " << deltaR_cut_          << std::endl;
+  oss << "genjet_pt_cut_      = " << genjet_pt_cut_       << std::endl;
+  oss << "genjet_eta_cut_     = " << genjet_eta_cut_      << std::endl;
   oss << "--------------------------------------------------" << std::endl;
   // ----- paper analysis histograms ----- //
   std::vector<std::string> event_flavours = {"Data", "none", "b", "c", "cc", "light"};
@@ -85,7 +94,10 @@ void AnalysisDriverTest01::init() {
     addTH1D(event_flavour + "_event_" + channel + "_channel_Z_phi",            linspace(-4, 4, 101));
 
     addTH1D(event_flavour + "_event_Marinos_Muon_selection", linspace(0, 9, 10));
+    addTH1D(event_flavour + "_event_Muon_pair_counter"     , linspace(0, 2, 3));
 
+    addTH1D(accompanying_boson + "_" + event_flavour + "_event_PV_per_event", linspace(0, 121, 122));
+    addTH1D(accompanying_boson + "_" + event_flavour + "_event_good_PV_per_event", linspace(0, 121, 122));
   // ----- Jet histograms ----- //
     addTH1D(accompanying_boson + "_" + event_flavour + "_event_Jet_hadronFlavour_before_cuts", linspace(0, 21, 22));
     addTH1D(accompanying_boson + "_" + event_flavour + "_event_Jet_hadronFlavour_after_cuts", linspace(0, 21, 22));
@@ -172,9 +184,13 @@ void AnalysisDriverTest01::analyze() {
                  elec_pt_subleading_,
                  elec_eta_,
                  elec_Z_margin_,
+                 least_jet_Id_,
+                 least_jet_puId_,
                  jet_pt_cut_,
                  jet_eta_cut_,
-                 deltaR_cut_);
+                 deltaR_cut_,
+                 genjet_pt_cut_,
+                 genjet_eta_cut_);
   std::cout << oss.str();
 }
 
@@ -369,6 +385,8 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
                                                        std::vector<size_t> Jet_indices,
                                                        size_t leading_signal_muon_Idx,
                                                        size_t sub_leading_signal_muon_Idx,
+                                                       const int least_jet_Id,
+                                                       const int least_jet_puId,
                                                        const float jet_pt_cut,
                                                        const float jet_eta_cut,
                                                        const float deltaR_cut) {
@@ -392,13 +410,14 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     double jet_eta  = Jet_eta  ->At(jet_Idx);
     double jet_phi  = Jet_phi  ->At(jet_Idx);
     // basic cuts
-    bool pass_loose_Id = jet_Id != 0;
-    bool pass_loose_puId = jet_puId == 4;
-    bool pass_medium_puId = jet_puId == 6;
-    bool pass_tight_puId = jet_puId == 7 ;
-    bool pass_puId =  pass_loose_puId || pass_medium_puId || pass_tight_puId;
+    bool pass_loose_Id = jet_Id >= least_jet_Id;
+    //bool pass_loose_puId = jet_puId == 4;
+    //bool pass_medium_puId = jet_puId == 6;
+    //bool pass_tight_puId = jet_puId == 7 ;
+    //bool pass_puId =  pass_loose_puId || pass_medium_puId || pass_tight_puId;
+    bool pass_puId = jet_puId >= least_jet_puId;
     bool pass_jet_eta_cut = std::abs(jet_eta) < jet_eta_cut;
-    bool pass_jet_pt_cut  = jet_pt > (jet_pt_cut);
+    bool pass_jet_pt_cut  = jet_pt > jet_pt_cut;
     // muon cleaning
     bool intersec_signal_muon = false;
     float const leading_signal_muon_eta =     (muon_eta->At(leading_signal_muon_Idx));
@@ -440,7 +459,7 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
 
 
 // ----- Define event flavour ----- //
-std::string AnalysisDriverTest01::GenJetFlavour(const float jet_pt_cut, const float jet_eta_cut) {
+std::string AnalysisDriverTest01::GenJetFlavour(const float genjet_pt_cut, const float genjet_eta_cut) {
   //std::ostringstream oss;
   auto const  nGenJet             (*value_ptr<uint>("nJet" , true));
   auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
@@ -454,7 +473,7 @@ std::string AnalysisDriverTest01::GenJetFlavour(const float jet_pt_cut, const fl
     output = "none";
   } else {
     for(size_t genjet_Idx = 0; genjet_Idx < nGenJet; ++genjet_Idx) {
-      if(GenJet_eta->At(genjet_Idx) > jet_eta_cut || GenJet_pt->At(genjet_Idx) < jet_pt_cut) continue;
+      if(std::abs(GenJet_eta->At(genjet_Idx)) >= genjet_eta_cut || GenJet_pt->At(genjet_Idx) <= genjet_pt_cut) continue;
       size_t hadrFlav = GenJet_hadronFlavour->At(genjet_Idx);
       //oss << hadrFlav << " ";
       if(hadrFlav == 5) {
@@ -570,20 +589,24 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
 
 // ----- Combine steps for Monte Carlo jet analysis ----- //
 void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
+                                           std::string event_flavour,
                                            std::vector<size_t> Jet_indices,
                                            size_t leading_signal_muon_Idx,
                                            size_t sub_leading_signal_muon_Idx,
+                                           const int least_jet_Id,
+                                           const int least_jet_puId,
                                            const float jet_pt_cut,
                                            const float jet_eta_cut,
                                            const float deltaR_cut) { 
   //std::ostringstream oss;
-  std::string event_flavour = GenJetFlavour(jet_pt_cut, jet_eta_cut);
   //if(event_flavour != "light") oss << event_flavour << std::endl;
   std::vector<size_t> Good_Jets = Jet_cut_flow(accompanying_boson,
                                                event_flavour, 
                                                Jet_indices,
                                                leading_signal_muon_Idx,
                                                sub_leading_signal_muon_Idx,
+                                               least_jet_Id,
+                                               least_jet_puId,
                                                jet_pt_cut,
                                                jet_eta_cut,
                                                deltaR_cut); 
@@ -613,6 +636,8 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
                                              std::vector<size_t> Jet_indices,
                                              size_t leading_signal_muon_Idx,
                                              size_t sub_leading_signal_muon_Idx,
+                                             const int least_jet_Id,
+                                             const int least_jet_puId,
                                              const float jet_pt_cut,
                                              const float jet_eta_cut,
                                              const float deltaR_cut) { 
@@ -622,6 +647,8 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
                                                Jet_indices,
                                                leading_signal_muon_Idx,
                                                sub_leading_signal_muon_Idx,
+                                               least_jet_Id,
+                                               least_jet_puId,
                                                jet_pt_cut,
                                                jet_eta_cut,
                                                deltaR_cut); 
@@ -633,6 +660,15 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
 }
 
 
+
+
+void AnalysisDriverTest01::Primary_Vertices(std::string accompanying_boson,
+                                            std::string event_flavour) {
+  auto const PV_npvs    (*value_ptr<int>("PV_npvs"    , true));
+  auto const PV_npvsGood(*value_ptr<int>("PV_npvsGood", true));
+  H1(accompanying_boson + "_" + event_flavour + "_event_PV_per_event"     )->Fill(PV_npvs);
+  H1(accompanying_boson + "_" + event_flavour + "_event_good_PV_per_event")->Fill(PV_npvsGood);
+}
 
 // ----- The main analysis function ----- //
 void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
@@ -646,9 +682,13 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                                           const float elec_pt_subleading, 
                                           const float elec_eta_cut, // default 2.4
                                           const float elec_Z_margin,
+                                          const int   least_jet_Id,
+                                          const int   least_jet_puId,
                                           const float jet_pt_cut,
                                           const float jet_eta_cut,
-                                          const float deltaR_cut) {
+                                          const float deltaR_cut,
+                                          const float genjet_pt_cut,
+                                          const float genjet_eta_cut) {
   std::ostringstream oss;
 
 
@@ -660,7 +700,7 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
   }
   
   std::string event_flavour;
-  if(is_MC_analysis == true) event_flavour = GenJetFlavour(jet_pt_cut, jet_eta_cut);
+  if(is_MC_analysis == true) event_flavour = GenJetFlavour(genjet_pt_cut, genjet_eta_cut);
   else event_flavour = "Data";
 
   std::vector<size_t> Marinos_muons = Marinos_Muon_cut_flow(event_flavour,
@@ -674,9 +714,12 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
   std::vector<size_t> Z_muon_pair;
   if(Marinos_muons.size() == 2){
     Good_muon_pair = Marinos_muons;
+    H1(event_flavour + "_event_Muon_pair_counter")->Fill(0);
     Z_muon_pair = Cut_muon_Z_mass_window(Good_muon_pair, muon_Z_margin);
     if(Z_muon_pair.size() == 2) {
+      H1(event_flavour + "_event_Muon_pair_counter")->Fill(1);
       Fill_muon_histograms(event_flavour, Z_muon_pair[0], Z_muon_pair[1], muon_Z_margin);
+      Primary_Vertices("Z", event_flavour);
     }
   }
 
@@ -694,9 +737,12 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
     if(is_MC_analysis) {
       //oss << "start MC analysis" << std::endl;
       MC_Jet_analysis("Z",
+                      event_flavour,
                       Jet_indices,
                       leading_signal_muon_Idx,
                       sub_leading_signal_muon_Idx,
+                      least_jet_Id,
+                      least_jet_puId,
                       jet_pt_cut,
                       jet_eta_cut,
                       deltaR_cut); 
@@ -707,6 +753,8 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                         Jet_indices,
                         leading_signal_muon_Idx,
                         sub_leading_signal_muon_Idx,
+                        least_jet_Id,
+                        least_jet_puId,
                         jet_pt_cut,
                         jet_eta_cut,
                         deltaR_cut); 

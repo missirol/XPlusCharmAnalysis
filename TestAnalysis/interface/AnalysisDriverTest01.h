@@ -31,9 +31,13 @@ protected:
   float elec_pt_subleading_;
   float elec_eta_;
   float elec_Z_margin_;
+  int least_jet_Id_;
+  int least_jet_puId_;
   float jet_pt_cut_;
   float jet_eta_cut_;
   float deltaR_cut_;
+  float genjet_pt_cut_;
+  float genjet_eta_cut_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
@@ -61,6 +65,8 @@ protected:
                                    std::vector<size_t> Jet_indices,
                                    size_t leading_signal_muon_Idx,
                                    size_t sub_leading_signal_muon_Idx,
+                                   const int least_jet_Id,
+                                   const int least_jet_puId,
                                    const float jet_pt_cut,
                                    const float jet_eta_cut,
                                    const float deltaR_cut); 
@@ -72,9 +78,12 @@ protected:
                            std::vector<size_t> Jet_indices);
   
   void MC_Jet_analysis(std::string accompanying_boson,
+                       std::string event_flavour,
                        std::vector<size_t> Jet_indices,
                        size_t leading_signal_muon_Idx,
                        size_t sub_leading_signal_muon_Idx,
+                       const int least_jet_Id,
+                       const int least_jet_puId,
                        const float jet_pt_cut,
                        const float jet_eta_cut,
                        const float deltaR_cut); 
@@ -83,9 +92,16 @@ protected:
                          std::vector<size_t> Jet_indices,
                          size_t leading_signal_muon_Idx,
                          size_t sub_leading_signal_muon_Idx,
+                         const int least_jet_Id,
+                         const int least_jet_puId,
                          const float jet_pt_cut,
                          const float jet_eta_cut,
                          const float deltaR_cut); 
+
+
+
+  void Primary_Vertices(std::string accompanying_boson,
+                        std::string event_flavour);
 
   //void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
@@ -100,9 +116,13 @@ protected:
                       const float elec_pt_subleading,// 10GeV
                       const float elec_eta, // 2.4
                       const float elec_Z_margin,
+                      const int   least_jet_Id,
+                      const int   least_jet_puId,
                       const float jet_pt_cut,
                       const float jet_eta_cut,
-                      const float deltaR_cut); // +- 20GeV arround Z mass
+                      const float deltaR_cut,
+                      const float genjet_pt_cut,
+                      const float genjet_eta_cut); // +- 20GeV arround Z mass
 };
 
 #endif

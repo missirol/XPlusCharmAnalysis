@@ -416,6 +416,8 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     //bool pass_tight_puId = jet_puId == 7 ;
     //bool pass_puId =  pass_loose_puId || pass_medium_puId || pass_tight_puId;
     bool pass_puId = jet_puId >= least_jet_puId;
+    if(jet_pt < 50.) pass_puId = jet_puId >= least_jet_puId; // recommendation from https://twiki.cern.ch/twiki/bin/viewauth/CMS/PileupJetID
+    else pass_puId = true;
     bool pass_jet_eta_cut = std::abs(jet_eta) < jet_eta_cut;
     bool pass_jet_pt_cut  = jet_pt > jet_pt_cut;
     // muon cleaning

@@ -3,6 +3,7 @@
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #define _USE_MATH_DEFINES
 #include <cmath>
+#include <sstream>      // std::istringstream
 
 #include <Math/Vector4Dfwd.h>
 #include <Math/GenVector/LorentzVector.h>
@@ -27,32 +28,35 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
 //     configuration of global parameters
 void AnalysisDriverTest01::init() {
   std::ostringstream oss;
-
   // histogram: events counter
   addTH1D("eventsProcessed", {0, 1});
   //
   muonPt_min_ = 20.;
+  // ----- read the config file and set constants ----- //
+  std::map<std::string, std::string> config_map = read_config();
+
   // ----- paper requirements ----- //
-  is_MC_analysis_ = false;
-  muon_iso_tightness_ = 0.15;
-  muon_pt_leading_ = 26.;
-  muon_pt_subleading_ = 10.;
-  muon_eta_ = 2.4;
-  muon_Z_margin_ = 20.;
-  elec_iso_tightness_ = 0.15;
-  elec_pt_leading_ = 28.;
-  elec_pt_subleading_ = 10.;
-  elec_eta_ = 2.4;
-  elec_Z_margin_ = 20.;
-  least_jet_Id_ = 1; // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
-  least_jet_puId_ = 4; // 0=nothing, 4=loose, 6=medium, 7=tight
-  jet_pt_cut_ = 30.; // in Z+c papar at 30GeV
-  jet_eta_cut_ = 2.4;
-  deltaR_cut_ = 0.4;
-  genjet_pt_cut_ = 10.;
-  genjet_eta_cut_ = jet_eta_cut_;
+  std::istringstream(config_map["is_MC_analysis_"]) >> std::boolalpha >> is_MC_analysis_;
+  muon_iso_tightness_ = std::stof(config_map["muon_iso_tightness_"]);
+  muon_pt_leading_ = std::stof(config_map["muon_pt_leading_"]);
+  muon_pt_subleading_ = std::stof(config_map["muon_pt_subleading_"]);
+  muon_eta_ = std::stof(config_map["muon_eta_"]);
+  muon_Z_margin_ = std::stof(config_map["muon_Z_margin_"]);
+  elec_iso_tightness_ = std::stof(config_map["elec_iso_tightness_"]);
+  elec_pt_leading_ = std::stof(config_map["elec_pt_leading_"]);
+  elec_pt_subleading_ = std::stof(config_map["elec_pt_subleading_"]);
+  elec_eta_ = std::stof(config_map["elec_eta_"]);
+  elec_Z_margin_ = std::stof(config_map["elec_Z_margin_"]);
+  least_jet_Id_ = std::stoi(config_map["least_jet_Id_"]); // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
+  least_jet_puId_ = std::stoi(config_map["least_jet_puId_"]); // 0=nothing, 4=loose, 6=medium, 7=tight
+  jet_pt_cut_ = std::stof(config_map["jet_pt_cut_"]); // in Z+c papar at 30GeV
+  jet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
+  deltaR_cut_ = std::stof(config_map["deltaR_cut_"]);
+  genjet_pt_cut_ = std::stof(config_map["genjet_pt_cut_"]);
+  genjet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
   
   oss << "------ paper analysis requirements applied: ------" << std::endl;
+  oss << "is_MC_analysis_     = " << std::boolalpha << is_MC_analysis_ << std::endl;
   oss << "muon_iso_tightness_ = " << muon_iso_tightness_  << std::endl;
   oss << "muon_pt_leading_    = " << muon_pt_leading_     << std::endl;
   oss << "muon_pt_subleading_ = " << muon_pt_subleading_  << std::endl;
@@ -193,6 +197,28 @@ void AnalysisDriverTest01::analyze() {
                  genjet_eta_cut_);
   std::cout << oss.str();
 }
+
+std::map<std::string,std::string> AnalysisDriverTest01::read_config() {
+  std::string config_path = outputFilePath_.substr(0, outputFilePath_.find(".")) + ".conf";
+  std::ifstream cFile (config_path);
+  std::map<std::string,std::string> constants_mapping;
+
+  if(cFile.is_open()){
+    std::string line;
+    while(std::getline(cFile, line)) {
+      line.erase(std::remove(line.begin(), line.end(), ' '), line.end());
+      if(line.empty() || line[0] == '#') continue;
+      auto delimiterPos = line.find("=");
+      std::string name = line.substr(0, delimiterPos);
+      std::string value = line.substr(delimiterPos + 1);
+      constants_mapping.emplace(name, value);
+    }
+  } else {
+    std::cerr << "Couldn't open config file for reading.\n";
+  }
+  return constants_mapping; 
+}
+
 
 void AnalysisDriverTest01::printMuons(const std::string& collectionName, const float minPt) {
   auto const nMuon(*value_ptr<uint>("n" + collectionName, true));

@@ -16,8 +16,9 @@ public:
 
   void init() override;
   void analyze() override;
-
 protected:
+  std::map<std::string,std::string> read_config();
+
   float muonPt_min_;
   // ### paper requirements ###
   bool is_MC_analysis_;

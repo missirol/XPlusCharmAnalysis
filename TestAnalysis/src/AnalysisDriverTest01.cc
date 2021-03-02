@@ -1,4 +1,5 @@
 #include <XPlusCharmAnalysis/TestAnalysis/interface/AnalysisDriverTest01.h>
+#include <XPlusCharmAnalysis/TestAnalysis/interface/Weights.h>
 #include <XPlusCharmAnalysis/TestAnalysis/interface/Lepton_pair.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #define _USE_MATH_DEFINES
@@ -20,7 +21,6 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& tfile,
 AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, 
                                            const std::string& outputFileMode)
     : AnalysisDriverBase(outputFilePath, outputFileMode) {}
-
 
 // pre-event-loop initialization
 //   - actions prior to event loop, e.g.
@@ -75,7 +75,27 @@ void AnalysisDriverTest01::init() {
   oss << "genjet_pt_cut_      = " << genjet_pt_cut_       << std::endl;
   oss << "genjet_eta_cut_     = " << genjet_eta_cut_      << std::endl;
   oss << "--------------------------------------------------" << std::endl;
+
+  
+  // ----- Weights ------ //
+  if(is_MC_analysis_){
+    //std::cout<<__LINE__<<std::endl;
+    PUCalc_.reset(
+      new PileupWeightCalculator(
+       "pileup_hist_2016.root", "pileup", 
+       "nTrueInt.root", "nTrueInt_hist",
+        true, 
+       "PileupWeight", false 
+      )
+    );
+    //std::cout<<__LINE__<<std::endl;
+  }
+
+  
   // ----- paper analysis histograms ----- //
+  addTH1D("Pileup_nTrueInt", linspace(0, 100, 101));
+  addTH1D("Pileup_nTrueInt_PUreweighted", linspace(0, 100, 101));
+  addTH1D("Pileup_weight", linspace(0, 2, 101));
   std::vector<std::string> event_flavours = {"Data", "none", "b", "c", "cc", "light"};
   std::string accompanying_boson = "Z";
   for(const auto& event_flavour: event_flavours) {
@@ -120,15 +140,18 @@ void AnalysisDriverTest01::init() {
                                                            accompanying_boson +"_"+ event_flavour + "_event_Jet_" + "true_c"        ,
                                                            accompanying_boson +"_"+ event_flavour + "_event_Jet_" + "true_otherFlav"};
     for(const auto& histo_title: list_1D_Jet_discriminators) {
-      addTH1D(histo_title + "_CvsB", linspace(-3, 1, 81));
-      addTH1D(histo_title + "_CvsL", linspace(-3, 1, 81));
+      addTH1D(histo_title + "_DeepCSV_CvsB", linspace(-1, 1, 201));
+      addTH1D(histo_title + "_DeepCSV_CvsL", linspace(-1, 1, 201));
+      addTH1D(histo_title + "_DeepFlav_CvsB", linspace(0, 1, 101));
+      addTH1D(histo_title + "_DeepFlav_CvsL", linspace(0, 1, 101));
     }
 
     std::vector<std::string> list_2D_Jet_discriminators = {accompanying_boson +"_"+ event_flavour + "_event_Jet_" + "true_b"        ,
                                                            accompanying_boson +"_"+ event_flavour + "_event_Jet_" + "true_c"        ,
                                                            accompanying_boson +"_"+ event_flavour + "_event_Jet_" + "true_otherFlav"};
     for(const auto& histo_title: list_2D_Jet_discriminators) {
-      addTH2D(histo_title + "_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+      addTH2D(histo_title + "_DeepCSV_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+      addTH2D(histo_title + "_DeepFlav_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
     }
 
 /*
@@ -174,6 +197,18 @@ void AnalysisDriverTest01::analyze() {
   //oss << "starting event loop" << std::endl;
   H1("eventsProcessed")->Fill(0.5, 1.);
 
+  // ----- Weights ----- //
+  float pileup_weight;
+  if(is_MC_analysis_){
+    auto const Pileup_nTrueInt(*value_ptr<float>("Pileup_nTrueInt", true));
+    //std::cout<<__LINE__<<std::endl;
+    pileup_weight = PUCalc_->weight(Pileup_nTrueInt);
+    //std::cout<<__LINE__<<std::endl;
+    H1("Pileup_nTrueInt")->Fill(Pileup_nTrueInt);
+    H1("Pileup_weight")->Fill(pileup_weight);
+    H1("Pileup_nTrueInt_PUreweighted")->Fill(Pileup_nTrueInt * pileup_weight);
+  } else pileup_weight = 1;
+  //std::cout << "pileup_weight: " << pileup_weight << std::endl;
 
   // printMuons("Muon", muonPt_min_);
   // printMuons("Electron", muonPt_min_);
@@ -195,6 +230,7 @@ void AnalysisDriverTest01::analyze() {
                  deltaR_cut_,
                  genjet_pt_cut_,
                  genjet_eta_cut_);
+  
   std::cout << oss.str();
 }
 
@@ -387,7 +423,7 @@ double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
 
 double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
   if(Pc < 0 || Pb_bb < 0) {
-    return -3;
+    return -1;
   } else {
     double Pudsg = 1 - Pc - Pb_bb;
     return Pc/(Pc+Pudsg);
@@ -559,9 +595,9 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
     double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
     double btagDeepFlav_CvsL = DeepFlav_CvsL(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
 
-    bool DeepCSV_tight_b_tag = Jet_btagDeepB->At(jet_Idx) > 0.7527;
+    bool DeepCSV_tight_b_tag  = Jet_btagDeepB->At(jet_Idx) > 0.7527;
     bool DeepFlav_tight_b_tag = Jet_btagDeepFlavB->At(jet_Idx) > 0.7246;
-    bool DeepCSV_tight_c_tag = btagDeep_CvsL > 0.66 || btagDeep_CvsB > 0.10;
+    bool DeepCSV_tight_c_tag  = btagDeep_CvsL     > 0.66 || btagDeep_CvsB     > 0.10;
     bool DeepFlav_tight_c_tag = btagDeepFlav_CvsL > 0.48 || btagDeepFlav_CvsB > 0.05;
 
     std::vector<bool> vec_tag_flav_bool = {DeepCSV_tight_b_tag, DeepCSV_tight_c_tag, DeepFlav_tight_b_tag, DeepFlav_tight_c_tag};
@@ -590,10 +626,12 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
       std::vector<std::string> vec_true_flav_string = {"true_b", "true_c", "true_otherFlav"};
       for(size_t truth_Idx = 0; truth_Idx < vec_true_flav_bool.size(); ++truth_Idx) {
         if(vec_true_flav_bool[truth_Idx]) {
-          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_CvsB")     ->Fill(btagDeep_CvsB);
-          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_CvsL")     ->Fill(btagDeep_CvsL);
-          H2(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_CvsL_CvsB")->Fill(btagDeep_CvsL, btagDeep_CvsB);
-          H2(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
+          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepCSV_CvsB")      ->Fill(btagDeep_CvsB);
+          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepCSV_CvsL")      ->Fill(btagDeep_CvsL);
+          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepFlav_CvsB")     ->Fill(btagDeepFlav_CvsB);
+          H1(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepFlav_CvsL")     ->Fill(btagDeepFlav_CvsL);
+          H2(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepCSV_CvsL_CvsB") ->Fill(btagDeep_CvsL, btagDeep_CvsB);
+          H2(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx] + "_DeepFlav_CvsL_CvsB")->Fill(btagDeepFlav_CvsL, btagDeepFlav_CvsB);
           fill_mass_kin_histos(accompanying_boson + "_" + event_flavour + "_event_Jet_" + vec_true_flav_string[truth_Idx], 
                                Jet_mass->At(jet_Idx), 
                                Jet_pt->At(jet_Idx), 

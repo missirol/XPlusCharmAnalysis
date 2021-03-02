@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
+#include <XPlusCharmAnalysis/TestAnalysis/interface/Weights.h>
 
 class AnalysisDriverTest01 : public AnalysisDriverBase {
 public:
@@ -18,6 +19,7 @@ public:
   void analyze() override;
 protected:
   std::map<std::string,std::string> read_config();
+  std::unique_ptr<PileupWeightCalculator> PUCalc_;
 
   float muonPt_min_;
   // ### paper requirements ###

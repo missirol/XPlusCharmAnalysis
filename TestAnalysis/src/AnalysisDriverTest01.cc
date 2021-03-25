@@ -414,7 +414,7 @@ void AnalysisDriverTest01::Fill_muon_histograms(std::string event_flavour, size_
 }
 
 double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
-  if(Pc < 0 || Pb_bb < 0) return -3;
+  if(Pc < 0 || Pb_bb < 0) return -1;
   else return Pc/(Pc+Pb_bb);
 }
 
@@ -475,7 +475,7 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     //bool pass_medium_puId = jet_puId == 6;
     //bool pass_tight_puId = jet_puId == 7 ;
     //bool pass_puId =  pass_loose_puId || pass_medium_puId || pass_tight_puId;
-    bool pass_puId = jet_puId >= least_jet_puId;
+    bool pass_puId;
     if(jet_pt < 50.) pass_puId = jet_puId >= least_jet_puId; // recommendation from https://twiki.cern.ch/twiki/bin/viewauth/CMS/PileupJetID
     else pass_puId = true;
     bool pass_jet_eta_cut = std::abs(jet_eta) < jet_eta_cut;

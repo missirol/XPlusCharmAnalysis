@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# macros/genAnalyzer_fwLite_2.py --input-NANO tmpABC/job_1/nanogen.root -i scouting_test/outputScoutingPF.root -v 2 -n 10
+# macros/fwLite_test.py --input-NANOGEN tmpABC/job_1/nanogen.root -i scouting_test/outputScoutingPF.root -v 2 -n 10
 import os
 import argparse
 import glob
@@ -148,9 +148,9 @@ def analyse_event(event1, event2, handles, th1s={}, th2s={}, verbosity=0):
       )
       print '-'*75
       for sPho_i in scoutingPhotons:
-        if abs(sPho_i.eta() - event1.GenPart_eta[genPart_photonIdx]) >= 0.2: continue
-        if abs(sPho_i.phi() - event1.GenPart_phi[genPart_photonIdx]) >= 0.2: continue
-        print '  - RECO Photon (pt, eta, phi): {:5.5f}, {:5.5f}, {:5.5f}'.format(sPho_i.pt(), sPho_i.eta(), sPho_i.phi())
+        if abs(sPho_i.eta() - event1.GenPart_eta[genPart_photonIdx]) < 0.2: continue
+          if abs(sPho_i.phi() - event1.GenPart_phi[genPart_photonIdx]) < 0.2: continue
+            print '  - RECO Photon (pt, eta, phi): {:5.5f}, {:5.5f}, {:5.5f}'.format(sPho_i.pt(), sPho_i.eta(), sPho_i.phi())
       print '-'*75
 
       print 'GEN Pion+ (pt, eta, phi): {:5.5f}, {:5.5f}, {:5.5f}'.format(

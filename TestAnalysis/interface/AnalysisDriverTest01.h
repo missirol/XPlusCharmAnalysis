@@ -42,6 +42,12 @@ protected:
   float deltaR_cut_;
   float genjet_pt_cut_;
   float genjet_eta_cut_;
+  float DeepCSV_b_tag_cut_;
+  float DeepCSV_CvsL_c_tag_cut_;
+  float DeepCSV_CvsB_c_tag_cut_;
+  float DeepFlav_b_tag_cut_;
+  float DeepFlav_CvsL_c_tag_cut_;
+  float DeepFlav_CvsB_c_tag_cut_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
   std::vector<float> linspace(float, float, size_t );
@@ -82,7 +88,13 @@ protected:
                            std::string accompanying_boson,
                            std::string event_flavour, 
                            std::vector<size_t> Jet_indices,
-                           const double weight);
+                           const double weight,
+                           float DeepCSV_b_tag_cut,
+                           float DeepCSV_CvsL_c_tag_cut,
+                           float DeepCSV_CvsB_c_tag_cut,
+                           float DeepFlav_b_tag_cut,
+                           float DeepFlav_CvsL_c_tag_cut,
+                           float DeepFlav_CvsB_c_tag_cut);
   
   void MC_Jet_analysis(std::string accompanying_boson,
                        std::string event_flavour,
@@ -94,7 +106,13 @@ protected:
                        const int least_jet_puId,
                        const float jet_pt_cut,
                        const float jet_eta_cut,
-                       const float deltaR_cut); 
+                       const float deltaR_cut,
+                       float DeepCSV_b_tag_cut,
+                       float DeepCSV_CvsL_c_tag_cut,
+                       float DeepCSV_CvsB_c_tag_cut,
+                       float DeepFlav_b_tag_cut,
+                       float DeepFlav_CvsL_c_tag_cut,
+                       float DeepFlav_CvsB_c_tag_cut); 
   
   void Data_Jet_analysis(std::string accompanying_boson,
                          std::vector<size_t> Jet_indices,
@@ -105,7 +123,13 @@ protected:
                          const int least_jet_puId,
                          const float jet_pt_cut,
                          const float jet_eta_cut,
-                         const float deltaR_cut); 
+                         const float deltaR_cut,
+                         float DeepCSV_b_tag_cut,
+                         float DeepCSV_CvsL_c_tag_cut,
+                         float DeepCSV_CvsB_c_tag_cut,
+                         float DeepFlav_b_tag_cut,
+                         float DeepFlav_CvsL_c_tag_cut,
+                         float DeepFlav_CvsB_c_tag_cut); 
 
 
 
@@ -133,7 +157,13 @@ protected:
                       const float jet_eta_cut,
                       const float deltaR_cut,
                       const float genjet_pt_cut,
-                      const float genjet_eta_cut); // +- 20GeV arround Z mass
+                      const float genjet_eta_cut,
+                      float DeepCSV_b_tag_cut,
+                      float DeepCSV_CvsL_c_tag_cut,
+                      float DeepCSV_CvsB_c_tag_cut,
+                      float DeepFlav_b_tag_cut,
+                      float DeepFlav_CvsL_c_tag_cut,
+                      float DeepFlav_CvsB_c_tag_cut); // +- 20GeV arround Z mass
 };
 
 #endif

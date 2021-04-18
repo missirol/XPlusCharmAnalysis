@@ -55,27 +55,39 @@ void AnalysisDriverTest01::init() {
   deltaR_cut_ = std::stof(config_map["deltaR_cut_"]);
   genjet_pt_cut_ = std::stof(config_map["genjet_pt_cut_"]);
   genjet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
-  
+  DeepCSV_b_tag_cut_       = std::stof(config_map["DeepCSV_b_tag_cut_"      ]);
+  DeepCSV_CvsL_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsL_c_tag_cut_" ]);
+  DeepCSV_CvsB_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsB_c_tag_cut_" ]);
+  DeepFlav_b_tag_cut_      = std::stof(config_map["DeepFlav_b_tag_cut_"     ]);
+  DeepFlav_CvsL_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsL_c_tag_cut_"]);
+  DeepFlav_CvsB_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsB_c_tag_cut_"]);
+      
   oss << "------ paper analysis requirements applied: ------" << std::endl;
   oss << "is_MC_analysis_          = " << std::boolalpha << is_MC_analysis_ << std::endl;
   oss << "with_pileup_reweighting_ = " << std::boolalpha << with_pileup_reweighting_ << std::endl;
-  oss << "muon_iso_tightness_      = " << muon_iso_tightness_  << std::endl;
-  oss << "muon_pt_leading_         = " << muon_pt_leading_     << std::endl;
-  oss << "muon_pt_subleading_      = " << muon_pt_subleading_  << std::endl;
-  oss << "muon_eta_                = " << muon_eta_            << std::endl;
-  oss << "muon_Z_margin_           = " << muon_Z_margin_       << std::endl;
-  oss << "elec_iso_tightness_      = " << elec_iso_tightness_  << std::endl;
-  oss << "elec_pt_leading_         = " << elec_pt_leading_     << std::endl;
-  oss << "elec_pt_subleading_      = " << elec_pt_subleading_  << std::endl;
-  oss << "elec_eta_                = " << elec_eta_            << std::endl;
-  oss << "elec_Z_margin_           = " << elec_Z_margin_       << std::endl;
-  oss << "least_jet_Id_            = " << least_jet_Id_        << std::endl;
-  oss << "least_jet_puId_          = " << least_jet_puId_      << std::endl;
-  oss << "jet_pt_cut_              = " << jet_pt_cut_          << std::endl;
-  oss << "jet_eta_cut_             = " << jet_eta_cut_         << std::endl;
-  oss << "deltaR_cut_              = " << deltaR_cut_          << std::endl;
-  oss << "genjet_pt_cut_           = " << genjet_pt_cut_       << std::endl;
-  oss << "genjet_eta_cut_          = " << genjet_eta_cut_      << std::endl;
+  oss << "muon_iso_tightness_      = " << muon_iso_tightness_      << std::endl;
+  oss << "muon_pt_leading_         = " << muon_pt_leading_         << std::endl;
+  oss << "muon_pt_subleading_      = " << muon_pt_subleading_      << std::endl;
+  oss << "muon_eta_                = " << muon_eta_                << std::endl;
+  oss << "muon_Z_margin_           = " << muon_Z_margin_           << std::endl;
+  oss << "elec_iso_tightness_      = " << elec_iso_tightness_      << std::endl;
+  oss << "elec_pt_leading_         = " << elec_pt_leading_         << std::endl;
+  oss << "elec_pt_subleading_      = " << elec_pt_subleading_      << std::endl;
+  oss << "elec_eta_                = " << elec_eta_                << std::endl;
+  oss << "elec_Z_margin_           = " << elec_Z_margin_           << std::endl;
+  oss << "least_jet_Id_            = " << least_jet_Id_            << std::endl;
+  oss << "least_jet_puId_          = " << least_jet_puId_          << std::endl;
+  oss << "jet_pt_cut_              = " << jet_pt_cut_              << std::endl;
+  oss << "jet_eta_cut_             = " << jet_eta_cut_             << std::endl;
+  oss << "deltaR_cut_              = " << deltaR_cut_              << std::endl;
+  oss << "genjet_pt_cut_           = " << genjet_pt_cut_           << std::endl;
+  oss << "genjet_eta_cut_          = " << genjet_eta_cut_          << std::endl;
+  oss << "DeepCSV_b_tag_cut_       = " << DeepCSV_b_tag_cut_       << std::endl; 
+  oss << "DeepCSV_CvsL_c_tag_cut_  = " << DeepCSV_CvsL_c_tag_cut_  << std::endl; 
+  oss << "DeepCSV_CvsB_c_tag_cut_  = " << DeepCSV_CvsB_c_tag_cut_  << std::endl; 
+  oss << "DeepFlav_b_tag_cut_      = " << DeepFlav_b_tag_cut_      << std::endl; 
+  oss << "DeepFlav_CvsL_c_tag_cut_ = " << DeepFlav_CvsL_c_tag_cut_ << std::endl; 
+  oss << "DeepFlav_CvsB_c_tag_cut_ = " << DeepFlav_CvsB_c_tag_cut_ << std::endl; 
   oss << "--------------------------------------------------" << std::endl;
 
   
@@ -226,7 +238,13 @@ void AnalysisDriverTest01::analyze() {
                  jet_eta_cut_,
                  deltaR_cut_,
                  genjet_pt_cut_,
-                 genjet_eta_cut_);
+                 genjet_eta_cut_,
+                 DeepCSV_b_tag_cut_,
+                 DeepCSV_CvsL_c_tag_cut_,
+                 DeepCSV_CvsB_c_tag_cut_,
+                 DeepFlav_b_tag_cut_,
+                 DeepFlav_CvsL_c_tag_cut_,
+                 DeepFlav_CvsB_c_tag_cut_);
   
   std::cout << oss.str();
 }
@@ -565,13 +583,18 @@ std::string AnalysisDriverTest01::GenJetFlavour(const float genjet_pt_cut, const
 }
 
 
-
 // ----- Jet Histograms ----- //
 void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
                                                std::string accompanying_boson,
                                                std::string event_flavour, 
                                                std::vector<size_t> Jet_indices,
-                                               const double weight) {
+                                               const double weight,
+                                               float DeepCSV_b_tag_cut,
+                                               float DeepCSV_CvsL_c_tag_cut,
+                                               float DeepCSV_CvsB_c_tag_cut,
+                                               float DeepFlav_b_tag_cut,
+                                               float DeepFlav_CvsL_c_tag_cut,
+                                               float DeepFlav_CvsB_c_tag_cut) {
   auto const* Jet_mass    (array_ptr<float>("Jet_mass" , true)); 
   auto const* Jet_pt      (array_ptr<float>("Jet_pt"   , true)); 
   auto const* Jet_eta     (array_ptr<float>("Jet_eta"  , true)); 
@@ -595,12 +618,17 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
     double btagDeepFlav_CvsB = DeepFlav_CvsB(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
     double btagDeepFlav_CvsL = DeepFlav_CvsL(Jet_btagDeepFlavC->At(jet_Idx), Jet_btagDeepFlavB->At(jet_Idx));
 
-    bool DeepCSV_tight_b_tag  = Jet_btagDeepB->At(jet_Idx) > 0.7527;
-    bool DeepFlav_tight_b_tag = Jet_btagDeepFlavB->At(jet_Idx) > 0.7246;
-    bool DeepCSV_tight_c_tag  = btagDeep_CvsL     > 0.66 || btagDeep_CvsB     > 0.10;
-    bool DeepFlav_tight_c_tag = btagDeepFlav_CvsL > 0.48 || btagDeepFlav_CvsB > 0.05;
+    //bool DeepCSV_tight_b_tag  = Jet_btagDeepB->At(jet_Idx) > 0.7527;
+    //bool DeepFlav_tight_b_tag = Jet_btagDeepFlavB->At(jet_Idx) > 0.7246;
+    //bool DeepCSV_tight_c_tag  = btagDeep_CvsL     > 0.66 || btagDeep_CvsB     > 0.10;
+    //bool DeepFlav_tight_c_tag = btagDeepFlav_CvsL > 0.48 || btagDeepFlav_CvsB > 0.05;
 
-    std::vector<bool> vec_tag_flav_bool = {DeepCSV_tight_b_tag, DeepCSV_tight_c_tag, DeepFlav_tight_b_tag, DeepFlav_tight_c_tag};
+    bool DeepCSV_b_tag  = Jet_btagDeepB->At(jet_Idx)     > DeepCSV_b_tag_cut;
+    bool DeepFlav_b_tag = Jet_btagDeepFlavB->At(jet_Idx) > DeepFlav_b_tag_cut;
+    bool DeepCSV_c_tag  = btagDeep_CvsL     > DeepCSV_CvsL_c_tag_cut  || btagDeep_CvsB     > DeepCSV_CvsB_c_tag_cut;
+    bool DeepFlav_c_tag = btagDeepFlav_CvsL > DeepFlav_CvsL_c_tag_cut || btagDeepFlav_CvsB > DeepFlav_CvsB_c_tag_cut;
+
+    std::vector<bool> vec_tag_flav_bool = {DeepCSV_b_tag, DeepCSV_c_tag, DeepFlav_b_tag, DeepFlav_c_tag};
     std::vector<std::string> vec_tag_flav_string = {"DeepCSV_tag_b", "DeepCSV_tag_c", "DeepFlav_tag_b", "DeepFlav_tag_c"};
 
     for(size_t tag_Idx = 0; tag_Idx < vec_tag_flav_bool.size(); ++tag_Idx) {
@@ -680,7 +708,13 @@ void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
                                            const int least_jet_puId,
                                            const float jet_pt_cut,
                                            const float jet_eta_cut,
-                                           const float deltaR_cut) { 
+                                           const float deltaR_cut,
+                                           float DeepCSV_b_tag_cut,
+                                           float DeepCSV_CvsL_c_tag_cut,
+                                           float DeepCSV_CvsB_c_tag_cut,
+                                           float DeepFlav_b_tag_cut,
+                                           float DeepFlav_CvsL_c_tag_cut,
+                                           float DeepFlav_CvsB_c_tag_cut) { 
   //std::ostringstream oss;
   //if(event_flavour != "light") oss << event_flavour << std::endl;
   std::vector<size_t> Good_Jets = Jet_cut_flow(accompanying_boson,
@@ -709,7 +743,13 @@ void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
                       accompanying_boson,
                       event_flavour, 
                       Good_Jets,
-                      weight);
+                      weight,
+                      DeepCSV_b_tag_cut,
+                      DeepCSV_CvsL_c_tag_cut,
+                      DeepCSV_CvsB_c_tag_cut,
+                      DeepFlav_b_tag_cut,
+                      DeepFlav_CvsL_c_tag_cut,
+                      DeepFlav_CvsB_c_tag_cut);
   //oss << std::endl;
   //std::cout << oss.str();
 }
@@ -726,7 +766,13 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
                                              const int least_jet_puId,
                                              const float jet_pt_cut,
                                              const float jet_eta_cut,
-                                             const float deltaR_cut) { 
+                                             const float deltaR_cut,
+                                             float DeepCSV_b_tag_cut,
+                                             float DeepCSV_CvsL_c_tag_cut,
+                                             float DeepCSV_CvsB_c_tag_cut,
+                                             float DeepFlav_b_tag_cut,
+                                             float DeepFlav_CvsL_c_tag_cut,
+                                             float DeepFlav_CvsB_c_tag_cut) { 
   std::string event_flavour = "Data";
   std::vector<size_t> Good_Jets = Jet_cut_flow(accompanying_boson,
                                                event_flavour, 
@@ -744,7 +790,13 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
                       accompanying_boson,
                       event_flavour, 
                       Good_Jets,
-                      weight);
+                      weight,
+                      DeepCSV_b_tag_cut,
+                      DeepCSV_CvsL_c_tag_cut,
+                      DeepCSV_CvsB_c_tag_cut,
+                      DeepFlav_b_tag_cut,
+                      DeepFlav_CvsL_c_tag_cut,
+                      DeepFlav_CvsB_c_tag_cut);
 }
 
 
@@ -778,7 +830,13 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                                           const float jet_eta_cut,
                                           const float deltaR_cut,
                                           const float genjet_pt_cut,
-                                          const float genjet_eta_cut) {
+                                          const float genjet_eta_cut,
+                                          float DeepCSV_b_tag_cut,
+                                          float DeepCSV_CvsL_c_tag_cut,
+                                          float DeepCSV_CvsB_c_tag_cut,
+                                          float DeepFlav_b_tag_cut,
+                                          float DeepFlav_CvsL_c_tag_cut,
+                                          float DeepFlav_CvsB_c_tag_cut) {
   std::ostringstream oss;
 
   // ----- Muon selection for Z boson ----- //
@@ -836,7 +894,13 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                       least_jet_puId,
                       jet_pt_cut,
                       jet_eta_cut,
-                      deltaR_cut); 
+                      deltaR_cut,
+                      DeepCSV_b_tag_cut,
+                      DeepCSV_CvsL_c_tag_cut,
+                      DeepCSV_CvsB_c_tag_cut,
+                      DeepFlav_b_tag_cut,
+                      DeepFlav_CvsL_c_tag_cut,
+                      DeepFlav_CvsB_c_tag_cut); 
 
     } else {
       //oss << "start Data analysis" << std::endl;
@@ -849,7 +913,13 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                         least_jet_puId,
                         jet_pt_cut,
                         jet_eta_cut,
-                        deltaR_cut); 
+                        deltaR_cut,
+                        DeepCSV_b_tag_cut,
+                        DeepCSV_CvsL_c_tag_cut,
+                        DeepCSV_CvsB_c_tag_cut,
+                        DeepFlav_b_tag_cut,
+                        DeepFlav_CvsL_c_tag_cut,
+                        DeepFlav_CvsB_c_tag_cut); 
     }
   }
 

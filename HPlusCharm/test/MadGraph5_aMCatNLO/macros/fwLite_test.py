@@ -148,8 +148,8 @@ def analyse_event(event1, event2, handles, th1s={}, th2s={}, verbosity=0):
       )
       print '-'*75
       for sPho_i in scoutingPhotons:
-        if abs(sPho_i.eta() - event1.GenPart_eta[genPart_photonIdx]) < 0.2: continue
-          if abs(sPho_i.phi() - event1.GenPart_phi[genPart_photonIdx]) < 0.2: continue
+        if abs(sPho_i.eta() - event1.GenPart_eta[genPart_photonIdx]) < 0.2:
+          if abs(sPho_i.phi() - event1.GenPart_phi[genPart_photonIdx]) < 0.2:
             print '  - RECO Photon (pt, eta, phi): {:5.5f}, {:5.5f}, {:5.5f}'.format(sPho_i.pt(), sPho_i.eta(), sPho_i.phi())
       print '-'*75
 

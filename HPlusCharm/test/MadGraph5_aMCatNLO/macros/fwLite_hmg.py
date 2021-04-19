@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-# macros/fwLite_test.py --input-NANOGEN tmpABC/job_1/nanogen.root -i scouting_test/outputScoutingPF.root -v 2 -n 10
+"""
+FWLite script to analyse NANOGEN(flat TTree) and HLT-Scouting (EDM) files.
+
+Example:
+> macros/fwLite_hmg.py --input-NANOGEN tmpABC/job_1/nanogen.root -i scouting_test/outputScoutingPF.root -v 2 -n 10
+"""
 import os
 import argparse
 import glob
@@ -190,7 +195,10 @@ def analyse_event(event1, event2, handles, th1s={}, th2s={}, verbosity=0):
 ### main
 if __name__ == '__main__':
    ### args
-   parser = argparse.ArgumentParser()
+   parser = argparse.ArgumentParser(
+     prog='./'+os.path.basename(__file__),
+     formatter_class=argparse.RawDescriptionHelpFormatter,
+     description=__doc__)
 
    parser.add_argument('-i', '--inputs', dest='inputs', required=True, nargs='+', default=None,
                        help='path to input .root file(s)')

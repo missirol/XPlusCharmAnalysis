@@ -129,15 +129,18 @@ def analyse_event(event1, event2, handles, th1s={}, th2s={}, verbosity=0):
       if event1.GenPart_genPartIdxMother[genIdx] != genPart_higgsIdx: continue
       if event1.GenPart_pdgId[genIdx] == 113: genPart_rhoIdx = genIdx
       elif event1.GenPart_pdgId[genIdx] == 22: genPart_photonIdx = genIdx
-      else: raise RuntimeError('GEN info is not as expected')
+      else:
+        raise RuntimeError('GEN info is not as expected [1]')
 
     genPart_pionpIdx = None
     genPart_pionmIdx = None
     for genIdx in range(event1.nGenPart):
       if event1.GenPart_genPartIdxMother[genIdx] != genPart_rhoIdx: continue
-      if event1.GenPart_pdgId[genIdx] ==  211: genPart_pionpIdx = genIdx
+      if event1.GenPart_pdgId[genIdx] == 211: genPart_pionpIdx = genIdx
       elif event1.GenPart_pdgId[genIdx] == -211: genPart_pionmIdx = genIdx
-      else: raise RuntimeError('GEN info is not as expected')
+      elif event1.GenPart_pdgId[genIdx] == 113: genPart_rhoIdx = genIdx
+      else:
+        raise RuntimeError('GEN info is not as expected [2]')
 
     if verbosity > 1:
       print '-'*75

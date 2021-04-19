@@ -213,7 +213,7 @@ if __name__ == '__main__':
       {
         'step': 'SIM',
         'comments': [
-          'ref: ',
+          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_test/TSG-Run3Winter21wmLHEGS-00007',
         ],
         'cmssw_setup_commands': [
           'mkdir -p Configuration/GenProductions/python',

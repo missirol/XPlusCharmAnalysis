@@ -137,6 +137,10 @@ void AnalysisDriverBase::process(const Long64_t firstEntry, const Long64_t maxEn
         this->analyze();
         ++eventsProcessed_;
       }
+
+      TestFile_->cd();
+      TestTree_->Write();
+      
     }
 
     if (not outputFilePath_.empty()) {

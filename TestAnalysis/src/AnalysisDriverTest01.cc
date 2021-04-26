@@ -200,6 +200,28 @@ void AnalysisDriverTest01::init() {
       addTH1D(histo_title + "_phi",  linspace(-4, 4, 101));
     }
   }
+
+
+  TestTree_ = new TTree("Analyzed_Events", "Events after first analysis");
+  TestTree_->Branch("B_event_flavour_", &B_event_flavour_, "B_event_flavour_/i");
+  TestTree_->Branch("B_Z_x_",     &B_Z_x_,     "B_Z_x_/D");
+  TestTree_->Branch("B_Z_y_",     &B_Z_y_,     "B_Z_y_/D");
+  TestTree_->Branch("B_Z_z_",     &B_Z_z_,     "B_Z_z_/D");
+  TestTree_->Branch("B_Z_phi_",   &B_Z_phi_,   "B_Z_phi_/D");
+  TestTree_->Branch("B_Z_theta_", &B_Z_theta_, "B_Z_theta_/D");
+  TestTree_->Branch("B_Z_eta_",   &B_Z_eta_,   "B_Z_eta_/D");
+  TestTree_->Branch("B_Z_pt_",    &B_Z_pt_,    "B_Z_pt_/D");
+  TestTree_->Branch("B_Z_mass_",  &B_Z_mass_,  "B_Z_mass_/D");
+  TestTree_->Branch("B_nJet_",  &B_nJet_,  "B_nJet_/i");
+  TestTree_->Branch("B_Jet_x_",     &B_Jet_x_,     "B_Jet_x_[20]/F");
+  TestTree_->Branch("B_Jet_y_",     &B_Jet_y_,     "B_Jet_y_[20]/F");
+  TestTree_->Branch("B_Jet_z_",     &B_Jet_z_,     "B_Jet_z_[20]/F");
+  TestTree_->Branch("B_Jet_phi_",   &B_Jet_phi_,   "B_Jet_phi_[20]/F");
+  TestTree_->Branch("B_Jet_theta_", &B_Jet_theta_, "B_Jet_theta_[20]/F");
+  TestTree_->Branch("B_Jet_eta_",   &B_Jet_eta_,   "B_Jet_eta_[20]/F");
+  TestTree_->Branch("B_Jet_pt_",    &B_Jet_pt_,    "B_Jet_pt_[20]/F");
+  TestTree_->Branch("B_Jet_mass_",  &B_Jet_mass_,  "B_Jet_mass_[20]/F");
+
   std::cout << oss.str();
 }
 
@@ -245,6 +267,8 @@ void AnalysisDriverTest01::analyze() {
                  DeepFlav_b_tag_cut_,
                  DeepFlav_CvsL_c_tag_cut_,
                  DeepFlav_CvsB_c_tag_cut_);
+  //TestFile_->cd();
+  //TestTree_->Write();
   
   std::cout << oss.str();
 }
@@ -750,6 +774,8 @@ void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
                       DeepFlav_b_tag_cut,
                       DeepFlav_CvsL_c_tag_cut,
                       DeepFlav_CvsB_c_tag_cut);
+  std::vector<size_t> Z_indices = {leading_signal_muon_Idx, sub_leading_signal_muon_Idx};
+  Fill_branches(event_flavour, Z_indices, Good_Jets);
   //oss << std::endl;
   //std::cout << oss.str();
 }
@@ -797,6 +823,8 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
                       DeepFlav_b_tag_cut,
                       DeepFlav_CvsL_c_tag_cut,
                       DeepFlav_CvsB_c_tag_cut);
+  std::vector<size_t> Z_indices = {leading_signal_muon_Idx, sub_leading_signal_muon_Idx};
+  Fill_branches(event_flavour, Z_indices, Good_Jets);
 }
 
 
@@ -809,6 +837,71 @@ void AnalysisDriverTest01::Primary_Vertices(std::string accompanying_boson,
   auto const PV_npvsGood(*value_ptr<int>("PV_npvsGood", true));
   H1(accompanying_boson + "_" + event_flavour + "_event_PV_per_event"     )->Fill(PV_npvs, weight);
   H1(accompanying_boson + "_" + event_flavour + "_event_good_PV_per_event")->Fill(PV_npvsGood, weight);
+}
+
+
+void AnalysisDriverTest01::Fill_branches(std::string event_flavour,
+                                         std::vector<size_t> muon_indices,
+                                         std::vector<size_t> Jet_indices) {
+  auto const* muon_pt     (array_ptr<float>("Muon_pt",     true));
+  auto const* muon_eta    (array_ptr<float>("Muon_eta",    true));
+  auto const* muon_phi    (array_ptr<float>("Muon_phi",    true));
+  auto const* muon_mass   (array_ptr<float>("Muon_mass",   true));
+  
+  auto const* Jet_mass    (array_ptr<float>("Jet_mass" , true)); 
+  auto const* Jet_pt      (array_ptr<float>("Jet_pt"   , true)); 
+  auto const* Jet_eta     (array_ptr<float>("Jet_eta"  , true)); 
+  auto const* Jet_phi     (array_ptr<float>("Jet_phi"  , true)); 
+  auto const* Jet_hadronFlavour (array_ptr<int>("Jet_hadronFlavour"   , true));
+
+  ROOT::Math::PtEtaPhiMVector muon1p4(muon_pt->At(muon_indices[0]), 
+                                      muon_eta->At(muon_indices[0]), 
+                                      muon_phi->At(muon_indices[0]), 
+                                      muon_mass->At(muon_indices[0]));
+  ROOT::Math::PtEtaPhiMVector muon2p4(muon_pt->At(muon_indices[1]), 
+                                      muon_eta->At(muon_indices[1]), 
+                                      muon_phi->At(muon_indices[1]), 
+                                      muon_mass->At(muon_indices[1]));
+  ROOT::Math::PtEtaPhiMVector muon_pair_p4 = muon1p4 + muon2p4;
+
+  if(event_flavour == "Data") B_event_flavour_ = 0;
+  else if(event_flavour == "light") B_event_flavour_ = 1;
+  else if(event_flavour == "c") B_event_flavour_ = 2;
+  else if(event_flavour == "cc") B_event_flavour_ = 3;
+  else if(event_flavour == "b") B_event_flavour_ = 4;
+  else if(event_flavour == "none") B_event_flavour_ = 5;
+  
+  B_Z_x_     = muon_pair_p4.X();
+  B_Z_y_     = muon_pair_p4.Y();
+  B_Z_z_     = muon_pair_p4.Z();
+  B_Z_phi_   = muon_pair_p4.Phi();
+  B_Z_theta_ = muon_pair_p4.Theta();
+  B_Z_eta_   = muon_pair_p4.Eta();
+  B_Z_pt_    = muon_pair_p4.Pt();
+  B_Z_mass_  = muon_pair_p4.M();
+
+  B_nJet_ = Jet_indices.size();
+  for(size_t i=0; i<B_nJet_; ++i){
+    ROOT::Math::PtEtaPhiMVector jet_p4(Jet_pt->At(Jet_indices[i]),
+                                       Jet_eta->At(Jet_indices[i]),
+                                       Jet_phi->At(Jet_indices[i]),
+                                       Jet_mass->At(Jet_indices[i]));
+
+    B_Jet_x_[i]     = jet_p4.X();
+    B_Jet_y_[i]     = jet_p4.Y();
+    B_Jet_z_[i]     = jet_p4.Z();
+    B_Jet_phi_[i]   = jet_p4.Phi();
+    B_Jet_theta_[i] = jet_p4.Theta();
+    B_Jet_eta_[i]   = jet_p4.Eta();
+    B_Jet_pt_[i]    = jet_p4.Pt();
+    B_Jet_mass_[i]  = jet_p4.M();
+
+    B_Jet_hadron_flavour_[i] = Jet_hadronFlavour->At(Jet_indices[i]);
+
+  }
+
+  TestFile_->cd();
+  TestTree_->Fill();
 }
 
 // ----- The main analysis function ----- //
@@ -922,6 +1015,8 @@ void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
                         DeepFlav_CvsB_c_tag_cut); 
     }
   }
+
+  TestTree_->Fill();
 
   std::cout << oss.str();
 }

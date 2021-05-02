@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# prerequisite: SM_Hgg_HC_UFO.tar.xz
+# prerequisite: HC_NLO_X0_UFO_yb_yc.tar.gz
 
 # output directory
 OUT_DIR=${PWD}/output_test01
@@ -10,9 +10,6 @@ MG5_DIR=${PWD}/MG5_aMC_v2_6_7
 
 # name of output directories for different simulated processes
 OUTPRC_SUM=HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-OUTPRC_YC0=HPlusCharmYC0_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-OUTPRC_YC1=HPlusCharmYC1_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-OUTPRC_YC2=HPlusCharmYC2_M125_TuneCP5_13TeV_madgraphMLM_pythia8
 
 if [ -d ${OUT_DIR} ]; then
   printf "%s\n" ">> target output directory already exists: ${OUT_DIR}"
@@ -20,7 +17,7 @@ if [ -d ${OUT_DIR} ]; then
 fi
 
 if [ ! -d ${MG5_DIR} ]; then
-  if [ ! -f SM_Hgg_HC_UFO.tar.xz ];  then
+  if [ ! -f HC_NLO_X0_UFO_yb_yc.tar.gz ];  then
     printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
     exit 1
   fi
@@ -32,12 +29,12 @@ fi
 
 echo "text_editor = emacs -nw" >> ${MG5_DIR}/input/mg5_configuration.txt
 
-if [ ! -d ${MG5_DIR}/models/SM_Hgg_HC_UFO ]; then
-  if [ ! -d SM_Hgg_HC_UFO ]; then
-    if [ -f SM_Hgg_HC_UFO.tar.xz ];  then
-      tar xf SM_Hgg_HC_UFO.tar.xz
+if [ ! -d ${MG5_DIR}/models/HC_NLO_X0_UFO_yb_yc ]; then
+  if [ ! -d HC_NLO_X0_UFO_yb_yc ]; then
+    if [ -f HC_NLO_X0_UFO_yb_yc.tar.gz ];  then
+      tar xf HC_NLO_X0_UFO_yb_yc.tar.gz
     else
-      printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
+      printf "%s\n" ">> missing UFO file: HC_NLO_X0_UFO_yb_yc.tar.gz"
       exit 1
     fi
   fi
@@ -46,27 +43,15 @@ fi
 
 mkdir -p ${OUT_DIR}
 
-cat <<EOF > ${OUT_DIR}/HPlusCharm_generateProcesses.txt
-import model SM_Hgg_HC_UFO
+cat <<@EOF > ${OUT_DIR}/HPlusCharm_generateProcesses.txt
+import model HC_NLO_X0_UFO_yb_yc-heft_yb_yc
 
-generate p p > h c SMHLOOP=1
-add process p p > h c~ SMHLOOP=1
+generate p p > x0 c / t
+add process p p > x0 c~ / t
 output ${OUTPRC_SUM}
 
-generate p p > h c SMHLOOP==1
-add process p p > h c~ SMHLOOP==1
-output ${OUTPRC_YC0}
-
-generate p p > h c SMHLOOP=1 SMHLOOP^2==1
-add process p p > h c~ SMHLOOP=1 SMHLOOP^2==1
-output ${OUTPRC_YC1}
-
-generate p p > h c SMHLOOP=0
-add process p p > h c~ SMHLOOP=0
-output ${OUTPRC_YC2}
-
 exit
-EOF
+@EOF
 
 pushd ${OUT_DIR}
 ${MG5_DIR}/bin/mg5_aMC HPlusCharm_generateProcesses.txt

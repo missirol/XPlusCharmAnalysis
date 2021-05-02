@@ -11,7 +11,7 @@ The model itself only differs from the SM by the addition of
 the effective Higgs gluon-fusion (`ggH`) coupling.
 Copy the file in the same directory as this `readme`:
 ```
-scp lxplus.cern.ch:/afs/cern.ch/user/m/missirol/public/for_lars/SM_Hgg_HC_UFO.tar.xz .
+scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HC_NLO_X0_UFO_yb_yc.tar.gz .
 ```
 
 **Note**:
@@ -114,7 +114,6 @@ mkdir gridpacks
 cd gridpacks
 git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
-scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/SM_Hgg_HC_UFO.tar.xz .
 ./HPlusCharm_create_gridpacks.sh
 ```
 
@@ -146,19 +145,23 @@ scram b
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz .
 voms-proxy-init --voms cms --rfc --valid 168:00
-bdriver_mg5naod -g HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz \
--f HPlusCharm_HToGG_M125_GEN_fragment.py \
+bdriver_mg5naod -g HPlusCharm_4FS_M125_TuneCP5_13TeV_madgraph_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz \
+-f HPlusCharm_4FS_HToGG_M125_madgraph_pythia8_GENFragment.py \
 -d ../../../../../../cmssw_areas \
--o output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 \
+-o output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
 -l 1 -j 1000 -n 100
-bmonitor -i output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 -r
+bmonitor -i output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
 ```
 
 ------------
 
 #### Notes
 
-Configurations for MC production steps (via `cmsDriver`) taken from `H -> Gamma Gamma` sample of UL-2018:
-```
-/GluGluHToGG_M125_TuneCP5_13TeV-amcatnloFXFX-pythia8_storeWeights/RunIISummer19UL18MiniAODv2-106X_upgrade2018_realistic_v16_L1v1-v1/MINIAODSIM
-```
+* Configurations for MC production steps (via `cmsDriver`) taken
+  from the following `H -> Gamma Gamma` sample of UL-2018 campaign:
+  ```
+  /GluGluHToGG_M125_TuneCP5_13TeV-amcatnloFXFX-pythia8_storeWeights/RunIISummer19UL18MiniAODv2-106X_upgrade2018_realistic_v16_L1v1-v1/MINIAODSIM
+  ```
+
+* Web-page hosting publicly available UFOs for central CMS MC production:
+  https://cms-project-generators.web.cern.ch/cms-project-generators/

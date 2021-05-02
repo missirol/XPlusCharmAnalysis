@@ -6,20 +6,17 @@
 
 INI_DIR=${PWD}
 
-if [ ! -f ${INI_DIR}/SM_Hgg_HC_UFO.tar.xz ]; then
-  printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
-  exit 1
-fi
+#if [ ! -f ${INI_DIR}/SM_Hgg_HC_UFO.tar.xz ]; then
+#  printf "%s\n" ">> missing UFO file: SM_Hgg_HC_UFO.tar.xz"
+#  exit 1
+#fi
 
 if [ ! -d genproductions ]; then
   git clone --depth 1 https://github.com/cms-sw/genproductions.git -o cms-sw -b master
 fi
 
 samples=(
-  HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-#  HPlusCharmYC0_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-#  HPlusCharmYC1_M125_TuneCP5_13TeV_madgraphMLM_pythia8
-#  HPlusCharmYC2_M125_TuneCP5_13TeV_madgraphMLM_pythia8
+  HPlusCharm_M125_TuneCP5_13TeV_madgraph_pythia8
 )
 
 for sample_i in "${samples[@]}"; do
@@ -33,8 +30,8 @@ for sample_i in "${samples[@]}"; do
     fi
   fi
 
-  sed -i "s|wget --no-check-certificate https://cms-project-generators.web.cern.ch/cms-project-generators/|cp ${INI_DIR}/\$\{model\} |g" \
-    ${INI_DIR}/genproductions/bin/MadGraph5_aMCatNLO/gridpack_generation.sh
+#  sed -i "s|wget --no-check-certificate https://cms-project-generators.web.cern.ch/cms-project-generators/|cp ${INI_DIR}/\$\{model\} |g" \
+#    ${INI_DIR}/genproductions/bin/MadGraph5_aMCatNLO/gridpack_generation.sh
 
   cd ${INI_DIR}/genproductions/bin/MadGraph5_aMCatNLO
 

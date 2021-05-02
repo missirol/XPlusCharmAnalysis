@@ -155,3 +155,10 @@ bmonitor -i output_HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8 -r
 ```
 
 ------------
+
+#### Notes
+
+Configurations for MC production steps (via `cmsDriver`) taken from `H -> Gamma Gamma` sample of UL-2018:
+```
+/GluGluHToGG_M125_TuneCP5_13TeV-amcatnloFXFX-pythia8_storeWeights/RunIISummer19UL18MiniAODv2-106X_upgrade2018_realistic_v16_L1v1-v1/MINIAODSIM
+```

@@ -24,11 +24,14 @@ if __name__ == '__main__':
     parser.add_argument('-o', '--output', dest='output', action='store', default=None, required=True,
                         help='path to output directory')
 
-    parser.add_argument('-g', '--gridpack', dest='gridpack', action='store', default=None, required=True,
+    parser.add_argument('-g', '--gridpack', dest='gridpack', action='store', default=None,
                         help='path to gridpack (archive file)')
 
     parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
                         help='path to fragment (python file)')
+
+    parser.add_argument('-w', '--wf-json', dest='wf_json', action='store', default=None, required=True,
+                        help='path to .json file containing list of EDM workflows')
 
     parser.add_argument('-d', '--dir-for-CMSSW-areas', dest='dir_for_CMSSW_areas', action='store', default=None, required=True,
                         help='path to directory for CMSSW areas (required for individual MC-generation steps)')
@@ -92,11 +95,16 @@ if __name__ == '__main__':
 
     OUTPUT_DIR = os.path.abspath(opts.output)
 
-    if not os.path.isfile(opts.gridpack):
+    if opts.gridpack is not None and not os.path.isfile(opts.gridpack):
        KILL(log_prx+'invalid path to gridpack (archive file) [-g]: '+str(opts.gridpack))
 
     if not os.path.isfile(opts.fragment):
        KILL(log_prx+'invalid path to fragment (python file) [-f]: '+str(opts.fragment))
+
+    if not os.path.isfile(opts.wf_json):
+       KILL(log_prx+'invalid path to .json file containing list of EDM workflows [-w]: '+str(opts.wf_json))
+
+    edmWFlows = json.load(open(opts.wf_json, 'r'))
 
     if opts.n_jobs <= 0:
        KILL(log_prx+'logic error: requesting non-positive number of jobs [-j]: '+str(opts.n_jobs))
@@ -145,7 +153,10 @@ if __name__ == '__main__':
     ### copy driver command
     if not opts.dry_run:
       with open(os.path.abspath(OUTPUT_DIR+'/cmdLog'), 'w') as file_cmdLog:
+        file_cmdLog.write('#!/bin/bash'+'\n')
+        file_cmdLog.write('cd '+os.getcwd()+'\n')
         file_cmdLog.write((' '.join(sys.argv[:]))+'\n')
+        os.chmod(file_cmdLog.name, os.stat(file_cmdLog.name).st_mode | stat.S_IEXEC)
 
     ### condor submission file
     SUBFILE_ABSPATH = OUTPUT_DIR+'/condor.sub'
@@ -205,218 +216,9 @@ if __name__ == '__main__':
               f_subfile.write(_tmp+'\n')
 
     ### steps
-    gridpack_abspath = os.path.abspath(opts.gridpack)
+    gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
     fragment_abspath = os.path.abspath(opts.fragment)
     fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
-
-    the_steps = [
-      {
-        'step': 'GEN',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18wmLHEGEN-00353',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_9',
-        'cmssw_setup_commands': [
-          'mkdir -p Configuration/GenProductions/python',
-          'sed "s|__GRIDPACK__|'+gridpack_abspath+'|g" '+fragment_abspath+' > '+fragment_localCMSSWpath,
-        ],
-        'cmsDriver': 'cmsDriver.py {0:} \
---fileout file:GEN.root \
---mc \
---eventcontent RAWSIM,LHE \
---datatier GEN,LHE \
---conditions 106X_upgrade2018_realistic_v4 \
---beamspot Realistic25ns13TeVEarly2018Collision \
---step LHE,GEN \
---geometry DB:Extended \
---era Run2_2018 \
---no_exec \
--n {1:} \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---customise_commands "\
-process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 1\\n\
-process.source.numberEventsInLuminosityBlock = cms.untracked.uint32({1:})\\n\
-process.source.firstLuminosityBlock = cms.untracked.uint32(1)\\n\
-process.source.firstEvent = cms.untracked.uint32(1)\\n"'.format(fragment_localCMSSWpath, opts.n_events),
-        'job_commands': [
-          'cmsRun ../GEN_configDump.py maxEvents=${NUM_EVENTS} luminosityBlock=${NUM_LUMIBLOCK}',
-        ],
-      },
-      {
-        'step': 'SIM',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18SIM-00282',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:GEN.root \
---fileout file:SIM.root \
---mc \
---eventcontent RAWSIM \
---runUnscheduled \
---datatier GEN-SIM \
---conditions 106X_upgrade2018_realistic_v11_L1v1 \
---beamspot Realistic25ns13TeVEarly2018Collision \
---step SIM \
---nThreads {0:} \
---geometry DB:Extended \
---era Run2_2018 \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../SIM_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f GEN.root GEN_inLHE.root',
-        ],
-      },
-      {
-        'step': 'DIGI',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18DIGIPremix-00281 [modified to use standard mixing instead of pre-mixing]',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:SIM.root \
---fileout file:DIGI.root \
---pileup_input "das:/MinBias_TuneCP5_13TeV-pythia8/RunIISummer19UL18SIM-106X_upgrade2018_realistic_v4-v1/SIM" \
---pileup 2018_25ns_UltraLegacy_PoissonOOTPU \
---era Run2_2018 \
---mc \
---eventcontent RAWSIM \
---runUnscheduled \
---datatier GEN-SIM-DIGI \
---conditions 106X_upgrade2018_realistic_v11_L1v1 \
---step DIGI,L1,DIGI2RAW \
---nThreads {0:} \
---geometry DB:Extended \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../DIGI_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f SIM.root',
-        ],
-      },
-      {
-        'step': 'HLT',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18HLT-00281',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_2_16_UL',
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:DIGI.root \
---fileout file:HLT.root \
---mc \
---eventcontent RAWSIM \
---datatier GEN-SIM-RAW \
---conditions 102X_upgrade2018_realistic_v15 \
---customise_commands "process.source.bypassVersionCheck = cms.untracked.bool(True)\\n" \
---step HLT:2018v32 \
---nThreads {0:} \
---geometry DB:Extended \
---era Run2_2018 \
---python_filename HLT_cfg.py \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../HLT_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f DIGI.root',
-        ],
-      },
-      {
-        'step': 'RECO',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18RECO-00281',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:HLT.root \
---fileout file:RECO.root \
---mc \
---eventcontent AODSIM \
---runUnscheduled \
---datatier AODSIM \
---conditions 106X_upgrade2018_realistic_v11_L1v1 \
---step RAW2DIGI,L1Reco,RECO,RECOSIM,EI \
---nThreads {0:} \
---geometry DB:Extended \
---era Run2_2018 \
---python_filename RECO_cfg.py \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../RECO_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f HLT.root',
-        ],
-      },
-      {
-        'step': 'MINIAOD',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18MiniAOD-00281',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_4_patch1',
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:RECO.root \
---fileout file:MINIAOD.root \
---mc \
---eventcontent MINIAODSIM \
---runUnscheduled \
---datatier MINIAODSIM \
---conditions 106X_upgrade2018_realistic_v11_L1v1 \
---step PAT \
---nThreads {0:} \
---geometry DB:Extended \
---era Run2_2018 \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../MINIAOD_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f RECO.root',
-        ],
-      },
-      {
-        'step': 'NANOAOD',
-        'comments': [
-          'ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18NanoAOD-00292',
-        ],
-        'SCRAM_ARCH': 'slc7_amd64_gcc700',
-        'CMSSW_RELEASE': 'CMSSW_10_6_18',
-        'cmssw_setup_commands': [
-          'git cms-merge-topic missirol:devel_nAOD_106X',
-        ],
-        'cmsDriver': 'cmsDriver.py step1 \
---filein file:MINIAOD.root \
---fileout file:NANOAOD.root \
---step NANO \
---eventcontent NANOAODSIM \
---datatier NANOAODSIM \
---mc \
---conditions 106X_upgrade2018_realistic_v11_L1v1 \
---nThreads {0:} \
---era Run2_2018 \
---customise Configuration/DataProcessing/Utils.addMonitoring \
---customise_commands "process.add_(cms.Service(\'InitRootHandlers\', EnableIMT = cms.untracked.bool(False)))\\n" \
---no_exec \
--n {1:}'.format(opts.cpus, opts.n_events),
-        'job_commands': [
-          'cmsRun ../NANOAOD_configDump.py maxEvents=${NUM_EVENTS}',
-          'rm -f MINIAOD.root',
-        ],
-      },
-    ]
-
-    ### copy steps information in .json format
-    if not opts.dry_run:
-      json.dump(the_steps, open(OUTPUT_DIR+'/steps.json', 'w'), sort_keys=True, indent=2)
 
     ### create output directory and configuration files
     ### (creates corresponding CMSSW areas, if not already available)
@@ -425,7 +227,7 @@ process.source.firstEvent = cms.untracked.uint32(1)\\n"'.format(fragment_localCM
 
     baseDirForCMSSWAreas = os.path.abspath(opts.dir_for_CMSSW_areas)
 
-    for stepDict in the_steps:
+    for stepDict in edmWFlows:
       step_commands = ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
 
       cmsswAreaIsNew = not os.path.isdir(baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src')
@@ -438,10 +240,22 @@ process.source.firstEvent = cms.untracked.uint32(1)\\n"'.format(fragment_localCM
       step_commands += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
       step_commands += ['eval `scram runtime -sh`']
 
-      if cmsswAreaIsNew:
-        if 'cmssw_setup_commands' in stepDict:
-          for _tmpSetupCmd in stepDict['cmssw_setup_commands']:
-            step_commands += [_tmpSetupCmd]
+      if 'cmssw_setup_commands' in stepDict:
+        for _tmpSetupCmdIdx, _tmpSetupCmd in enumerate(stepDict['cmssw_setup_commands']):
+          stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = _tmpSetupCmd\
+            .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
+            .replace('^^FRAGMENT_FILEPATH^^', fragment_abspath)
+
+          if gridpack_abspath is not None:
+            stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = \
+            stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx].replace('^^GRIDPACK_FILEPATH^^', gridpack_abspath)
+
+          step_commands += [stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx]]
+
+      stepDict['cmsDriver'] = stepDict['cmsDriver']\
+        .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
+        .replace('^^NUM_CPUS^^', '{:}'.format(opts.cpus))\
+        .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))
 
       step_commands += ['scram b']
       step_commands += [stepDict['cmsDriver']+' --python_filename '+tmpDir+'/'+stepDict['step']+'_cfg.py']
@@ -512,6 +326,10 @@ if opts.luminosityBlock is not None:
 """
         configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
 
+    ### copy steps information in .json format
+    if not opts.dry_run:
+      json.dump(edmWFlows, open(OUTPUT_DIR+'/workflows.json', 'w'), sort_keys=True, indent=2)
+
     ### create output batch scripts
     outputname_postfix_format = '_{:0'+str(max(1, int(math.ceil(math.log10(1+opts.n_jobs)))))+'d}'
 
@@ -555,7 +373,7 @@ if opts.luminosityBlock is not None:
               ['source /cvmfs/cms.cern.ch/cmsset_default.sh'],
             ]
 
-            for stepDict in the_steps:
+            for stepDict in edmWFlows:
               stepCmds = ['### step: '+stepDict['step']]
               for tmpStepComm in stepDict['comments']:
                 stepCmds += ['### '+tmpStepComm]
@@ -582,8 +400,7 @@ if opts.luminosityBlock is not None:
                 f_exefile.write(_tmp2+'\n')
             del _tmp1, _tmp2
 
-      st = os.stat(EXEFILE_ABSPATH)
-      os.chmod(EXEFILE_ABSPATH, st.st_mode | stat.S_IEXEC)
+      os.chmod(EXEFILE_ABSPATH, os.stat(EXEFILE_ABSPATH).st_mode | stat.S_IEXEC)
 
       print colored_text('output:', ['1', '94']), os.path.relpath(EXEFILE_ABSPATH, os.environ['PWD'])
 

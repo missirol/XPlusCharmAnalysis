@@ -1,13 +1,13 @@
 #!/bin/bash
 
-if [ ! -z ${XCANA_BASE} ]; then
-  echo "environment already set: XCANA_BASE=${XCANA_BASE}"
+if [ ! -z ${HPCA_BASE} ]; then
+  echo "environment already set: HPCA_BASE=${HPCA_BASE}"
   return
 fi
 
-export XCANA_BASE="${PWD}"
+export HPCA_BASE="${PWD}"
 
-export PATH=${PATH}:${XCANA_BASE}
+export PATH=${PATH}:${HPCA_BASE}
 
 export PYTHONPATH="${PYTHONPATH}":"${PWD}"
 export PYTHONPATH="${PYTHONPATH}":"${PWD}"/common

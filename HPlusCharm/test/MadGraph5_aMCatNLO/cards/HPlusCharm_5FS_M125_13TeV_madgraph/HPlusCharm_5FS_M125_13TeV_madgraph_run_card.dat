@@ -82,10 +82,10 @@
 #*********************************************************************
 # min and max pt's (for max, -1 means no cut)                        *
 #*********************************************************************
-  0  = ptj       ! min pt for the jets 
-  0  = ptb       ! min pt for the b 
-  0  = pta       ! min pt for the photons 
-  0  = ptl       ! min pt for the charged leptons 
+ 0.01 = ptj      ! min pt for the jets
+ 0.01 = ptb      ! min pt for the b
+  0  = pta       ! min pt for the photons
+  0  = ptl       ! min pt for the charged leptons
   0  = misset    ! min missing Et (sum of neutrino's momenta)
   0  = ptheavy   ! min pt for one heavy final state
  -1  = ptjmax    ! max pt for the jets

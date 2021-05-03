@@ -2,7 +2,7 @@
 
 set -e
 
-EXE="run.py -i ../../../../../HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8/job_*/NANOAOD.root -p AnalysisDriverHggPlusCharm"
+EXE="run.py -i ${CMSSW_BASE}/../ntuples/201106_test01/HPlusCharm_HToGG_M125_TuneCP5_13TeV_madgraphMLM_pythia8/job_*/NANOAOD.root"
 
 ${EXE} --output-mode recreate -o output_HggPlusCharm.root
 ${EXE} --output-mode recreate -o output_HggPlusCharm_S0.root --opt weight=S0

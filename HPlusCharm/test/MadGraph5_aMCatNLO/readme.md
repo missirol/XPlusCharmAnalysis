@@ -4,6 +4,17 @@ Simulation of H+c process with MadGraph5_aMC@NLO
 This is a set of preliminary instructions to simulate the process `pp -> hc`
 at LO with the MC generator MadGraph5_aMC@NLO (`MG5_aMC`).
 
+**Note #1**:
+this is only a set of preliminary instructions for certain tests;
+some concepts and tools are often introduced without context
+(e.g. Matrix Element calculation, Monte Carlo simulation, CMSSW),
+and the reader is implicitly referred elsewhere for proper documentation on those subjects.
+
+**Note #2**:
+these recipes require to copy files from lxplus machines;
+in the following, it is assumed that the environment variable `${USER_CERN}`
+contains your CERN username.
+
 **Prerequisites**:
 the only input necessary to execute the instructions outlined below is
 the UFO (Universal FeynRules Output) file for the physics model used to simulate the signal.
@@ -11,14 +22,8 @@ The model itself only differs from the SM by the addition of
 the effective Higgs gluon-fusion (`ggH`) coupling.
 Copy the file in the same directory as this `readme`:
 ```
-scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HC_NLO_X0_UFO_yb_yc.tar.gz .
+scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HC_NLO_X0_UFO_yb_yc.tar.gz .
 ```
-
-**Note**:
-this is only a set of preliminary instructions for certain tests;
-some concepts and tools are often introduced without context
-(e.g. Matrix Element calculation, Monte Carlo simulation, CMSSW),
-and the reader is implicitly referred elsewhere for proper documentation on those subjects.
 
 ### Simulation of Matrix-Element (ME) events outside of CMSSW
 
@@ -100,7 +105,7 @@ In the following, the discussion is restricted to the simulation of the full sig
 (with the additional weights needed to separate its three components),
 and the location of the corresponding gridpack is assumed to be
 ```
-${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz
+${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz
 ```
 
 Below is a self-contained recipe to create the gridpack:
@@ -124,7 +129,7 @@ running the various steps of the simulation and reconstruction chain.
 
 Below is a self-contained recipe to create the scripts for the event simulation, and submit them a batch system.
 At the moment, only the HTCondor batch system (i.e. the one available on `lxplus` machines) is supported,
-so this recipe does not work on the PSI T3; this will be fixed in the near future.
+so this recipe does not work on the PSI Tier-3; this will be fixed in the near future.
 The recipe below uses a pre-made gridpack, which can downloaded from `lxplus`.
 The `bdriver_mg5naod` command can take several minutes to complete,
 because it requires the creation of several CMSSW areas and configuration files
@@ -143,14 +148,15 @@ cmsenv
 git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
 scram b
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
-scp lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz .
+scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
 voms-proxy-init --voms cms --rfc --valid 168:00
-bdriver_mg5naod -g HPlusCharm_4FS_M125_TuneCP5_13TeV_madgraph_pythia8_slc7_amd64_gcc630_CMSSW_9_3_16_tarball.tar.xz \
--f HPlusCharm_4FS_HToGG_M125_madgraph_pythia8_GENFragment.py \
+bdriver_mg5naod -g HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
+-f gen_fragments/HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8.py \
+-w HPlusCharm_HToGG_M125_workflows_UL18.json \
 -d ../../../../../../cmssw_areas \
--o output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
+-o output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
 -l 1 -j 1000 -n 100
-bmonitor -i output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
+bmonitor -i output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
 ```
 
 ------------

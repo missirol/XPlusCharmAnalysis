@@ -5,5 +5,7 @@ define j = g u u~ d d~ s s~ c c~ b b~
 
 generate p p > x0 c / t @0
 add process p p > x0 c~ / t @1
+add process p p > x0 c j / t @2
+add process p p > x0 c~ j / t @3
 
-output HPlusCharm_5FS_M125_TuneCP5_13TeV_madgraph_pythia8
+output HPlusCharmPlus01J_5FS_M125_13TeV_madgraphMLM -nojpeg

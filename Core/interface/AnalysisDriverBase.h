@@ -62,9 +62,6 @@ public:
 
 protected:
   TFile* theFile_;
-  //TTree* analyzedEventsTree_; // added by Lars
-  TTree* TestTree_; // added by Lars
-  TFile* TestFile_ = new TFile("TestFile.root", "RECREATE"); // added by Lars
   std::unique_ptr<TTreeReader> theReader_;
 
   std::string outputFilePath_ = "";
@@ -85,10 +82,8 @@ protected:
 
   std::map<std::string, std::unique_ptr<TH1D>> mapTH1D_;
   std::map<std::string, std::unique_ptr<TH2D>> mapTH2D_;
-  //std::map<std::string, std::unique_ptr<TBranch>> mapBranch_; // added by Lars
 
   std::vector<std::string> outputKeys_;
-  //std::vector<std::string> branchKeys_; // added by Lars
 };
 
 template <class T>

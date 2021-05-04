@@ -628,8 +628,8 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
 
     bool DeepCSV_b_tag  = Jet_btagDeepB->At(jet_Idx)     > DeepCSV_b_tag_cut;
     bool DeepFlav_b_tag = Jet_btagDeepFlavB->At(jet_Idx) > DeepFlav_b_tag_cut;
-    bool DeepCSV_c_tag  = btagDeep_CvsL     > DeepCSV_CvsL_c_tag_cut  || btagDeep_CvsB     > DeepCSV_CvsB_c_tag_cut;
-    bool DeepFlav_c_tag = btagDeepFlav_CvsL > DeepFlav_CvsL_c_tag_cut || btagDeepFlav_CvsB > DeepFlav_CvsB_c_tag_cut;
+    bool DeepCSV_c_tag  = btagDeep_CvsL     > DeepCSV_CvsL_c_tag_cut  && btagDeep_CvsB     > DeepCSV_CvsB_c_tag_cut;
+    bool DeepFlav_c_tag = btagDeepFlav_CvsL > DeepFlav_CvsL_c_tag_cut && btagDeepFlav_CvsB > DeepFlav_CvsB_c_tag_cut;
 
     std::vector<bool> vec_tag_flav_bool = {DeepCSV_b_tag, DeepCSV_c_tag, DeepFlav_b_tag, DeepFlav_c_tag};
     std::vector<std::string> vec_tag_flav_string = {"DeepCSV_tag_b", "DeepCSV_tag_c", "DeepFlav_tag_b", "DeepFlav_tag_c"};

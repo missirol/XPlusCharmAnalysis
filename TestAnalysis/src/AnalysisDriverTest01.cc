@@ -507,8 +507,8 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
     float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
     float const leading_signal_muon_phi =     (muon_phi->At(leading_signal_muon_Idx));
     float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
-    float const leading_deltaR = utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi);
-    float const sub_leading_deltaR = utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi);
+    float const leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi));
+    float const sub_leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi));
     if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
       intersec_signal_muon = true;
     } else {
@@ -544,7 +544,7 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
 // ----- Define event flavour ----- //
 std::string AnalysisDriverTest01::GenJetFlavour(const float genjet_pt_cut, const float genjet_eta_cut) {
   std::ostringstream oss;
-  auto const  nGenJet             (*value_ptr<uint>("nJet" , true));
+  auto const  nGenJet             (*value_ptr<uint>("nGenJet" , true));
   auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
   auto const* GenJet_eta          (array_ptr<float>         ("GenJet_eta"           , true));
   auto const* GenJet_pt           (array_ptr<float>         ("GenJet_pt"            , true));

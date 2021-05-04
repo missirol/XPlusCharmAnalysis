@@ -21,7 +21,7 @@ def beautify_rp(rp, title, x_label, y_label, rp_label):
 def my_legend(histos, x, y, width, height):
     leg = ROOT.TLegend(x, y, width, height)
     for histo in histos:
-        leg.Add(histo)
+        leg.AddEntry(histo)
     leg.SetLineWidth(0)
     return leg
 
@@ -214,5 +214,5 @@ if __name__ == "__main__":
 
     #fout.Close()
 
-input("close")
+    input("close")
 

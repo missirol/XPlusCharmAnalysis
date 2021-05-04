@@ -21,6 +21,29 @@ protected:
   std::map<std::string,std::string> read_config();
   std::unique_ptr<PileupWeightCalculator> PUCalc_;
 
+  //TTree* TestTree_;
+  int B_event_flavour_;
+  double B_Z_x_;
+  double B_Z_y_;
+  double B_Z_z_;
+  double B_Z_phi_;
+  double B_Z_theta_;
+  double B_Z_eta_;
+  double B_Z_pt_;
+  double B_Z_mass_;
+  size_t B_nJet_;
+  double B_Jet_x_[20];
+  double B_Jet_y_[20];
+  double B_Jet_z_[20];
+  double B_Jet_phi_[20];
+  double B_Jet_theta_[20];
+  double B_Jet_eta_[20];
+  double B_Jet_pt_[20];
+  double B_Jet_mass_[20];
+  int B_Jet_hadron_flavour_[20];
+
+  //TFile* TestFile_ = new TFile("TestFile.root", "RECREATE");
+
   float muonPt_min_;
   // ### paper requirements ###
   bool is_MC_analysis_;
@@ -136,7 +159,9 @@ protected:
   void Primary_Vertices(std::string accompanying_boson,
                         std::string event_flavour,
                         const double weight);
-
+  void Fill_branches(std::string event_flavour,
+                                         std::vector<size_t> muon_indices,
+                                         std::vector<size_t> Jet_indices);
   //void jet_mass(const std::string&);
   //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const bool  is_MC_analysis,

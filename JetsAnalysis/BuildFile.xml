@@ -1,6 +1,0 @@
-<use name="XPlusCharmAnalysis/Core"/>
-<use name="rootcore"/>
-<use name="rootmath"/>
-<export>
-  <lib name="1"/>
-</export>

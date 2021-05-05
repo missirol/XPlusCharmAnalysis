@@ -1,5 +1,5 @@
-#include <XPlusCharmAnalysis/JetsAnalysis/interface/AnalysisDriverJets01.h>
-#include <XPlusCharmAnalysis/JetsAnalysis/interface/Weights.h>
+#include <XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/AnalysisDriverJets01.h>
+#include <XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/Weights.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #define _USE_MATH_DEFINES
 #include <cmath>
@@ -330,7 +330,7 @@ std::vector<size_t> AnalysisDriverJets01::Jet_cut_flow(std::string event_type,
       for(const auto& muonIdx : Muon_indices){
         float const muon_eta =     (Muon_eta->At(muonIdx));
         float const muon_phi =     (Muon_phi->At(muonIdx));
-        float const deltaR = utils::deltaR2(jet_eta, jet_phi, muon_eta, muon_phi);
+        float const deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, muon_eta, muon_phi));
         if(deltaR < deltaR_cut) {
           intersec_muons = true;
         }    
@@ -339,7 +339,7 @@ std::vector<size_t> AnalysisDriverJets01::Jet_cut_flow(std::string event_type,
       for(const auto& electronIdx : Electron_indices){
         float const electron_eta =     (Electron_eta->At(electronIdx));
         float const electron_phi =     (Electron_phi->At(electronIdx));
-        float const deltaR = utils::deltaR2(jet_eta, jet_phi, electron_eta, electron_phi);
+        float const deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, electron_eta, electron_phi));
         if(deltaR < deltaR_cut) {
           intersec_electrons = true;
         }    
@@ -372,7 +372,7 @@ std::vector<size_t> AnalysisDriverJets01::Jet_cut_flow(std::string event_type,
 // ----- Define event flavour ----- //
 std::string AnalysisDriverJets01::GenJetFlavour(const float genjet_pt_cut, const float genjet_eta_cut) {
   std::ostringstream oss;
-  auto const  nGenJet             (*value_ptr<uint>("nJet" , true));
+  auto const  nGenJet             (*value_ptr<uint>("nGenJet" , true));
   auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
   auto const* GenJet_eta          (array_ptr<float>         ("GenJet_eta"           , true));
   auto const* GenJet_pt           (array_ptr<float>         ("GenJet_pt"            , true));

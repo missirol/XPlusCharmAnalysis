@@ -1,6 +1,5 @@
-#include <XPlusCharmAnalysis/TestAnalysis/interface/AnalysisDriverTest01.h>
-#include <XPlusCharmAnalysis/TestAnalysis/interface/Weights.h>
-#include <XPlusCharmAnalysis/TestAnalysis/interface/Lepton_pair.h>
+#include <XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/AnalysisDriverZPlusCharm01.h>
+#include <XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/Weights.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #define _USE_MATH_DEFINES
 #include <cmath>
@@ -10,15 +9,15 @@
 #include <Math/GenVector/LorentzVector.h>
 #include <Math/GenVector/PtEtaPhiM4D.h>
 
-AnalysisDriverTest01::AnalysisDriverTest01(const std::string& tfile,
+AnalysisDriverZPlusCharm01::AnalysisDriverZPlusCharm01(const std::string& tfile,
                                            const std::string& ttree,
                                            const std::string& outputFilePath,
                                            const std::string& outputFileMode)
-    : AnalysisDriverTest01(outputFilePath, outputFileMode) {
+    : AnalysisDriverZPlusCharm01(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
 }
 
-AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath, 
+AnalysisDriverZPlusCharm01::AnalysisDriverZPlusCharm01(const std::string& outputFilePath, 
                                            const std::string& outputFileMode)
     : AnalysisDriverBase(outputFilePath, outputFileMode) {}
 
@@ -26,7 +25,7 @@ AnalysisDriverTest01::AnalysisDriverTest01(const std::string& outputFilePath,
 //   - actions prior to event loop, e.g.
 //     creation of output histograms/trees,
 //     configuration of global parameters
-void AnalysisDriverTest01::init() {
+void AnalysisDriverZPlusCharm01::init() {
   std::ostringstream oss;
   // histogram: events counter
   addTH1D("eventsProcessed", {0, 1});
@@ -205,7 +204,7 @@ void AnalysisDriverTest01::init() {
 }
 
 // event analysis: function executed inside the event loop
-void AnalysisDriverTest01::analyze() {
+void AnalysisDriverZPlusCharm01::analyze() {
   std::ostringstream oss;
   H1("eventsProcessed")->Fill(0.5, 1.);
 
@@ -252,7 +251,7 @@ void AnalysisDriverTest01::analyze() {
   std::cout << oss.str();
 }
 
-std::map<std::string,std::string> AnalysisDriverTest01::read_config() {
+std::map<std::string,std::string> AnalysisDriverZPlusCharm01::read_config() {
   std::string config_path = outputFilePath_.substr(0, outputFilePath_.find(".")) + ".conf";
   std::ifstream cFile (config_path);
   std::map<std::string,std::string> constants_mapping;
@@ -274,7 +273,7 @@ std::map<std::string,std::string> AnalysisDriverTest01::read_config() {
 }
 
 
-void AnalysisDriverTest01::printMuons(const std::string& collectionName, const float minPt) {
+void AnalysisDriverZPlusCharm01::printMuons(const std::string& collectionName, const float minPt) {
   auto const nMuon(*value_ptr<uint>("n" + collectionName, true));
   auto const* Muon_pt(array_ptr<float>(collectionName + "_pt", true));
   auto const* Muon_eta(array_ptr<float>(collectionName + "_eta", true));
@@ -298,7 +297,7 @@ void AnalysisDriverTest01::printMuons(const std::string& collectionName, const f
 }
 
 
-std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t num_steps) {
+std::vector<float> AnalysisDriverZPlusCharm01::linspace(float start, float end, size_t num_steps) {
   float step_size = (end - start)/(num_steps - 1);
   std::vector<float> return_vec;
   for(size_t i = 0; i < num_steps; ++i) {
@@ -307,13 +306,13 @@ std::vector<float> AnalysisDriverTest01::linspace(float start, float end, size_t
   return return_vec;
 }
 
-void AnalysisDriverTest01::fill_kin_histos( std::string prefix, const double weight, const float pt, const float eta, const float phi) {
+void AnalysisDriverZPlusCharm01::fill_kin_histos( std::string prefix, const double weight, const float pt, const float eta, const float phi) {
   H1(prefix + "_pt") ->Fill(pt, weight);
   H1(prefix + "_eta")->Fill(eta, weight);
   H1(prefix + "_phi")->Fill(phi, weight);
 }
 
-void AnalysisDriverTest01::fill_mass_kin_histos( std::string prefix, const double weight, const float mass, const float pt, const float eta, const float phi) {
+void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( std::string prefix, const double weight, const float mass, const float pt, const float eta, const float phi) {
   H1(prefix + "_mass")->Fill(mass, weight);
   H1(prefix + "_pt")  ->Fill(pt, weight);
   H1(prefix + "_eta") ->Fill(eta, weight);
@@ -323,7 +322,7 @@ void AnalysisDriverTest01::fill_mass_kin_histos( std::string prefix, const doubl
 
 
 // ----- Muon selection ----- //
-std::vector<size_t> AnalysisDriverTest01::Marinos_Muon_cut_flow(std::string event_flavour,
+std::vector<size_t> AnalysisDriverZPlusCharm01::Marinos_Muon_cut_flow(std::string event_flavour,
                                                                 std::vector<size_t> muon_indices,
                                                                 const double weight,
                                                                 const float muon_iso_tightness,
@@ -366,7 +365,7 @@ std::vector<size_t> AnalysisDriverTest01::Marinos_Muon_cut_flow(std::string even
 
 
 // ----- Mass window ----- //
-std::vector<size_t> AnalysisDriverTest01::Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin) {
+std::vector<size_t> AnalysisDriverZPlusCharm01::Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin) {
   std::vector<size_t> output_vector;
   auto const* muon_pt   (array_ptr<float>("Muon_pt",   true));
   auto const* muon_eta  (array_ptr<float>("Muon_eta",  true));
@@ -391,7 +390,7 @@ std::vector<size_t> AnalysisDriverTest01::Cut_muon_Z_mass_window(std::vector<siz
 
 
 // ----- Muon histograms ----- //
-void AnalysisDriverTest01::Fill_muon_histograms(std::string event_flavour, size_t muon1Idx, size_t muon2Idx, const double weight, const float muon_Z_margin) {
+void AnalysisDriverZPlusCharm01::Fill_muon_histograms(std::string event_flavour, size_t muon1Idx, size_t muon2Idx, const double weight, const float muon_Z_margin) {
   auto const* muon_charge (array_ptr<int>(  "Muon_charge", true));
   auto const* muon_pt     (array_ptr<float>("Muon_pt",     true));
   auto const* muon_eta    (array_ptr<float>("Muon_eta",    true));
@@ -434,12 +433,12 @@ void AnalysisDriverTest01::Fill_muon_histograms(std::string event_flavour, size_
   }
 }
 
-double AnalysisDriverTest01::DeepCSV_CvsB(double Pc, double Pb_bb) {
+double AnalysisDriverZPlusCharm01::DeepCSV_CvsB(double Pc, double Pb_bb) {
   if(Pc < 0 || Pb_bb < 0) return -1;
   else return Pc/(Pc+Pb_bb);
 }
 
-double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
+double AnalysisDriverZPlusCharm01::DeepCSV_CvsL(double Pc, double Pb_bb) {
   if(Pc < 0 || Pb_bb < 0) {
     return -1;
   } else {
@@ -448,11 +447,11 @@ double AnalysisDriverTest01::DeepCSV_CvsL(double Pc, double Pb_bb) {
   }
 }
 
-double AnalysisDriverTest01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
+double AnalysisDriverZPlusCharm01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
   return Pc/(Pc+Pb_bb_lepb);
 }
 
-double AnalysisDriverTest01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
+double AnalysisDriverZPlusCharm01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
   double Pudsg = 1 - Pc - Pb_bb_lepb;
   return Pc/(Pc+Pudsg);
 }
@@ -460,7 +459,7 @@ double AnalysisDriverTest01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
 
 
 // ----- Jet selection ----- //
-std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_boson,
+std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(std::string accompanying_boson,
                                                        std::string event_flavour, 
                                                        std::vector<size_t> Jet_indices,
                                                        size_t leading_signal_muon_Idx,
@@ -542,7 +541,7 @@ std::vector<size_t> AnalysisDriverTest01::Jet_cut_flow(std::string accompanying_
 
 
 // ----- Define event flavour ----- //
-std::string AnalysisDriverTest01::GenJetFlavour(const float genjet_pt_cut, const float genjet_eta_cut) {
+std::string AnalysisDriverZPlusCharm01::GenJetFlavour(const float genjet_pt_cut, const float genjet_eta_cut) {
   std::ostringstream oss;
   auto const  nGenJet             (*value_ptr<uint>("nGenJet" , true));
   auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
@@ -587,7 +586,7 @@ std::string AnalysisDriverTest01::GenJetFlavour(const float genjet_pt_cut, const
 
 
 // ----- Jet Histograms ----- //
-void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
+void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(bool is_MC_analysis,
                                                std::string accompanying_boson,
                                                std::string event_flavour, 
                                                std::vector<size_t> Jet_indices,
@@ -701,7 +700,7 @@ void AnalysisDriverTest01::Fill_Jet_histograms(bool is_MC_analysis,
 
 
 // ----- Combine steps for Monte Carlo jet analysis ----- //
-void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
+void AnalysisDriverZPlusCharm01::MC_Jet_analysis(std::string accompanying_boson,
                                            std::string event_flavour,
                                            std::vector<size_t> Jet_indices,
                                            size_t leading_signal_muon_Idx,
@@ -761,7 +760,7 @@ void AnalysisDriverTest01::MC_Jet_analysis(std::string accompanying_boson,
 
 
 // ----- Combine steps for Data jet analysis ----- //
-void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
+void AnalysisDriverZPlusCharm01::Data_Jet_analysis(std::string accompanying_boson,
                                              std::vector<size_t> Jet_indices,
                                              size_t leading_signal_muon_Idx,
                                              size_t sub_leading_signal_muon_Idx,
@@ -807,7 +806,7 @@ void AnalysisDriverTest01::Data_Jet_analysis(std::string accompanying_boson,
 
 
 
-void AnalysisDriverTest01::Primary_Vertices(std::string accompanying_boson,
+void AnalysisDriverZPlusCharm01::Primary_Vertices(std::string accompanying_boson,
                                             std::string event_flavour,
                                             const double weight) {
   auto const PV_npvs    (*value_ptr<int>("PV_npvs"    , true));
@@ -819,7 +818,7 @@ void AnalysisDriverTest01::Primary_Vertices(std::string accompanying_boson,
 
 
 // ----- The main analysis function ----- //
-void AnalysisDriverTest01::paper_analysis(const bool  is_MC_analysis,
+void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                                           const double weight,
                                           const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
                                           const float muon_pt_leading, 

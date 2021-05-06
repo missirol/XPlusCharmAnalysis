@@ -66,7 +66,11 @@ if __name__ == "__main__":
     n_MC_events_TTJets = 884637 # for one file
     TTJets_lumi_scale = lumi_scale_factor(n_MC_events_TTJets, TTJets_cross_section, DY_Data_Lumi)
 
-    TTJets_Dileptonic_xsec = 40 #88.29 # in pb
+    BR_tt_full_hadr = 0.457
+    BR_tt_lept_jets = 0.438
+    BR_tt_dilept_jets = 0.105
+
+    TTJets_Dileptonic_xsec = TTJets_cross_section * BR_tt_dilept_jets # in pb
     n_MC_events_TTJets_Dileptonic = 719178
     TTJets_Dileptonic_lumi_scale = lumi_scale_factor(n_MC_events_TTJets_Dileptonic, TTJets_Dileptonic_xsec, DY_Data_Lumi)
 
@@ -88,13 +92,9 @@ if __name__ == "__main__":
     cnv_jet_pt.cd()
     hstack = make_hstack(fData, [fMC1, fMC2], jet_pt_histo_keys, [DY_lumi_scale, TTJets_Dileptonic_lumi_scale])
     cnv_jet_pt.Draw()
-    cnv_jet_pt.Print(out_path, "pdf")
-
-
-
-
+    #cnv_jet_pt.Print(out_path, "pdf")
+    cnv_jet_pt.SaveAs(out_path)
 
 
     #fout.Close()
-
 input("close")

@@ -68,11 +68,11 @@ def make_rp(title, x_label, y_label, rp_label, Data_file, MC_files, histo_key_li
                 MC_histo.Scale(scale_facts[i])
                 histos.append(MC_histo)
         else:
-            tmp_histo = ROOT.TH1D()
-            for MC_histo_key in histo_key_list[1:]:
+            tmp_histo = histo_key_list[1]
+            for MC_histo_key in histo_key_list[2:]:
                 MC_histo = MC_files[i].Get(MC_histo_key)
-                MC_histo.Scale(scale_facts[i])
                 tmp_histo.Add(MC_histo)
+            tmp_histo.Scale(scale_facts[i])
             histos.append(tmp_histo)
 
 
@@ -101,7 +101,11 @@ if __name__ == "__main__":
     n_MC_events_TTJets = 884637 # for one file
     TTJets_lumi_scale = lumi_scale_factor(n_MC_events_TTJets, TTJets_cross_section, DY_Data_Lumi)
 
-    TTJets_Dileptonic_xsec = 40 #88.29 # in pb
+    BR_tt_full_hadr = 0.457
+    BR_tt_lept_jets = 0.438
+    BR_tt_dilept_jets = 0.105
+
+    TTJets_Dileptonic_xsec = TTJets_cross_section * BR_tt_dilept_jets # in pb
     n_MC_events_TTJets_Dileptonic = 719178
     TTJets_Dileptonic_lumi_scale = lumi_scale_factor(n_MC_events_TTJets_Dileptonic, TTJets_Dileptonic_xsec, DY_Data_Lumi)
 

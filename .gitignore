@@ -9,3 +9,4 @@
 *.tar.gz
 __init__.py
 outputs_*/
+*.vscode/

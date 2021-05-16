@@ -150,7 +150,7 @@ bdriver_mg5naod -g HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10
 -w HPlusCharm_HToGG_M125_workflows_UL18.json \
 -d ../../../../../../cmssw_areas \
 -o output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
--l 1 -j 1000 -n 100
+-l 1 -j 1000 -n 100 --time 08:00:00 --mem 2G
 bmonitor -i output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
 ```
 

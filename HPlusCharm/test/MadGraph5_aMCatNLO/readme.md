@@ -128,15 +128,10 @@ The next step is to use the gridpack(s) to generate and reconstruct events,
 running the various steps of the simulation and reconstruction chain.
 
 Below is a self-contained recipe to create the scripts for the event simulation, and submit them a batch system.
-At the moment, only the HTCondor batch system (i.e. the one available on `lxplus` machines) is supported,
-so this recipe does not work on the PSI Tier-3; this will be fixed in the near future.
-The recipe below uses a pre-made gridpack, which can downloaded from `lxplus`.
+The recipe below uses a pre-made gridpack, which can be downloaded from `lxplus`.
 The `bdriver_mg5naod` command can take several minutes to complete,
 because it requires the creation of several CMSSW areas and configuration files
 (one for each step of the simulation+reconstruction chain).
-Currently, the only output of this workflow are the simulated events in NANOAOD format
-(other, intermediate, formats can be retained by commenting
-the relevant `rm` directives in `bdriver_mg5naod`).
 ```
 ##
 ## step-2: generate H(gg)+c MC events in EDM format
@@ -155,7 +150,7 @@ bdriver_mg5naod -g HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10
 -w HPlusCharm_HToGG_M125_workflows_UL18.json \
 -d ../../../../../../cmssw_areas \
 -o output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
--l 1 -j 1000 -n 100
+-l 1 -j 1000 -n 100 --time 08:00:00 --mem 2G
 bmonitor -i output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
 ```
 

@@ -15,177 +15,209 @@ from XPlusCharmAnalysis.Core.utils.das import load_dataset_data, skim_das_jsondu
 
 #### main
 if __name__ == '__main__':
-    ### args
-    parser = argparse.ArgumentParser(
-     prog='./'+os.path.basename(__file__),
-     formatter_class=argparse.RawDescriptionHelpFormatter,
-     description=__doc__)
+   ### args
+   parser = argparse.ArgumentParser(
+    prog='./'+os.path.basename(__file__),
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    description=__doc__)
 
-    parser.add_argument('-o', '--output', dest='output', action='store', default=None, required=True,
-                        help='path to output directory')
+   parser.add_argument('-o', '--output', dest='output', action='store', default=None, required=True,
+                       help='path to output directory')
 
-    parser.add_argument('-g', '--gridpack', dest='gridpack', action='store', default=None,
-                        help='path to gridpack (archive file)')
+   parser.add_argument('-g', '--gridpack', dest='gridpack', action='store', default=None,
+                       help='path to gridpack (archive file)')
 
-    parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
-                        help='path to fragment (python file)')
+   parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
+                       help='path to fragment (python file)')
 
-    parser.add_argument('-w', '--wf-json', dest='wf_json', action='store', default=None, required=True,
-                        help='path to .json file containing list of EDM workflows')
+   parser.add_argument('-w', '--wf-json', dest='wf_json', action='store', default=None, required=True,
+                       help='path to .json file containing list of EDM workflows')
 
-    parser.add_argument('-d', '--dir-for-CMSSW-areas', dest='dir_for_CMSSW_areas', action='store', default=None, required=True,
-                        help='path to directory for CMSSW areas (required for individual MC-generation steps)')
+   parser.add_argument('-d', '--dir-for-CMSSW-areas', dest='dir_for_CMSSW_areas', action='store', default=None, required=True,
+                       help='path to directory for CMSSW areas (required for individual MC-generation steps)')
 
-    parser.add_argument('-j', '--n-jobs', dest='n_jobs', action='store', type=int, default=None, required=True,
-                        help='number of jobs')
+   parser.add_argument('-j', '--n-jobs', dest='n_jobs', action='store', type=int, default=None, required=True,
+                       help='number of jobs')
 
-    parser.add_argument('-n', '--n-events', dest='n_events', action='store', type=int, default=None, required=True,
-                        help='number of events per job')
+   parser.add_argument('-n', '--n-events', dest='n_events', action='store', type=int, default=None, required=True,
+                       help='number of events per job')
 
-    parser.add_argument('-l', '--first-luminosityBlock', dest='first_luminosityBlock', action='store', type=int, default=1,
-                        help='value of first luminosityBlock')
+   parser.add_argument('-l', '--first-luminosityBlock', dest='first_luminosityBlock', action='store', type=int, default=1,
+                       help='value of first luminosityBlock')
 
-    parser.add_argument('--jobdirname', dest='jobdirname', action='store', default='job',
-                        help='prefix of batch-job sub-directories (example: [JOBDIRNAME]_[counter]/)')
+   parser.add_argument('--jobdirname', dest='jobdirname', action='store', default='job',
+                       help='prefix of batch-job sub-directories (example: [JOBDIRNAME]_[counter]/)')
 
-    parser.add_argument('--cpus', dest='cpus', action='store', type=int, default=1,
-                        help='argument of HTCondor parameter "RequestCpus"')
+   parser.add_argument('-b', '--batch-system', dest='batch_system', action='store', default='auto', choices=['auto', 'htc', 'slurm'],
+                       help='keyword to select batch system (default: "auto")"')
 
-    parser.add_argument('--memory', dest='memory', action='store', type=int, default=2000,
-                        help='argument of HTCondor parameter "RequestMemory"')
+   parser.add_argument('--cpus', dest='cpus', action='store', default='1',
+                       help='argument of HTCondor parameter "RequestCpus"')
 
-    parser.add_argument('--runtime', dest='runtime', action='store', type=int, default=10800,
-                        help='argument of HTCondor parameter "+RequestRuntime"')
+   parser.add_argument('--memory', dest='memory', action='store', default='1G',
+                       help='argument of HTCondor parameter "RequestMemory"')
 
-    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
-                        help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
+   parser.add_argument('--time', dest='time', action='store', default='01:00:00',
+                       help='argument of HTCondor parameter "+RequestRuntime"')
 
-    parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,
-                        help='argument of HTCondor parameter "+AccountingGroup" (by default, the parameter is not specified)')
+   parser.add_argument('-q', '--queue', dest='queue', action='store', default='wn',
+                       help='name of partition on the batch system (SLURM: "--partition")')
 
-    parser.add_argument('--batch-name', dest='batch_name', action='store', default=None,
-                        help='argument of HTCondor parameter "batch_name" (if not specified, basename of argument of "--output" is used)')
+   parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
+                       help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
 
-    parser.add_argument('-s', '--submit', dest='submit', action='store_true', default=False,
-                        help='submit job(s) on the batch system')
+   parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,
+                       help='argument of HTCondor parameter "+AccountingGroup" (by default, the parameter is not specified)')
 
-    parser.add_argument('--export-LD-LIBRARY-PATH', dest='export_LD_LIBRARY_PATH', action='store_true', default=False,
-                        help='export explicitly the environment variable "LD_LIBRARY_PATH" in the batch-job executable')
+   parser.add_argument('--name', dest='job_name', action='store', default=None,
+                       help='name of batch job (HTCondor: "batch_name", SLURM: "--job-name") [default: basename of argument of "--output"]')
 
-    parser.add_argument('--dry-run', dest='dry_run', action='store_true', default=False,
-                        help='enable dry-run mode')
+   parser.add_argument('-s', '--submit', dest='submit', action='store_true', default=False,
+                       help='submit job(s) on the batch system')
 
-    parser.add_argument('-v', '--verbose', dest='verbose', action='store_true', default=False,
-                        help='enable verbose mode')
+   parser.add_argument('--export-LD-LIBRARY-PATH', dest='export_LD_LIBRARY_PATH', action='store_true', default=False,
+                       help='export explicitly the environment variable "LD_LIBRARY_PATH" in the batch-job executable')
 
-    opts, opts_unknown = parser.parse_known_args()
-    ### -------------------------
+   parser.add_argument('--dry-run', dest='dry_run', action='store_true', default=False,
+                       help='enable dry-run mode')
 
-    log_prx = os.path.basename(__file__)+' -- '
+   parser.add_argument('-v', '--verbosity', dest='verbosity', nargs='?', type=int, default=0, const=1,
+                       help='level of verbosity (default: 0)')
 
-    ### opts --------------------
-    if len(opts_unknown) > 0:
-       KILL(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
+   opts, opts_unknown = parser.parse_known_args()
+   ### -------------------------
 
-    if 'CMSSW_BASE' not in os.environ:
-       KILL(log_prx+'global variable CMSSW_BASE is not defined (set up CMSSW environment with "cmsenv" before submitting jobs)')
+   log_prx = os.path.basename(__file__)+' -- '
 
-    if os.path.exists(opts.output):
-       KILL(log_prx+'target path to output directory already exists [-o]: '+str(opts.output))
+   ### opts --------------------
+   if len(opts_unknown) > 0:
+     KILL(log_prx+'unrecognized command-line arguments: '+str(opts_unknown))
 
-    OUTPUT_DIR = os.path.abspath(opts.output)
+   if 'CMSSW_BASE' not in os.environ:
+     KILL(log_prx+'global variable CMSSW_BASE is not defined (set up CMSSW environment with "cmsenv" before submitting jobs)')
 
-    if opts.gridpack is not None and not os.path.isfile(opts.gridpack):
-       KILL(log_prx+'invalid path to gridpack (archive file) [-g]: '+str(opts.gridpack))
+   if os.path.exists(opts.output):
+     KILL(log_prx+'target path to output directory already exists [-o]: '+str(opts.output))
 
-    if not os.path.isfile(opts.fragment):
-       KILL(log_prx+'invalid path to fragment (python file) [-f]: '+str(opts.fragment))
+   OUTPUT_DIR = os.path.abspath(opts.output)
 
-    if not os.path.isfile(opts.wf_json):
-       KILL(log_prx+'invalid path to .json file containing list of EDM workflows [-w]: '+str(opts.wf_json))
+   if opts.gridpack is not None and not os.path.isfile(opts.gridpack):
+     KILL(log_prx+'invalid path to gridpack (archive file) [-g]: '+str(opts.gridpack))
 
-    edmWFlows = json.load(open(opts.wf_json, 'r'))
+   if not os.path.isfile(opts.fragment):
+     KILL(log_prx+'invalid path to fragment (python file) [-f]: '+str(opts.fragment))
 
-    if opts.n_jobs <= 0:
-       KILL(log_prx+'logic error: requesting non-positive number of jobs [-j]: '+str(opts.n_jobs))
+   if not os.path.isfile(opts.wf_json):
+     KILL(log_prx+'invalid path to .json file containing list of EDM workflows [-w]: '+str(opts.wf_json))
 
-    if opts.n_events <= 0:
-       KILL(log_prx+'logic error: requesting non-positive number of events per job [-n]: '+str(opts.n_events))
+   edmWFlows = json.load(open(opts.wf_json, 'r'))
 
-    if opts.first_luminosityBlock <= 0:
-       KILL(log_prx+'logic error: requesting non-positive value for first luminosityBlock (use positive value for argument of option "-l")')
+   if opts.n_jobs <= 0:
+     KILL(log_prx+'logic error: requesting non-positive number of jobs [-j]: '+str(opts.n_jobs))
 
-    if opts.submit and (not opts.dry_run):
-       which('condor_submit')
+   if opts.n_events <= 0:
+     KILL(log_prx+'logic error: requesting non-positive number of events per job [-n]: '+str(opts.n_events))
 
-    if opts.cpus <= 0:
-       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "RequestCpus": '+str(opts.cpus))
+   if opts.first_luminosityBlock <= 0:
+     KILL(log_prx+'logic error: requesting non-positive value for first luminosityBlock (use positive value for argument of option "-l")')
 
-    if opts.memory <= 0:
-       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "RequestMemory": '+str(opts.memory))
+   if opts.batch_system == 'htc':
+     try: which('condor_q')
+     except: KILL(log_prx+'selected HTCondor batch system, but the executable "condor_q" is not available')
+   elif opts.batch_system == 'slurm':
+     try: which('squeue')
+     except: KILL(log_prx+'selected SLURM batch system, but the executable "squeue" is not available')
+   else:
+     try:
+       which('condor_q')
+       opts.batch_system = 'htc'
+     except:
+       try:
+         which('squeue')
+         opts.batch_system = 'slurm'
+       except:
+         KILL(log_prx+'automatic selection of batch system failed (HTCondor and SLURM are both unavailable)')
 
-    if opts.runtime <= 0:
-       KILL(log_prx+'invalid (non-positive) value for HTCondor parameter "+RequestRuntime": '+str(opts.runtime))
+   if opts.submit and (not opts.dry_run):
+     if opts.batch_system == 'htc': which('condor_submit')
+     elif opts.batch_system == 'slurm': which('sbatch')
 
-    is_slc7_arch = False
-    if os.environ['SCRAM_ARCH'].startswith('slc7'): is_slc7_arch = True
-    elif os.environ['SCRAM_ARCH'].startswith('slc6'): pass
-    else:
-       KILL(log_prc+'could not infer architecture from environment variable "SCRAM_ARCH": '+str(os.environ['SCRAM_ARCH']))
+   is_slc7_arch = False
+   if os.environ['SCRAM_ARCH'].startswith('slc7'): is_slc7_arch = True
+   elif os.environ['SCRAM_ARCH'].startswith('slc6'): pass
+   else:
+     KILL(log_prc+'could not infer architecture from environment variable "SCRAM_ARCH": '+str(os.environ['SCRAM_ARCH']))
 
-    ### voms proxy
-    voms_proxy_path = None
+   ### voms proxy
+   voms_proxy_path = None
 
-    if ('X509_USER_PROXY' in os.environ):
-       voms_proxy_path = os.environ['X509_USER_PROXY']
-    else:
-       voms_proxy_path = '/tmp/x509up_u'+str(os.getuid())
+   if 'X509_USER_PROXY' in os.environ:
+     voms_proxy_path = os.environ['X509_USER_PROXY']
+   else:
+     voms_proxy_path = '/tmp/x509up_u'+str(os.getuid())
 
-    if not os.path.isfile(voms_proxy_path):
-       EXE('voms-proxy-init --voms cms', verbose=opts.verbose, dry_run=opts.dry_run)
+   if opts.batch_system == 'slurm':
+     if not (voms_proxy_path.startswith(os.environ['HOME']) or voms_proxy_path.startswith('/work/'+os.environ['USER'])):
+       KILL(log_prx+'invalid path to voms proxy (should be under ${HOME} or /work/${USER}): '+voms_proxy_path)
 
-    if not os.path.isfile(voms_proxy_path):
-       KILL(log_prx+'invalid path to voms proxy: '+voms_proxy_path)
+   if not os.path.isfile(voms_proxy_path):
+     EXE('voms-proxy-init -voms cms -rfc -valid 168:00', verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
 
-    MKDIRP(OUTPUT_DIR, verbose=opts.verbose, dry_run=opts.dry_run)
-    EXE('cp '+voms_proxy_path+' '+OUTPUT_DIR+'/X509_USER_PROXY', verbose=opts.verbose, dry_run=opts.dry_run)
+   if not os.path.isfile(voms_proxy_path):
+     KILL(log_prx+'invalid path to voms proxy: '+voms_proxy_path)
 
-    ### copy driver command
-    if not opts.dry_run:
-      with open(os.path.abspath(OUTPUT_DIR+'/cmdLog'), 'w') as file_cmdLog:
-        file_cmdLog.write('#!/bin/bash'+'\n')
-        file_cmdLog.write('cd '+os.getcwd()+'\n')
-        file_cmdLog.write((' '.join(sys.argv[:]))+'\n')
-        os.chmod(file_cmdLog.name, os.stat(file_cmdLog.name).st_mode | stat.S_IEXEC)
+   if opts.batch_system == 'slurm':
+     OUTPUT_DIR_FINAL = OUTPUT_DIR
+     OUTPUT_DIR = os.path.abspath('.tmp')
+     while os.path.exists(OUTPUT_DIR):
+       OUTPUT_DIR += 'x'
 
-    ### condor submission file
-    SUBFILE_ABSPATH = OUTPUT_DIR+'/condor.sub'
+   MKDIRP(OUTPUT_DIR, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
 
-    if os.path.exists(SUBFILE_ABSPATH):
+   if opts.batch_system == 'htc':
+     EXE('cp '+voms_proxy_path+' '+OUTPUT_DIR+'/X509_USER_PROXY', verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+
+   ### copy driver command
+   if not opts.dry_run:
+     with open(os.path.abspath(OUTPUT_DIR+'/cmdLog'), 'w') as file_cmdLog:
+       file_cmdLog.write('#!/bin/bash'+'\n')
+       file_cmdLog.write('cd '+os.getcwd()+'\n')
+       file_cmdLog.write((' '.join(sys.argv[:]))+'\n')
+       os.chmod(file_cmdLog.name, os.stat(file_cmdLog.name).st_mode | stat.S_IEXEC)
+
+   jobIndex_nDigits = max(1, int(math.ceil(math.log10(opts.first_luminosityBlock+opts.n_jobs))))
+   outputname_postfix_format = '_{:0'+str(jobIndex_nDigits)+'d}'
+
+   ### condor submission file
+   if opts.batch_system == 'htc':
+
+     SUBFILE_ABSPATH = OUTPUT_DIR+'/condor.sub'
+  
+     if os.path.exists(SUBFILE_ABSPATH):
        KILL(log_prx+'target output file already exists (condor submission file): '+SUBFILE_ABSPATH)
 
-    SUBFILE_LINES = [
-      'BASEDIR = '+OUTPUT_DIR,
-      'batch_name = '+(opts.batch_name if (opts.batch_name is not None) else '$Fn(BASEDIR)'),
-      'initialdir = $DIRNAME(QFILE)',
-      'executable = $(initialdir)/exe.sh',
-      'output = logs/out.$(Cluster).$(Process)',
-      'error  = logs/err.$(Cluster).$(Process)',
-      'log    = logs/log.$(Cluster).$(Process)',
-      '#arguments =',
-      '#transfer_executable = True',
-      '#transfer_input_files =',
-      'universe = vanilla',
-      'getenv = True',
-      'should_transfer_files = IF_NEEDED',
-      'when_to_transfer_output = ON_EXIT',
-      'requirements = (OpSysAndVer == "'+('CentOS7' if is_slc7_arch else 'SL6')+'")',
-      'RequestCpus = '+str(opts.cpus),
-      'RequestMemory = '+str(opts.memory),
-      '+RequestRuntime = '+str(opts.runtime),
-    ]
-
-    if opts.JobFlavour is not None:
+     SUBFILE_LINES = [
+       'BASEDIR = '+OUTPUT_DIR_FINAL,
+       'batch_name = '+(opts.job_name if (opts.job_name is not None) else '$Fn(BASEDIR)'),
+       'initialdir = $DIRNAME(QFILE)',
+       'executable = $(initialdir)/exe.sh',
+       'output = logs/out.$(Cluster).$(Process)',
+       'error  = logs/err.$(Cluster).$(Process)',
+       'log    = logs/log.$(Cluster).$(Process)',
+       '#arguments =',
+       '#transfer_executable = True',
+       '#transfer_input_files =',
+       'universe = vanilla',
+       'getenv = True',
+       'should_transfer_files = IF_NEEDED',
+       'when_to_transfer_output = ON_EXIT',
+       'requirements = (OpSysAndVer == "'+('CentOS7' if is_slc7_arch else 'SL6')+'")',
+       'RequestCpus = '+str(opts.cpus),
+       'RequestMemory = '+str(opts.memory),
+       '+RequestRuntime = '+str(opts.time),
+     ]
+  
+     if opts.JobFlavour is not None:
        JobFlavour = opts.JobFlavour
        while JobFlavour.startswith("'") or JobFlavour.startswith('"'):
          JobFlavour = JobFlavour[1:]
@@ -194,8 +226,8 @@ if __name__ == '__main__':
        SUBFILE_LINES += [
          '+JobFlavour = "{:}"'.format(JobFlavour)
        ]
-
-    if opts.AccountingGroup is not None:
+  
+     if opts.AccountingGroup is not None:
        AccountingGroup = opts.AccountingGroup
        while AccountingGroup.startswith("'") or AccountingGroup.startswith('"'):
          AccountingGroup = AccountingGroup[1:]
@@ -204,79 +236,136 @@ if __name__ == '__main__':
        SUBFILE_LINES += [
          '+AccountingGroup = "{:}"'.format(AccountingGroup)
        ]
+  
+     SUBFILE_LINES += [
+       'x509userproxy = $(BASEDIR)/X509_USER_PROXY',
+       'queue QFILE matching files $(BASEDIR)/*/flag.queue',
+     ]
 
-    SUBFILE_LINES += [
-      'x509userproxy = $(BASEDIR)/X509_USER_PROXY',
-      'queue QFILE matching files $(BASEDIR)/*/flag.queue',
-    ]
-
-    if not opts.dry_run:
+     if not opts.dry_run:
        with open(SUBFILE_ABSPATH, 'w') as f_subfile:
-          for _tmp in SUBFILE_LINES:
-              f_subfile.write(_tmp+'\n')
+         for _tmp in SUBFILE_LINES:
+           f_subfile.write(_tmp+'\n')
 
-    ### steps
-    gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
-    fragment_abspath = os.path.abspath(opts.fragment)
-    fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
+   elif opts.batch_system == 'slurm':
 
-    ### create output directory and configuration files
-    ### (creates corresponding CMSSW areas, if not already available)
-    tmpDir = OUTPUT_DIR+'/.tmp'
-    MKDIRP(tmpDir, verbose=opts.verbose, dry_run=opts.dry_run)
+     jobName = opts.job_name if opts.job_name is not None else os.path.basename(OUTPUT_DIR_FINAL)
 
-    baseDirForCMSSWAreas = os.path.abspath(opts.dir_for_CMSSW_areas)
+     EXEFILE_LINES = [
+       '#!/bin/bash -e',
+       '#SBATCH --account=t3',
+       '#SBATCH --partition='+opts.queue,
+       '#SBATCH --job-name='+jobName,
+       '#SBATCH --cpus-per-task='+opts.cpus,
+       '#SBATCH --mem='+opts.memory,
+       '#SBATCH --time='+opts.time,
+       '#SBATCH --nodes=1',
+       '#SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out',
+       '#SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err',
+       '',
+       'echo "------------------------------------------------------------"',
+       'echo "[`date`] Job started"',
+       'echo "------------------------------------------------------------"',
+       'DATE_START=`date +%s`',
+       '',
+       'echo HOSTNAME: ${HOSTNAME}',
+       'echo HOME: ${HOME}',
+       'echo USER: ${USER}',
+       'echo X509_USER_PROXY: ${X509_USER_PROXY}',
+       'echo CMD-LINE ARGS: $@',
+       '',
+       'if [ -z ${SLURM_ARRAY_TASK_ID} ]; then',
+       '  printf "%s\\n" "Environment variable \\"SLURM_ARRAY_TASK_ID\\" is not defined. Job will be stopped." 1>&2',
+       '  exit 1',
+       'fi',
+       '',
+       '# define SLURM_JOB_NAME and SLURM_ARRAY_JOB_ID, if they are not defined already (e.g. if script is executed locally)',
+       '[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME='+jobName,
+       '[ ! -z ${SLURM_ARRAY_JOB_ID} ] || SLURM_ARRAY_JOB_ID=local$(date +%y%m%d%H%M%S)',
+       '',
+       'echo SLURM_JOB_NAME: ${SLURM_JOB_NAME}',
+       'echo SLURM_JOB_ID: ${SLURM_JOB_ID}',
+       'echo SLURM_ARRAY_JOB_ID: ${SLURM_ARRAY_JOB_ID}',
+       'echo SLURM_ARRAY_TASK_ID: ${SLURM_ARRAY_TASK_ID}',
+       '',
+       'OUTPUT_DIR='+OUTPUT_DIR_FINAL+'/'+opts.jobdirname+'_$(printf "%0'+str(jobIndex_nDigits)+'d" ${SLURM_ARRAY_TASK_ID})',
+       'echo OUTPUT_DIR: ${OUTPUT_DIR}',
+       '',
+       '[ ! -f ${OUTPUT_DIR}/flag.done ] || exit 0',
+       '',
+       'if [ ! -f ${X509_USER_PROXY} ]; then',
+       '  printf "%s\\n" "Authentication failed, invalid path to grid-certificate proxy: ${X509_USER_PROXY}" 1>&2',
+       '  exit 1',
+       'fi',
+       '',
+       '# local /scratch dir to be used by the job',
+       'TMPDIR=/scratch/${USER}/slurm/${SLURM_JOB_NAME}_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}',
+       'echo TMPDIR: ${TMPDIR}',
+       'mkdir -p ${TMPDIR}',
+     ]
 
-    for stepDict in edmWFlows:
-      step_commands = ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
+   ### steps
+   gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
+   fragment_abspath = os.path.abspath(opts.fragment)
+   fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
 
-      cmsswAreaIsNew = not os.path.isdir(baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src')
+   ### create output directory and configuration files
+   ### (creates corresponding CMSSW areas, if not already available)
+   tmpDir = OUTPUT_DIR+'/.tmp'
+   MKDIRP(tmpDir, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
 
-      if cmsswAreaIsNew:
-        step_commands += ['mkdir -p '+baseDirForCMSSWAreas]
-        step_commands += ['cd '+baseDirForCMSSWAreas]
-        step_commands += ['scram project CMSSW '+stepDict['CMSSW_RELEASE']]
+   baseDirForCMSSWAreas = os.path.abspath(opts.dir_for_CMSSW_areas)
 
-      step_commands += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
-      step_commands += ['eval `scram runtime -sh`']
+   for stepDict in edmWFlows:
+     step_commands = ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
 
-      if 'cmssw_setup_commands' in stepDict:
-        for _tmpSetupCmdIdx, _tmpSetupCmd in enumerate(stepDict['cmssw_setup_commands']):
-          stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = _tmpSetupCmd\
-            .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
-            .replace('^^FRAGMENT_FILEPATH^^', fragment_abspath)
+     cmsswAreaIsNew = not os.path.isdir(baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src')
 
-          if gridpack_abspath is not None:
-            stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = \
-            stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx].replace('^^GRIDPACK_FILEPATH^^', gridpack_abspath)
+     if cmsswAreaIsNew:
+       step_commands += ['mkdir -p '+baseDirForCMSSWAreas]
+       step_commands += ['cd '+baseDirForCMSSWAreas]
+       step_commands += ['scram project CMSSW '+stepDict['CMSSW_RELEASE']]
 
-          step_commands += [stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx]]
+     step_commands += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
+     step_commands += ['eval `scram runtime -sh`']
 
-      stepDict['cmsDriver'] = stepDict['cmsDriver']\
-        .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
-        .replace('^^NUM_CPUS^^', '{:}'.format(opts.cpus))\
-        .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))
+     if 'cmssw_setup_commands' in stepDict:
+       for _tmpSetupCmdIdx, _tmpSetupCmd in enumerate(stepDict['cmssw_setup_commands']):
+         stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = _tmpSetupCmd\
+           .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
+           .replace('^^FRAGMENT_FILEPATH^^', fragment_abspath)
 
-      step_commands += ['scram b']
-      step_commands += [stepDict['cmsDriver']+' --python_filename '+tmpDir+'/'+stepDict['step']+'_cfg.py']
-      step_commands += ['edmConfigDump '+tmpDir+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+         if gridpack_abspath is not None:
+           stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx] = \
+           stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx].replace('^^GRIDPACK_FILEPATH^^', gridpack_abspath)
 
-      #!! TBI: manual removal of wrongly-expanded module in DIGI step
-      #!! (https://github.com/cms-sw/cmssw/issues/28172)
-      if stepDict['step'] == 'DIGI':
-        step_commands += ['sed -i "s|, process.None||g" '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+         step_commands += [stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx]]
 
-      if not opts.dry_run:
-        with open(OUTPUT_DIR+'/'+stepDict['step']+'_setup.sh', 'w') as file_setup:
-          file_setup.write('#!/bin/bash'+'\n\n')
-          for _tmpStepCmd in step_commands:
-            file_setup.write(_tmpStepCmd+'\n')
+     stepDict['cmsDriver'] = stepDict['cmsDriver']\
+       .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
+       .replace('^^NUM_CPUS^^', '{:}'.format(opts.cpus))\
+       .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))
 
-      EXE(' && '.join(step_commands), verbose=opts.verbose, dry_run=opts.dry_run)
+     step_commands += ['scram b -j 4']
+     step_commands += [stepDict['cmsDriver']+' --python_filename '+tmpDir+'/'+stepDict['step']+'_cfg.py']
+     step_commands += ['edmConfigDump '+tmpDir+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
 
-      ## add varParsing to configuration dump
-      with open(OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py', 'a') as configDump_file:
-        custom_str = """
+     #!! HACK: manual removal of wrongly-expanded module in DIGI step
+     #!! (https://github.com/cms-sw/cmssw/issues/28172)
+     if stepDict['step'] == 'DIGI':
+       step_commands += ['sed -i "s|, process.None||g" '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+
+     if not opts.dry_run:
+       with open(OUTPUT_DIR+'/'+stepDict['step']+'_setup.sh', 'w') as file_setup:
+         file_setup.write('#!/bin/bash'+'\n\n')
+         for _tmpStepCmd in step_commands:
+           file_setup.write(_tmpStepCmd+'\n')
+
+     EXE(' && '.join(step_commands), verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+
+     ## add varParsing to configuration dump
+     with open(OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py', 'a') as configDump_file:
+       custom_str = """
 ###
 ### customization added by {:} [time-stamp: {:}]
 ###
@@ -324,85 +413,173 @@ if opts.luminosityBlock is not None:
   process.source.firstLuminosityBlock = opts.luminosityBlock
   process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
 """
-        configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
+       configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
 
-    ### copy steps information in .json format
-    if not opts.dry_run:
-      json.dump(edmWFlows, open(OUTPUT_DIR+'/workflows.json', 'w'), sort_keys=True, indent=2)
+   ### copy steps' information to .json file
+   if not opts.dry_run:
+     json.dump(edmWFlows, open(OUTPUT_DIR+'/workflows.json', 'w'), sort_keys=True, indent=2)
 
-    ### create output batch scripts
-    outputname_postfix_format = '_{:0'+str(max(1, int(math.ceil(math.log10(1+opts.n_jobs)))))+'d}'
+   ### create output batch script(s)
+   for job_idx in range(opts.first_luminosityBlock, opts.first_luminosityBlock+opts.n_jobs):
 
-    for job_idx in range(1, 1+opts.n_jobs):
+     # name of output sub-directory
+     i_OUTPUT_DIR = OUTPUT_DIR+'/'+opts.jobdirname+outputname_postfix_format.format(job_idx)
+     i_OUTPUT_DIR_FINAL = OUTPUT_DIR_FINAL+'/'+opts.jobdirname+outputname_postfix_format.format(job_idx)
 
-      lumiBlock_val = job_idx + opts.first_luminosityBlock
+     # create logs/ directory for HTCondor log-files
+     MKDIRP(i_OUTPUT_DIR+'/logs', verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
 
-      # name of output sub-directory
-      i_OUTPUT_DIR = OUTPUT_DIR+'/'+opts.jobdirname+outputname_postfix_format.format(job_idx)
+     # number of events for this job
+     i_maxEvents = opts.n_events
 
-      # create logs/ directory for HTCondor log-files
-      MKDIRP(i_OUTPUT_DIR+'/logs', verbose=opts.verbose, dry_run=opts.dry_run)
+     # HTCondor
+     if opts.batch_system == 'htc':
 
-      # create (empty) queue-file to trigger job submission
-      EXE('touch '+i_OUTPUT_DIR+'/flag.queue', verbose=opts.verbose, dry_run=opts.dry_run)
+       # create (empty) queue-file to trigger HTCondor job submission
+       EXE('touch '+i_OUTPUT_DIR+'/flag.queue', verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
 
-      # number of events for this job
-      i_maxEvents = opts.n_events
+       # HTCondor uses one executable per job
+       EXEFILE_ABSPATH = i_OUTPUT_DIR+'/exe.sh'
 
-      EXEFILE_ABSPATH = i_OUTPUT_DIR+'/exe.sh'
-
-      if os.path.exists(EXEFILE_ABSPATH):
+       if os.path.exists(EXEFILE_ABSPATH):
          KILL(log_prx+'target output file already exists (executable of batch job): '+EXEFILE_ABSPATH)
 
-      if not opts.dry_run:
+       if not opts.dry_run:
          with open(EXEFILE_ABSPATH, 'w') as f_exefile:
-            f_exefile.write('#!/bin/bash\n')
+           f_exefile.write('#!/bin/bash -e\n')
 
-            # export explicitly the environment variable LD_LIBRARY_PATH
-            if opts.export_LD_LIBRARY_PATH:
-              if 'LD_LIBRARY_PATH' in os.environ:
-                f_exefile.write('\n'+'export LD_LIBRARY_PATH='+os.environ['LD_LIBRARY_PATH']+'\n')
+           # export explicitly the environment variable LD_LIBRARY_PATH
+           if opts.export_LD_LIBRARY_PATH:
+             if 'LD_LIBRARY_PATH' in os.environ:
+               f_exefile.write('\n'+'export LD_LIBRARY_PATH='+os.environ['LD_LIBRARY_PATH']+'\n')
 
-            i_SHELL_COMMANDS = [
-              ['set -e'],
-              ['JOBOUTPUT_DIR='+i_OUTPUT_DIR],
-              ['NUM_LUMIBLOCK='+str(job_idx)],
-              ['NUM_EVENTS='+str(opts.n_events)],
-              ['cd ${JOBOUTPUT_DIR}'],
-              ['[ ! -f flag.done ] || exit 0'],
-              ['source /cvmfs/cms.cern.ch/cmsset_default.sh'],
-            ]
+           i_SHELL_COMMANDS = [
+             ['OUTPUT_DIR='+OUTPUT_DIR_FINAL],
+             ['JOBOUTPUT_DIR='+i_OUTPUT_DIR_FINAL],
+             ['NUM_LUMIBLOCK='+str(job_idx)],
+             ['NUM_EVENTS='+str(opts.n_events)],
+             ['cd ${JOBOUTPUT_DIR}'],
+             ['[ ! -f flag.done ] || exit 0'],
+             ['source /cvmfs/cms.cern.ch/cmsset_default.sh'],
+           ]
 
-            for stepDict in edmWFlows:
-              stepCmds = ['### step: '+stepDict['step']]
-              for tmpStepComm in stepDict['comments']:
-                stepCmds += ['### '+tmpStepComm]
+           for stepDict in edmWFlows:
+             stepCmds = ['### step: '+stepDict['step']]
+             for tmpStepComm in stepDict['comments']:
+               stepCmds += ['### '+tmpStepComm]
 
-              stepCmds += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
-              stepCmds += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
-              stepCmds += ['eval `scram runtime -sh`']
-              stepCmds += ['cd ${JOBOUTPUT_DIR}']
+             stepCmds += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
+             stepCmds += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
+             stepCmds += ['eval `scram runtime -sh`']
+             stepCmds += ['cd ${JOBOUTPUT_DIR}']
 
-              for _tmpJobCmd in stepDict['job_commands']:
-                stepCmds += [_tmpJobCmd]
+             for _tmpJobCmd in stepDict['job_commands']:
+               stepCmds += [_tmpJobCmd]
 
-              i_SHELL_COMMANDS += [stepCmds]
+             i_SHELL_COMMANDS += [stepCmds]
 
-            i_SHELL_COMMANDS += [[
-              '### completion flag',
-              'cd ${JOBOUTPUT_DIR}',
-              'touch flag.done',
-            ]]
+           i_SHELL_COMMANDS += [[
+             '### completion flag',
+             'touch ${JOBOUTPUT_DIR}/flag.done',
+           ]]
 
-            for _tmp1 in i_SHELL_COMMANDS:
-              f_exefile.write('\n')
-              for _tmp2 in _tmp1:
-                f_exefile.write(_tmp2+'\n')
-            del _tmp1, _tmp2
+           for _tmp1 in i_SHELL_COMMANDS:
+             f_exefile.write('\n')
+             for _tmp2 in _tmp1:
+               f_exefile.write(_tmp2+'\n')
+           del _tmp1, _tmp2
 
-      os.chmod(EXEFILE_ABSPATH, os.stat(EXEFILE_ABSPATH).st_mode | stat.S_IEXEC)
+       os.chmod(EXEFILE_ABSPATH, os.stat(EXEFILE_ABSPATH).st_mode | stat.S_IEXEC)
 
-      print colored_text('output:', ['1', '94']), os.path.relpath(EXEFILE_ABSPATH, os.environ['PWD'])
+       print colored_text('output:', ['1', '94']), os.path.relpath(EXEFILE_ABSPATH, os.environ['PWD'])
 
-    if opts.submit:
-       EXE('condor_submit '+SUBFILE_ABSPATH, suspend=False, verbose=opts.verbose, dry_run=opts.dry_run)
+   # SLURM workflow only uses one executable
+   if opts.batch_system == 'slurm':
+
+     EXEFILE_ABSPATH = OUTPUT_DIR+'/slurm_exe.sh'
+
+     if os.path.exists(EXEFILE_ABSPATH):
+       KILL(log_prx+'target output file already exists (SLURM job executable file): '+EXEFILE_ABSPATH)
+
+     EXEFILE_LINES += [
+       'NUM_LUMIBLOCK=${SLURM_ARRAY_TASK_ID}',
+       'NUM_EVENTS='+str(opts.n_events),
+       'cd ${TMPDIR}',
+       '',
+       'source /cvmfs/cms.cern.ch/cmsset_default.sh',
+     ]
+
+     for stepDict in edmWFlows:
+       EXEFILE_LINES += ['']
+       EXEFILE_LINES += ['### step: '+stepDict['step']]
+       for tmpStepComm in stepDict['comments']: EXEFILE_LINES += ['### '+tmpStepComm]
+       EXEFILE_LINES += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
+       EXEFILE_LINES += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
+       EXEFILE_LINES += ['eval `scram runtime -sh`']
+       EXEFILE_LINES += ['cd ${TMPDIR}']
+       for _tmpJobCmd in stepDict['job_commands']:
+         EXEFILE_LINES += [_tmpJobCmd]
+
+     EXEFILE_LINES += [
+       '',
+       'touch ${TMPDIR}/flag.done',
+       '',
+       'if [ ! -d ${OUTPUT_DIR}/logs ]; then',
+       '  if [[ ${OUTPUT_DIR} == /pnfs/* ]]; then',
+       '  (',
+       '    (! command -v scram &> /dev/null) || eval `scram unsetenv -sh`',
+       '    gfal-mkdir -p root://t3dcachedb.psi.ch:1094/${OUTPUT_DIR}/logs',
+       '    sleep 5',
+       '  )',
+       '  else',
+       '    mkdir -p ${OUTPUT_DIR}/logs',
+       '  fi',
+       'fi',
+       '',
+       'for tmpf in /work/${USER}/test/.slurm/${SLURM_JOB_NAME}_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}.{out,err}; do',
+       '  [ -f ${tmpf} ] || continue # stdout/err outputs not produced if running locally',
+       '  if [[ ${OUTPUT_DIR} == /pnfs/* ]]; then',
+       '    xrdcp -f -N ${tmpf} root://t3dcachedb.psi.ch:1094//${OUTPUT_DIR}/logs',
+       '  else',
+       '    cp ${tmpf} ${OUTPUT_DIR}/logs',
+       '  fi',
+       '  printf "%s\\n" "> output file copied: ${tmpf} -> ${OUTPUT_DIR}/logs"',
+       'done',
+       '',
+       'for tmpf in ${TMPDIR}/*.root ${TMPDIR}/flag.done; do',
+       '  if [[ ${OUTPUT_DIR} == /pnfs/* ]]; then',
+       '    xrdcp -f -N ${tmpf} root://t3dcachedb.psi.ch:1094//${OUTPUT_DIR}',
+       '  else',
+       '    cp ${tmpf} ${OUTPUT_DIR}',
+       '  fi',
+       '  printf "%s\\n" "> output file copied: ${tmpf} -> ${OUTPUT_DIR}"',
+       'done',
+       '',
+       '# removal of temporary working dir when job is completed',
+       'rm -rf ${TMPDIR}',
+       '',
+       'echo "------------------------------------------------------------"',
+       'echo "[`date`] Job completed successfully"',
+       'DATE_END=`date +%s`',
+       'runtime=$((DATE_END-DATE_START))',
+       'echo "[`date`] Elapsed time: ${runtime} sec"',
+       'echo "------------------------------------------------------------"',
+     ]
+
+     if not opts.dry_run:
+       with open(EXEFILE_ABSPATH, 'w') as f_exefile:
+         for _tmp in EXEFILE_LINES: f_exefile.write(_tmp+'\n')
+       os.chmod(EXEFILE_ABSPATH, os.stat(EXEFILE_ABSPATH).st_mode | stat.S_IEXEC)
+
+     MKDIRP(os.path.dirname(OUTPUT_DIR_FINAL), verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+     EXE('mv '+OUTPUT_DIR+' '+OUTPUT_DIR_FINAL, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+     EXEFILE_ABSPATH = OUTPUT_DIR_FINAL+'/'+os.path.basename(EXEFILE_ABSPATH)
+     if not opts.dry_run:
+       print colored_text('output:', ['1', '94']), EXEFILE_ABSPATH
+
+   if opts.submit:
+     if opts.batch_system == 'htc':
+       EXE('condor_submit '+SUBFILE_ABSPATH, suspend=False, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+     elif opts.batch_system == 'slurm':
+       EXE('squeue ---array='+str(opts.first_luminosityBlock)+'-'+str(first_luminosityBlock+opts.n_jobs-1)+' '+EXEFILE_ABSPATH,
+         suspend=False, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)

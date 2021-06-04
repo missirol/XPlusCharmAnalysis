@@ -119,8 +119,7 @@ void AnalysisDriverZPlusCharm01::init() {
   std::vector<std::string> bosons = {"Z"};
   std::vector<std::string> event_flavours = {"Data", "none", "b", "c", "cc", "light"};
   std::vector<std::string> channels = {"MuCh"}; // {"MuCh", "ElCh"}
-  std::vector<std::string> add_infos = {"\b", // backspace to remove one underscore
-                                        "after_muon_cuts",
+  std::vector<std::string> add_infos = {"after_muon_cuts",
                                         "before_Z_mass_window",
                                         "after_Z_mass_window",
                                         "before_jet_cuts", 
@@ -141,20 +140,20 @@ void AnalysisDriverZPlusCharm01::init() {
           std::string prefix = boson + "_" + event_flavour + "_" + channel + "_" + add_info + "_";
 
           // ----- lepton part ----- //
-          addTH1D(prefix + "lepton1_pt",       linspace(0, 100, 101));
-          addTH1D(prefix + "lepton1_eta",      linspace(-2.4, 2.4, 101));
+          addTH1D(prefix + "lepton1_pt",       linspace(0, 250, 101));
+          addTH1D(prefix + "lepton1_eta",      linspace(-2.5, 2.5, 101));
           addTH1D(prefix + "lepton1_phi",      linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton2_pt",       linspace(0, 100, 101));
-          addTH1D(prefix + "lepton2_eta",      linspace(-2.4, 2.4, 101));
+          addTH1D(prefix + "lepton2_pt",       linspace(0, 250, 101));
+          addTH1D(prefix + "lepton2_eta",      linspace(-2.5, 2.5, 101));
           addTH1D(prefix + "lepton2_phi",      linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton_plus_pt",   linspace(0, 100, 101));
-          addTH1D(prefix + "lepton_plus_eta",  linspace(-2.4, 2.4, 101));
+          addTH1D(prefix + "lepton_plus_pt",   linspace(0, 250, 101));
+          addTH1D(prefix + "lepton_plus_eta",  linspace(-2.5, 2.5, 101));
           addTH1D(prefix + "lepton_plus_phi",  linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton_minus_pt",  linspace(0, 100, 101));
-          addTH1D(prefix + "lepton_minus_eta", linspace(-2.4, 2.4, 101));
+          addTH1D(prefix + "lepton_minus_pt",  linspace(0, 250, 101));
+          addTH1D(prefix + "lepton_minus_eta", linspace(-2.5, 2.5, 101));
           addTH1D(prefix + "lepton_minus_phi", linspace(-4, 4, 101));
           addTH1D(prefix + "Z_mass",           linspace(70, 110, 101));
-          addTH1D(prefix + "Z_pt",             linspace(0, 100, 101));
+          addTH1D(prefix + "Z_pt",             linspace(0, 500, 101));
           addTH1D(prefix + "Z_eta",            linspace(-6, 6, 101));
           addTH1D(prefix + "Z_phi",            linspace(-4, 4, 101));
 
@@ -348,13 +347,13 @@ std::vector<float> AnalysisDriverZPlusCharm01::linspace(float start, float end, 
 }
 
 void AnalysisDriverZPlusCharm01::init_kin_histos(std::string prefix) {
-      addTH1D(prefix + "_pt",   linspace(0, 400, 101));
+      addTH1D(prefix + "_pt",   linspace(0, 500, 101));
       addTH1D(prefix + "_eta",  linspace(-6, 6, 101));
       addTH1D(prefix + "_phi",  linspace(-4, 4, 101));
 }
 
 void AnalysisDriverZPlusCharm01::init_mass_kin_histos(std::string prefix) {
-      addTH1D(prefix + "_mass", linspace(0, 50, 101));
+      addTH1D(prefix + "_mass", linspace(0, 100, 101));
       init_kin_histos(prefix);
 }
 
@@ -932,6 +931,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
     }
 
     if(Good_Jets.size() > 0) {
+      Fill_muon_histograms(bos_flav_ch + "after_jet_cuts" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
       // ----- fill jet histograms after requirements ----- //
       Fill_Jet_histograms(is_MC_analysis, 
                           bos_flav_ch + "after_jet_cuts" + "_",
@@ -971,6 +971,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
       }
       
       if(good_c_tagged_jets.size() > 0){
+        Fill_muon_histograms(bos_flav_ch + "c_tagged_jets" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
         // ----- fill c-tagged jet histograms ----- //
         Fill_Jet_histograms(is_MC_analysis, 
                             bos_flav_ch + "c_tagged_jets" + "_",

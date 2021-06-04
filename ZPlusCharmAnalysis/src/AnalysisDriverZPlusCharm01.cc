@@ -346,18 +346,18 @@ std::vector<float> AnalysisDriverZPlusCharm01::linspace(float start, float end, 
   return return_vec;
 }
 
-void AnalysisDriverZPlusCharm01::init_kin_histos(std::string prefix) {
+void AnalysisDriverZPlusCharm01::init_kin_histos(const std::string& prefix) {
       addTH1D(prefix + "_pt",   linspace(0, 500, 101));
       addTH1D(prefix + "_eta",  linspace(-6, 6, 101));
       addTH1D(prefix + "_phi",  linspace(-4, 4, 101));
 }
 
-void AnalysisDriverZPlusCharm01::init_mass_kin_histos(std::string prefix) {
+void AnalysisDriverZPlusCharm01::init_mass_kin_histos(const std::string& prefix) {
       addTH1D(prefix + "_mass", linspace(0, 100, 101));
       init_kin_histos(prefix);
 }
 
-void AnalysisDriverZPlusCharm01::fill_kin_histos( std::string prefix, const double weight, const float pt, const float eta, const float phi) {
+void AnalysisDriverZPlusCharm01::fill_kin_histos( const std::string& prefix, const double weight, const float pt, const float eta, const float phi) {
   H1(prefix + "_pt") ->Fill(pt, weight);
   H1(prefix + "_eta")->Fill(eta, weight);
   H1(prefix + "_phi")->Fill(phi, weight);
@@ -371,7 +371,7 @@ void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( std::string prefix, const
 
 
 // ----- Muon selection ----- //
-std::vector<size_t> AnalysisDriverZPlusCharm01::Marinos_Muon_cut_flow(std::vector<size_t> muon_indices,
+std::vector<size_t> AnalysisDriverZPlusCharm01::Marinos_Muon_cut_flow(const std::vector<size_t>& muon_indices,
                                                                       const double weight,
                                                                       const float muon_iso_tightness,
                                                                       const float muon_pt_leading, 
@@ -412,7 +412,7 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Marinos_Muon_cut_flow(std::vecto
 
 
 // ----- Mass window ----- //
-std::vector<size_t> AnalysisDriverZPlusCharm01::Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin) {
+std::vector<size_t> AnalysisDriverZPlusCharm01::Cut_muon_Z_mass_window( const std::vector<size_t>& muon_indices, const float muon_Z_margin) {
   std::vector<size_t> output_vector;
   auto const* muon_pt   (array_ptr<float>("Muon_pt",   true));
   auto const* muon_eta  (array_ptr<float>("Muon_eta",  true));
@@ -437,9 +437,9 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Cut_muon_Z_mass_window(std::vect
 
 
 // ----- Muon histograms ----- //
-void AnalysisDriverZPlusCharm01::Fill_muon_histograms(std::string prefix,
-                                                      size_t muon1Idx, 
-                                                      size_t muon2Idx, 
+void AnalysisDriverZPlusCharm01::Fill_muon_histograms(const std::string& prefix,
+                                                      const size_t muon1Idx, 
+                                                      const size_t muon2Idx, 
                                                       const double weight, 
                                                       const float muon_Z_margin) {
   auto const* muon_charge (array_ptr<int>(  "Muon_charge", true));
@@ -482,12 +482,12 @@ void AnalysisDriverZPlusCharm01::Fill_muon_histograms(std::string prefix,
   }
 }
 
-double AnalysisDriverZPlusCharm01::DeepCSV_CvsB(double Pc, double Pb_bb) {
+double AnalysisDriverZPlusCharm01::DeepCSV_CvsB(const double Pc, const double Pb_bb) {
   if(Pc < 0 || Pb_bb < 0) return -1;
   else return Pc/(Pc+Pb_bb);
 }
 
-double AnalysisDriverZPlusCharm01::DeepCSV_CvsL(double Pc, double Pb_bb) {
+double AnalysisDriverZPlusCharm01::DeepCSV_CvsL(const double Pc, const double Pb_bb) {
   if(Pc < 0 || Pb_bb < 0) {
     return -1;
   } else {
@@ -496,11 +496,11 @@ double AnalysisDriverZPlusCharm01::DeepCSV_CvsL(double Pc, double Pb_bb) {
   }
 }
 
-double AnalysisDriverZPlusCharm01::DeepFlav_CvsB(double Pc, double Pb_bb_lepb) {
+double AnalysisDriverZPlusCharm01::DeepFlav_CvsB(const double Pc, const double Pb_bb_lepb) {
   return Pc/(Pc+Pb_bb_lepb);
 }
 
-double AnalysisDriverZPlusCharm01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
+double AnalysisDriverZPlusCharm01::DeepFlav_CvsL(const double Pc, const double Pb_bb_lepb) {
   double Pudsg = 1 - Pc - Pb_bb_lepb;
   return Pc/(Pc+Pudsg);
 }
@@ -508,10 +508,10 @@ double AnalysisDriverZPlusCharm01::DeepFlav_CvsL(double Pc, double Pb_bb_lepb) {
 
 
 // ----- Jet selection ----- //
-std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(std::string prefix, 
-                                                             std::vector<size_t> Jet_indices,
-                                                             size_t leading_signal_muon_Idx,
-                                                             size_t sub_leading_signal_muon_Idx,
+std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(const std::string& prefix, 
+                                                             const std::vector<size_t>& Jet_indices,
+                                                             const size_t leading_signal_muon_Idx,
+                                                             const size_t sub_leading_signal_muon_Idx,
                                                              const double weight,
                                                              const int least_jet_Id,
                                                              const int least_jet_puId,
@@ -635,13 +635,13 @@ std::string AnalysisDriverZPlusCharm01::GenJetFlavour(const float genjet_pt_cut,
 }
 
 // ----- Jet tagging ----- //
-std::vector<std::string> AnalysisDriverZPlusCharm01::Get_tag_flavour(size_t jet_Idx,
-                                                                     float DeepCSV_b_tag_cut,
-                                                                     float DeepCSV_CvsL_c_tag_cut,
-                                                                     float DeepCSV_CvsB_c_tag_cut,
-                                                                     float DeepFlav_b_tag_cut,
-                                                                     float DeepFlav_CvsL_c_tag_cut,
-                                                                     float DeepFlav_CvsB_c_tag_cut) {
+std::vector<std::string> AnalysisDriverZPlusCharm01::Get_tag_flavour(const size_t jet_Idx,
+                                                                     const float DeepCSV_b_tag_cut,
+                                                                     const float DeepCSV_CvsL_c_tag_cut,
+                                                                     const float DeepCSV_CvsB_c_tag_cut,
+                                                                     const float DeepFlav_b_tag_cut,
+                                                                     const float DeepFlav_CvsL_c_tag_cut,
+                                                                     const float DeepFlav_CvsB_c_tag_cut) {
   auto const* Jet_btagDeepB     (array_ptr<float>("Jet_btagDeepB"     , true)); 
   auto const* Jet_btagDeepC     (array_ptr<float>("Jet_btagDeepC"     , true)); 
   auto const* Jet_btagDeepFlavB (array_ptr<float>("Jet_btagDeepFlavB" , true)); 
@@ -673,7 +673,7 @@ std::vector<std::string> AnalysisDriverZPlusCharm01::Get_tag_flavour(size_t jet_
 }
 
 
-std::string AnalysisDriverZPlusCharm01::Get_true_hadron_flavour(size_t jet_Idx) {
+std::string AnalysisDriverZPlusCharm01::Get_true_hadron_flavour(const size_t jet_Idx) {
   auto const* Jet_hadronFlavour (array_ptr<int>("Jet_hadronFlavour"   , true));
 
   if(Jet_hadronFlavour->At(jet_Idx) == 5) return "b";
@@ -682,7 +682,7 @@ std::string AnalysisDriverZPlusCharm01::Get_true_hadron_flavour(size_t jet_Idx) 
 }
 
 // ----- leading Jet ----- //
-size_t AnalysisDriverZPlusCharm01::Get_leading_jet(std::vector<size_t> Jet_indices) {
+size_t AnalysisDriverZPlusCharm01::Get_leading_jet(const std::vector<size_t>& Jet_indices) {
   auto const* Jet_pt      (array_ptr<float>("Jet_pt"   , true)); 
 
   size_t leading_jet = Jet_indices[0];
@@ -699,11 +699,11 @@ size_t AnalysisDriverZPlusCharm01::Get_leading_jet(std::vector<size_t> Jet_indic
 
 
 // ----- Discriminator Histograms ----- //
-void AnalysisDriverZPlusCharm01::fill_discriminator_histograms(std::string prefix,
-                                                               float CSV_CvsB,
-                                                               float CSV_CvsL,
-                                                               float Flav_CvsB,
-                                                               float Flav_CvsL,
+void AnalysisDriverZPlusCharm01::fill_discriminator_histograms(const std::string& prefix,
+                                                               const float CSV_CvsB,
+                                                               const float CSV_CvsL,
+                                                               const float Flav_CvsB,
+                                                               const float Flav_CvsL,
                                                                const double weight) {
   H1(prefix + "_DeepCSV_CvsB")      ->Fill(CSV_CvsB, weight);
   H1(prefix + "_DeepCSV_CvsL")      ->Fill(CSV_CvsL, weight);
@@ -715,16 +715,16 @@ void AnalysisDriverZPlusCharm01::fill_discriminator_histograms(std::string prefi
 
 
 // ----- Jet Histograms ----- //
-void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(bool is_MC_analysis,
-                                                     std::string prefix,
-                                                     std::vector<size_t> Jet_indices,
+void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
+                                                     const std::string& prefix,
+                                                     const std::vector<size_t>& Jet_indices,
                                                      const double weight,
-                                                     float DeepCSV_b_tag_cut,
-                                                     float DeepCSV_CvsL_c_tag_cut,
-                                                     float DeepCSV_CvsB_c_tag_cut,
-                                                     float DeepFlav_b_tag_cut,
-                                                     float DeepFlav_CvsL_c_tag_cut,
-                                                     float DeepFlav_CvsB_c_tag_cut) {
+                                                     const float DeepCSV_b_tag_cut,
+                                                     const float DeepCSV_CvsL_c_tag_cut,
+                                                     const float DeepCSV_CvsB_c_tag_cut,
+                                                     const float DeepFlav_b_tag_cut,
+                                                     const float DeepFlav_CvsL_c_tag_cut,
+                                                     const float DeepFlav_CvsB_c_tag_cut) {
   auto const* Jet_mass    (array_ptr<float>("Jet_mass" , true)); 
   auto const* Jet_pt      (array_ptr<float>("Jet_pt"   , true)); 
   auto const* Jet_eta     (array_ptr<float>("Jet_eta"  , true)); 
@@ -818,7 +818,7 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(bool is_MC_analysis,
   }
 }
 
-void AnalysisDriverZPlusCharm01::Primary_Vertices(std::string prefix, const double weight) {
+void AnalysisDriverZPlusCharm01::Primary_Vertices(const std::string& prefix, const double weight) {
   auto const PV_npvs    (*value_ptr<int>("PV_npvs"    , true));
   auto const PV_npvsGood(*value_ptr<int>("PV_npvsGood", true));
   H1(prefix + "PV_amount_per_event"     )->Fill(PV_npvs, weight);
@@ -845,12 +845,12 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                                           const float deltaR_cut,
                                           const float genjet_pt_cut,
                                           const float genjet_eta_cut,
-                                          float DeepCSV_b_tag_cut,
-                                          float DeepCSV_CvsL_c_tag_cut,
-                                          float DeepCSV_CvsB_c_tag_cut,
-                                          float DeepFlav_b_tag_cut,
-                                          float DeepFlav_CvsL_c_tag_cut,
-                                          float DeepFlav_CvsB_c_tag_cut) {
+                                          const float DeepCSV_b_tag_cut,
+                                          const float DeepCSV_CvsL_c_tag_cut,
+                                          const float DeepCSV_CvsB_c_tag_cut,
+                                          const float DeepFlav_b_tag_cut,
+                                          const float DeepFlav_CvsL_c_tag_cut,
+                                          const float DeepFlav_CvsB_c_tag_cut) {
   std::ostringstream oss;
 
   std::string boson = "Z";

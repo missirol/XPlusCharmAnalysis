@@ -51,97 +51,76 @@ protected:
   float DeepFlav_CvsB_c_tag_cut_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
+
   std::vector<float> linspace(float, float, size_t );
-  void fill_kin_histos(std::string prefix, const double weight, const float pt, const float eta, const float phi);
-  void fill_mass_kin_histos(std::string prefix, const double weight, const float mass, const float pt, const float eta, const float phi);
 
-  std::vector<size_t> Marinos_Muon_cut_flow(std::string event_flavour,
-                                            std::vector<size_t> muon_indices,
-                                            const double weight,
-                                            const float muon_iso_tightness,
-                                            const float muon_pt_leading, 
-                                            const float muon_pt_subleading, 
-                                            const float muon_eta_cut);
+  void init_kin_histos(const std::string& prefix);
+  void init_mass_kin_histos(const std::string& prefix);
 
-  std::vector<size_t> Cut_muon_Z_mass_window(std::vector<size_t> muon_indices, const float muon_Z_margin);
+  void fill_kin_histos(const std::string& prefix, const double weight, const float pt, const float eta, const float phi);
+  void fill_mass_kin_histos(const std::string& prefix, const double weight, const float mass, const float pt, const float eta, const float phi);
 
-  void Fill_muon_histograms(std::string event_flavour, size_t muon1Idx, size_t muon2Idx, const double weight, const float muon_Z_margin);
+  std::vector<size_t> Muon_cut_flow(const std::vector<size_t>& muon_indices,
+                                    const double weight,
+                                    const float muon_iso_tightness,
+                                    const float muon_pt_leading, 
+                                    const float muon_pt_subleading, 
+                                    const float muon_eta_cut);
 
-  double DeepCSV_CvsB (double, double);
-  double DeepCSV_CvsL (double, double);
-  double DeepFlav_CvsB(double, double);
-  double DeepFlav_CvsL(double, double);
+  std::vector<size_t> Cut_muon_Z_mass_window(const std::vector<size_t>& muon_indices, const float muon_Z_margin);
+
+  void Fill_muon_histograms(const std::string& prefix, size_t muon1Idx, size_t muon2Idx, const double weight, const float muon_Z_margin);
+
+  double DeepCSV_CvsB (const double, const double);
+  double DeepCSV_CvsL (const double, const double);
+  double DeepFlav_CvsB(const double, const double);
+  double DeepFlav_CvsL(const double, const double);
   
-  std::vector<size_t> Jet_cut_flow(std::string accompanying_boson,
-                                   std::string event_flavour, 
-                                   std::vector<size_t> Jet_indices,
-                                   size_t leading_signal_muon_Idx,
-                                   size_t sub_leading_signal_muon_Idx,
+  std::vector<size_t> Jet_cut_flow(const std::string& prefix, 
+                                   const std::vector<size_t>& Jet_indices,
+                                   const size_t leading_signal_muon_Idx,
+                                   const size_t sub_leading_signal_muon_Idx,
                                    const double weight,
                                    const int least_jet_Id,
                                    const int least_jet_puId,
                                    const float jet_pt_cut,
                                    const float jet_eta_cut,
                                    const float deltaR_cut); 
+
   std::string GenJetFlavour(const float, const float); 
   
-  void Fill_Jet_histograms(bool is_MC_analysis,
-                           std::string accompanying_boson,
-                           std::string event_flavour, 
-                           std::vector<size_t> Jet_indices,
+  std::vector<std::string> Get_tag_flavour(const size_t jet_Idx,
+                                           const float DeepCSV_b_tag_cut,
+                                           const float DeepCSV_CvsL_c_tag_cut,
+                                           const float DeepCSV_CvsB_c_tag_cut,
+                                           const float DeepFlav_b_tag_cut,
+                                           const float DeepFlav_CvsL_c_tag_cut,
+                                           const float DeepFlav_CvsB_c_tag_cut);
+
+  std::string Get_true_hadron_flavour(const size_t jet_Idx);
+
+  size_t Get_leading_jet(const std::vector<size_t>& Jet_indices);
+
+  void fill_discriminator_histograms(const std::string& prefix,
+                                     const float CSV_CvsB,
+                                     const float CSV_CvsL,
+                                     const float Flav_CvsB,
+                                     const float Flav_CvsL,
+                                     const double weight);
+
+  void Fill_Jet_histograms(const bool is_MC_analysis,
+                           const std::string& prefix, 
+                           const std::vector<size_t>& Jet_indices,
                            const double weight,
-                           float DeepCSV_b_tag_cut,
-                           float DeepCSV_CvsL_c_tag_cut,
-                           float DeepCSV_CvsB_c_tag_cut,
-                           float DeepFlav_b_tag_cut,
-                           float DeepFlav_CvsL_c_tag_cut,
-                           float DeepFlav_CvsB_c_tag_cut);
-  
-  void MC_Jet_analysis(std::string accompanying_boson,
-                       std::string event_flavour,
-                       std::vector<size_t> Jet_indices,
-                       size_t leading_signal_muon_Idx,
-                       size_t sub_leading_signal_muon_Idx,
-                       const double weight,
-                       const int least_jet_Id,
-                       const int least_jet_puId,
-                       const float jet_pt_cut,
-                       const float jet_eta_cut,
-                       const float deltaR_cut,
-                       float DeepCSV_b_tag_cut,
-                       float DeepCSV_CvsL_c_tag_cut,
-                       float DeepCSV_CvsB_c_tag_cut,
-                       float DeepFlav_b_tag_cut,
-                       float DeepFlav_CvsL_c_tag_cut,
-                       float DeepFlav_CvsB_c_tag_cut); 
-  
-  void Data_Jet_analysis(std::string accompanying_boson,
-                         std::vector<size_t> Jet_indices,
-                         size_t leading_signal_muon_Idx,
-                         size_t sub_leading_signal_muon_Idx,
-                         const double weight,
-                         const int least_jet_Id,
-                         const int least_jet_puId,
-                         const float jet_pt_cut,
-                         const float jet_eta_cut,
-                         const float deltaR_cut,
-                         float DeepCSV_b_tag_cut,
-                         float DeepCSV_CvsL_c_tag_cut,
-                         float DeepCSV_CvsB_c_tag_cut,
-                         float DeepFlav_b_tag_cut,
-                         float DeepFlav_CvsL_c_tag_cut,
-                         float DeepFlav_CvsB_c_tag_cut); 
+                           const float DeepCSV_b_tag_cut,
+                           const float DeepCSV_CvsL_c_tag_cut,
+                           const float DeepCSV_CvsB_c_tag_cut,
+                           const float DeepFlav_b_tag_cut,
+                           const float DeepFlav_CvsL_c_tag_cut,
+                           const float DeepFlav_CvsB_c_tag_cut);
 
+  void Primary_Vertices(const std::string& prefix, const double weight);
 
-
-  void Primary_Vertices(std::string accompanying_boson,
-                        std::string event_flavour,
-                        const double weight);
-  void Fill_branches(std::string event_flavour,
-                                         std::vector<size_t> muon_indices,
-                                         std::vector<size_t> Jet_indices);
-  //void jet_mass(const std::string&);
-  //void di_lepton_mass(const std::string&, const float pt_cut = -1., const float eta_cut = 2.4);
   void paper_analysis(const bool  is_MC_analysis,
                       const double weight,
                       const float muon_iso_tightness, // 0.25 in the paper and 0.15 in the analysis notes
@@ -161,12 +140,12 @@ protected:
                       const float deltaR_cut,
                       const float genjet_pt_cut,
                       const float genjet_eta_cut,
-                      float DeepCSV_b_tag_cut,
-                      float DeepCSV_CvsL_c_tag_cut,
-                      float DeepCSV_CvsB_c_tag_cut,
-                      float DeepFlav_b_tag_cut,
-                      float DeepFlav_CvsL_c_tag_cut,
-                      float DeepFlav_CvsB_c_tag_cut); // +- 20GeV arround Z mass
+                      const float DeepCSV_b_tag_cut,
+                      const float DeepCSV_CvsL_c_tag_cut,
+                      const float DeepCSV_CvsB_c_tag_cut,
+                      const float DeepFlav_b_tag_cut,
+                      const float DeepFlav_CvsL_c_tag_cut,
+                      const float DeepFlav_CvsB_c_tag_cut); // +- 20GeV arround Z mass
 };
 
 #endif

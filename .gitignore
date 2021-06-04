@@ -10,3 +10,4 @@
 __init__.py
 outputs_*/
 *.vscode/
+*.ipynb_checkpoints/

@@ -1,7 +1,7 @@
 import ROOT
 import numpy as np
 import matplotlib
-matplotlib.use('GTK3Cairo')
+#matplotlib.use('GTK3Cairo')
 import matplotlib.pyplot as plt
 
 
@@ -401,9 +401,10 @@ if __name__ == '__main__':
     path = args[1]
 
     #out_fname = "MC64"
-    out_fname = os.path.split(path)[1][8:-5]
-    out_dir = "ROC_pdf/"
-
+    #out_fname = os.path.split(path)[1][8:-5]
+    #out_dir = "ROC_pdf/"
+    out_dir = args[2]
+    out_fname = os.path.split(args[1])[1][:-5]
 
 
     myfile = ROOT.TFile(path)
@@ -426,4 +427,4 @@ if __name__ == '__main__':
         plot_ROC_curves_strange(myfile, event_type, discriminator, out_path)
         print("plot created:", out_path)
         
-input("close")
+#input("close")

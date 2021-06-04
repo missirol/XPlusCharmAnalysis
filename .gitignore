@@ -9,3 +9,4 @@
 *.tar.gz
 outputs_*/
 *.vscode/
+*.ipynb_checkpoints/

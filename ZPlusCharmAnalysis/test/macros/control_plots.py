@@ -1,6 +1,7 @@
 import ROOT
 from ZPlusCharm_Data_v_MC import lumi_scale_factor
 from my_plots import *
+from colorama import Fore, Back, Style
 
 
 def get_color_palett():
@@ -95,11 +96,59 @@ def Jet_control_plots(data_file, dy_file, bg_mc_files, dy_scale, bg_mc_scales, o
     for stage in stages:
         standard_jet_plots(stage, data_file, dy_file, bg_mc_files, dy_scale, bg_mc_scales, out_path)
 
+def Print_event_yields(fData, fMC1, fMC2, DY_lumi_scale, TTJets_Dileptonic_lumi_scale):
+    boson = "Z"
+    MC_flavs = ["light", "none", "b", "cc", "c"]
+    ch = "MuCh"
+    stages = ["after_Z_mass_window", "after_jet_cuts", "c_tagged_jets"]
+    obj = "Z"
+    obs = "phi"
 
+    s = "{0}_{1}_{2}_{3}_{4}_{5}"
+    N_entries = { "any": { "data": fData.Get(s.format(boson,"Data",ch,stages[0],obj,obs)).GetEntries(),
+                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs]),
+                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs])},
+                  "jet": { "data": fData.Get(s.format(boson,"Data",ch,stages[1],obj,obs)).GetEntries(),
+                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs]),
+                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs])},
+                  "tag": { "data": fData.Get(s.format(boson,"Data",ch,stages[2],obj,obs)).GetEntries(),
+                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs]),
+                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs])}}
+
+    print(Fore.YELLOW + '')
+
+    column0, column1, column2, column3 = 7, 7, 9, 9
+    f = '| {0:<%d} | {1:>%d} | {2:>%d} | {3:>%d} |' % (column0, column1, column2, column3)
+    separator_line = "| " + "-"*(column0)+" | "+"-"*(column1)+" | "+"-"*(column2)+" | "+"-"*(column3) + " |"
+
+    print(f.format("", "Data", "Drell-Yan", "tt dilept"))
+    print(separator_line)
+
+    print(f.format("Z",N_entries["any"]["data"], round(N_entries["any"]["dy"]*DY_lumi_scale,2), round(N_entries["any"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+    print(f.format("Z+jet",N_entries["jet"]["data"], round(N_entries["jet"]["dy"]*DY_lumi_scale,2), round(N_entries["jet"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+    print(f.format("Z+c-jet",N_entries["tag"]["data"], round(N_entries["tag"]["dy"]*DY_lumi_scale,2), round(N_entries["tag"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+
+    N_entries_DY_any = [fMC1.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries()*DY_lumi_scale for flav in MC_flavs] 
+    N_entries_DY_jet = [fMC1.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries()*DY_lumi_scale for flav in MC_flavs] 
+    N_entries_DY_tag = [fMC1.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries()*DY_lumi_scale for flav in MC_flavs] 
+    N_entries_DY = [N_entries_DY_any, N_entries_DY_jet, N_entries_DY_tag]
+    labels = ["w/o jet requirements", "with good jets", "with good c-jets"]
+    
+    column0, column1, column2, column3, column4, column5 = 20, 9, 9, 9, 9, 9
+    f = '| {0:<%d} | {1:>%d} | {2:>%d} | {3:>%d} | {4:>%d} | {5:>%d} |' % (column0, column1, column2, column3, column4, column5)
+    separator_line = "| " + "-"*(column0)+" | "+"-"*(column1)+" | "+"-"*(column2)+" | "+"-"*(column3)+" | "+"-"*(column4)+" | "+"-"*(column5) + " |"
+    
+    print(Fore.GREEN + '')
+    
+    print(f.format("Drell-Yan events", "light", "none", "b", "cc", "c"))
+    print(separator_line)
+    for N in N_entries_DY:
+        print(f.format(labels[N_entries_DY.index(N)], round(N[0],2), round(N[1],2), round(N[2],2), round(N[3],2), round(N[4],2)))
+    print(Style.RESET_ALL)
+    
 if __name__ == "__main__":
     import os
     import sys
-    from colorama import Fore, Back, Style
 
     args = sys.argv
     pwd = os.getcwd()
@@ -152,6 +201,7 @@ if __name__ == "__main__":
     TTJets_Dileptonic_lumi_scale = lumi_scale_factor(n_MC_events_TTJets_Dileptonic, TTJets_Dileptonic_xsec, DY_Data_Lumi)
 
     print("############################")
+    print("## Data lumi (1/pb):\t", DY_Data_Lumi)
     print("#### Lumi scale factors ####")
     print("## DY:\t", DY_lumi_scale)
     print("## tt dilept:\t", TTJets_Dileptonic_lumi_scale)

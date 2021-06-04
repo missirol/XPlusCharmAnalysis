@@ -48,8 +48,13 @@ def make_my_rp(title, x_label, y_label, rp_label, histos, color_palett, path):
         rp.GetLowerRefGraph().SetPointY(i, y_val)
 
     rp.Draw()
-
-    legend = ROOT.TLegend()
+    
+    legend_x = 0.695
+    legend_y = 0.725
+    legend_width = 0.2
+    legend_height = 0.2
+    
+    legend = ROOT.TLegend(legend_x, legend_y, legend_x + legend_width, legend_y + legend_height)
     legend.SetHeader(title)
     leg_entries = ["Data", "ttbar dileptonic", "DY light event", "DY none event", "DY b event", "DY cc event", "DY c event"]
     for i in range(len(histos)-1, -1, -1):

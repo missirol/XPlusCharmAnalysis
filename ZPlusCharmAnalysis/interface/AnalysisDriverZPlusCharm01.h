@@ -60,12 +60,12 @@ protected:
   void fill_kin_histos(const std::string& prefix, const double weight, const float pt, const float eta, const float phi);
   void fill_mass_kin_histos(const std::string& prefix, const double weight, const float mass, const float pt, const float eta, const float phi);
 
-  std::vector<size_t> Marinos_Muon_cut_flow(const std::vector<size_t>& muon_indices,
-                                            const double weight,
-                                            const float muon_iso_tightness,
-                                            const float muon_pt_leading, 
-                                            const float muon_pt_subleading, 
-                                            const float muon_eta_cut);
+  std::vector<size_t> Muon_cut_flow(const std::vector<size_t>& muon_indices,
+                                    const double weight,
+                                    const float muon_iso_tightness,
+                                    const float muon_pt_leading, 
+                                    const float muon_pt_subleading, 
+                                    const float muon_eta_cut);
 
   std::vector<size_t> Cut_muon_Z_mass_window(const std::vector<size_t>& muon_indices, const float muon_Z_margin);
 

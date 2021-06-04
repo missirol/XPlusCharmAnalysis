@@ -371,12 +371,12 @@ void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( std::string prefix, const
 
 
 // ----- Muon selection ----- //
-std::vector<size_t> AnalysisDriverZPlusCharm01::Marinos_Muon_cut_flow(const std::vector<size_t>& muon_indices,
-                                                                      const double weight,
-                                                                      const float muon_iso_tightness,
-                                                                      const float muon_pt_leading, 
-                                                                      const float muon_pt_subleading, 
-                                                                      const float muon_eta_cut){
+std::vector<size_t> AnalysisDriverZPlusCharm01::Muon_cut_flow(const std::vector<size_t>& muon_indices,
+                                                              const double weight,
+                                                              const float muon_iso_tightness,
+                                                              const float muon_pt_leading, 
+                                                              const float muon_pt_subleading, 
+                                                              const float muon_eta_cut){
   auto const HLT_Muon(*value_ptr<bool>("HLT_IsoMu24", true));
   auto const* muon_tightId       (array_ptr<bool>( "Muon_tightId",        true));
   auto const* muon_charge        (array_ptr<int>(  "Muon_charge",         true));
@@ -871,19 +871,19 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
     Muon_indices.push_back(i);
   }
   
-  std::vector<size_t> Marinos_muons = Marinos_Muon_cut_flow(Muon_indices,
+  std::vector<size_t> Good_muons = Muon_cut_flow(Muon_indices,
                                                             weight,
                                                             muon_iso_tightness,
                                                             muon_pt_leading, 
                                                             muon_pt_subleading, 
                                                             muon_eta_cut);
 
-  H1(bos_flav_ch + "after_muon_cuts" + "_" + "muon_amount_per_event")->Fill(Marinos_muons.size(), weight);
+  H1(bos_flav_ch + "after_muon_cuts" + "_" + "muon_amount_per_event")->Fill(Good_muons.size(), weight);
 
   std::vector<size_t> Good_muon_pair;
   std::vector<size_t> Z_muon_pair;
-  if(Marinos_muons.size() == 2){
-    Good_muon_pair = Marinos_muons;
+  if(Good_muons.size() == 2){
+    Good_muon_pair = Good_muons;
     //H1(event_flavour + "_event_Muon_pair_counter")->Fill(0., weight);
     Fill_muon_histograms(bos_flav_ch + "before_Z_mass_window" + "_", Good_muon_pair[0], Good_muon_pair[1], weight, muon_Z_margin);
     Z_muon_pair = Cut_muon_Z_mass_window(Good_muon_pair, muon_Z_margin);

@@ -200,12 +200,12 @@ if __name__ == "__main__":
     n_MC_events_TTJets_Dileptonic = 719178
     TTJets_Dileptonic_lumi_scale = lumi_scale_factor(n_MC_events_TTJets_Dileptonic, TTJets_Dileptonic_xsec, DY_Data_Lumi)
 
-    print("############################")
-    print("## Data lumi (1/pb):\t", DY_Data_Lumi)
-    print("#### Lumi scale factors ####")
-    print("## DY:\t", DY_lumi_scale)
-    print("## tt dilept:\t", TTJets_Dileptonic_lumi_scale)
-    print("############################")
+    #print("############################")
+    #print("## Data lumi (1/pb):\t", DY_Data_Lumi)
+    #print("#### Lumi scale factors ####")
+    #print("## DY:\t", DY_lumi_scale)
+    #print("## tt dilept:\t", TTJets_Dileptonic_lumi_scale)
+    #print("############################")
 
 
 
@@ -228,41 +228,41 @@ if __name__ == "__main__":
 
 
     ## Event yields ##
-    boson = "Z"
-    MC_flavs = ["light", "none", "b", "cc", "c"]
-    ch = "MuCh"
-    stages = ["after_Z_mass_window", "after_jet_cuts", "c_tagged_jets"]
-    obj = "Z"
-    obs = "phi"
+    #boson = "Z"
+    #MC_flavs = ["light", "none", "b", "cc", "c"]
+    #ch = "MuCh"
+    #stages = ["after_Z_mass_window", "after_jet_cuts", "c_tagged_jets"]
+    #obj = "Z"
+    #obs = "phi"
 
-    s = "{0}_{1}_{2}_{3}_{4}_{5}"
-    N_entries = { "any": { "data": fData.Get(s.format(boson,"Data",ch,stages[0],obj,obs)).GetEntries(),
-                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs]),
-                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs])},
-                  "jet": { "data": fData.Get(s.format(boson,"Data",ch,stages[1],obj,obs)).GetEntries(),
-                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs]),
-                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs])},
-                  "tag": { "data": fData.Get(s.format(boson,"Data",ch,stages[2],obj,obs)).GetEntries(),
-                             "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs]),
-                             "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs])}}
-
-
-    print(Fore.YELLOW + '')
-
-    column0, column1, column2, column3 = 7, 7, 9, 9
-    f = '{0:<%d} | {1:>%d} | {2:>%d} | {3:>%d}' % (column0, column1, column2, column3)
-    separator_line = "-"*(column0+1)+"+"+"-"*(column1+2)+"+"+"-"*(column2+2)+"+"+"-"*(column3+1)
-
-    print(f.format("", "Data", "Drell-Yan", "tt dilept"))
-    print(separator_line)
-    print(separator_line)
-
-    print(f.format("Z",N_entries["any"]["data"], round(N_entries["any"]["dy"]*DY_lumi_scale,2), round(N_entries["any"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
-    print(f.format("Z+jet",N_entries["jet"]["data"], round(N_entries["jet"]["dy"]*DY_lumi_scale,2), round(N_entries["jet"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
-    print(f.format("Z+c-jet",N_entries["tag"]["data"], round(N_entries["tag"]["dy"]*DY_lumi_scale,2), round(N_entries["tag"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+    #s = "{0}_{1}_{2}_{3}_{4}_{5}"
+    #N_entries = { "any": { "data": fData.Get(s.format(boson,"Data",ch,stages[0],obj,obs)).GetEntries(),
+    #                         "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs]),
+    #                         "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[0],obj,obs)).GetEntries() for flav in MC_flavs])},
+    #              "jet": { "data": fData.Get(s.format(boson,"Data",ch,stages[1],obj,obs)).GetEntries(),
+    #                         "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs]),
+    #                         "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[1],obj,obs)).GetEntries() for flav in MC_flavs])},
+    #              "tag": { "data": fData.Get(s.format(boson,"Data",ch,stages[2],obj,obs)).GetEntries(),
+    #                         "dy": sum([fMC1.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs]),
+    #                         "tt": sum([fMC2.Get(s.format(boson,flav,ch,stages[2],obj,obs)).GetEntries() for flav in MC_flavs])}}
 
 
-    print(Style.RESET_ALL)
+    #print(Fore.YELLOW + '')
+
+    #column0, column1, column2, column3 = 7, 7, 9, 9
+    #f = '{0:<%d} | {1:>%d} | {2:>%d} | {3:>%d}' % (column0, column1, column2, column3)
+    #separator_line = "-"*(column0+1)+"+"+"-"*(column1+2)+"+"+"-"*(column2+2)+"+"+"-"*(column3+1)
+
+    #print(f.format("", "Data", "Drell-Yan", "tt dilept"))
+    #print(separator_line)
+    #print(separator_line)
+
+    #print(f.format("Z",N_entries["any"]["data"], round(N_entries["any"]["dy"]*DY_lumi_scale,2), round(N_entries["any"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+    #print(f.format("Z+jet",N_entries["jet"]["data"], round(N_entries["jet"]["dy"]*DY_lumi_scale,2), round(N_entries["jet"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+    #print(f.format("Z+c-jet",N_entries["tag"]["data"], round(N_entries["tag"]["dy"]*DY_lumi_scale,2), round(N_entries["tag"]["tt"]*TTJets_Dileptonic_lumi_scale,2)))
+
+
+    #print(Style.RESET_ALL)
 
     #fout.Close()
     #input("close")

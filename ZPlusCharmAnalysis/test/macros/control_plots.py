@@ -184,12 +184,12 @@ if __name__ == "__main__":
     DY_Data_Lumi = DY_Data_Lumi / 1000000 # in 1/pb
 
     DY_cross_section = 5765.4 # in pb
-    n_MC_events_DYToLL = 1206474 # for one file
+    n_MC_events_DYToLL = fMC1.Get("eventsProcessed").GetEntries() #1206474 # for one file
     DY_lumi_scale = lumi_scale_factor(n_MC_events_DYToLL, DY_cross_section, DY_Data_Lumi)
 
 
     TTJets_cross_section = 831.76 # in pb
-    n_MC_events_TTJets = 884637 # for one file
+    n_MC_events_TTJets = fMC2.Get("eventsProcessed").GetEntries()#884637 # for one file
     TTJets_lumi_scale = lumi_scale_factor(n_MC_events_TTJets, TTJets_cross_section, DY_Data_Lumi)
 
     BR_tt_full_hadr = 0.457
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     BR_tt_dilept_jets = 0.105
 
     TTJets_Dileptonic_xsec = TTJets_cross_section * BR_tt_dilept_jets # in pb
-    n_MC_events_TTJets_Dileptonic = 719178
+    n_MC_events_TTJets_Dileptonic = fMC2.Get("eventsProcessed").GetEntries()#719178
     TTJets_Dileptonic_lumi_scale = lumi_scale_factor(n_MC_events_TTJets_Dileptonic, TTJets_Dileptonic_xsec, DY_Data_Lumi)
 
     print("############################")

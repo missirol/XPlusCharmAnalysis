@@ -237,8 +237,17 @@ if __name__ == '__main__':
     ############################
 
     true_c = 0
-    tag_c_CSV = 0
-    tag_c_Flav = 0
+    true_b = 0
+    true_light = 0
+    
+    true_c_tag_c_CSV = 0
+    true_c_tag_c_Flav = 0
+    
+    true_b_tag_c_CSV = 0
+    true_b_tag_c_Flav = 0
+    
+    true_light_tag_c_CSV = 0
+    true_light_tag_c_Flav = 0
 
 
     ################
@@ -292,17 +301,42 @@ if __name__ == '__main__':
             if evt.Jet_hadronFlavour[good_jet_Idx] == 4:
                 true_c += 1
                 if CSV_tag == "c":
-                    tag_c_CSV += 1
+                    true_c_tag_c_CSV += 1
                 if Flav_tag == "c":
-                    tag_c_Flav += 1
+                    true_c_tag_c_Flav += 1
+
+            if evt.Jet_hadronFlavour[good_jet_Idx] == 5:
+                true_b += 1
+                if CSV_tag == "c":
+                    true_b_tag_c_CSV += 1
+                if Flav_tag == "c":
+                    true_b_tag_c_Flav += 1
+
+            if evt.Jet_hadronFlavour[good_jet_Idx] != 4 and evt.Jet_hadronFlavour[good_jet_Idx] != 5:
+                true_light += 1
+                if CSV_tag == "c":
+                    true_light_tag_c_CSV += 1
+                if Flav_tag == "c":
+                    true_light_tag_c_Flav += 1
 
 
 
     ## Efficiency calculation ##
-    CSV_eff = tag_c_CSV / true_c
-    Flav_eff = tag_c_Flav / true_c
+    CSV_eff = true_c_tag_c_CSV / true_c
+    Flav_eff = true_c_tag_c_Flav / true_c
+    
+    CSV_b_mistag = true_b_tag_c_CSV / true_b
+    Flav_b_mistag = true_b_tag_c_Flav / true_b
+    
+    CSV_light_mistag = true_light_tag_c_CSV / true_light
+    Flav_light_mistag = true_light_tag_c_Flav / true_light
+    
     print("c-tagging efficiency with Deep CSV:    ", CSV_eff)
     print("c-tagging efficiency with Deep Flavour:", Flav_eff)
+    print("c-tagging mistagging b with Deep CSV:    ", CSV_b_mistag)
+    print("c-tagging mistagging b with Deep Flavour:", Flav_b_mistag)
+    print("c-tagging mistagging light with Deep CSV:    ", CSV_light_mistag)
+    print("c-tagging mistagging light with Deep Flavour:", Flav_light_mistag)
     ## timer ##
     time_event_loop_finish = time.time()
     time_event_loop_exe = time_event_loop_finish - time_event_loop_start

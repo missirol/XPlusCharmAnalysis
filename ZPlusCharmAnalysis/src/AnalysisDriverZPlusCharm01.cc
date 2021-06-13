@@ -92,10 +92,11 @@ void AnalysisDriverZPlusCharm01::init() {
   
   // ----- Weights ------ //
   if(is_MC_analysis_){
+    std::string nTrueInt_file = outputFilePath_.substr(0, outputFilePath_.find("out.")) + "nTrueInt.root";
     PUCalc_.reset(
       new PileupWeightCalculator(
        "pileup_hist_2016.root", "pileup", 
-       "nTrueInt.root", "nTrueInt_hist",
+       nTrueInt_file, "nTrueInt_hist",
         true, 
        "PileupWeight", false 
       )
@@ -363,7 +364,7 @@ void AnalysisDriverZPlusCharm01::fill_kin_histos( const std::string& prefix, con
   H1(prefix + "_phi")->Fill(phi, weight);
 }
 
-void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( std::string prefix, const double weight, const float mass, const float pt, const float eta, const float phi) {
+void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( const std::string& prefix, const double weight, const float mass, const float pt, const float eta, const float phi) {
   H1(prefix + "_mass")->Fill(mass, weight);
   fill_kin_histos(prefix, weight, pt, eta, phi);
 }

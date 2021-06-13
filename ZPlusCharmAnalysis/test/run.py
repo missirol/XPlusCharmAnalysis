@@ -105,10 +105,15 @@ if __name__ == '__main__':
    inputFileTreePairs = []
 
    for i_inpf in opts.inputs:
+       print(i_inpf)
 
        i_inpf_fpath, i_inpf_treekey = None, None
 
-       i_inpf_split = i_inpf.split(':')
+
+       if i_inpf[:5] =='root:': # avoid issues with reading nanoAOD directly from storage elements
+           i_inpf_split = [i_inpf] ake a copy
+       else:
+           i_inpf_split = i_inpf.split(':')
 
        if len(i_inpf_split) == 1:
           i_inpf_fpath = i_inpf_split[0]
@@ -122,10 +127,17 @@ if __name__ == '__main__':
           print log_prx+'invalid format for input entry (will be skipped): '+i_inpf
           continue
 
-       i_inpf_ls = glob.glob(i_inpf_fpath)
+       print(i_inpf_fpath)
+       if i_inpf[:5] == 'root:': # avoid issues with reading nanoAOD directly from storage elements
+          i_inpf_ls = i_inpf_split
+       else:
+          i_inpf_ls = glob.glob(i_inpf_fpath)
+       print(i_inpf_ls)
 
        for i_inpf_2 in i_inpf_ls:
-           if os.path.isfile(i_inpf_2):
+           if i_inpf[:5] == 'root:': # avoid issues with reading nanoAOD directly from storage elements
+              inputFileTreePairs += [(i_inpf_2, i_inpf_treekey)]
+           elif os.path.isfile(i_inpf_2):
               inputFileTreePairs += [(os.path.abspath(os.path.realpath(i_inpf_2)), i_inpf_treekey)]
            elif opts.verbosity > 0:
               print log_prx+'invalid path to input file (input entry will be skipped) [-i]: '+i_inpf_2

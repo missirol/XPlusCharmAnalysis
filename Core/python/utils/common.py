@@ -234,7 +234,26 @@ def slurm_jobExecutables(username=None, executable=None):
 
       _i_squeue_cmd_pieces = _i_squeue_line.split()
       if executable is not None and _i_squeue_cmd_pieces[1] != executable: continue
-      _squeue_jobExes_dict[_i_squeue_cmd_pieces[0]] = ' '.join(_i_squeue_cmd_pieces[1:])
+
+      _jobIDs = []
+      if not _i_squeue_cmd_pieces[0].endswith(']'):
+        _jobIDs += [_i_squeue_cmd_pieces[0]]
+      else:
+        _jobTaskIDPrefix = _i_squeue_cmd_pieces[0][:_i_squeue_cmd_pieces[0].rfind('[')]
+        _jobTaskIDList = _i_squeue_cmd_pieces[0][_i_squeue_cmd_pieces[0].rfind('[')+1:-1].split(',')
+        _jobTaskIDs = []
+        for _jobTaskID_i in _jobTaskIDList:
+          if '-' in _jobTaskID_i:
+            _jobTaskID_firstlast = _jobTaskID_i.split('-')
+            if len(_jobTaskID_firstlast) != 2:
+              KILL('add message XXX')
+            for _jobTaskID_ij in range(int(_jobTaskID_firstlast[0]), int(_jobTaskID_firstlast[1])+1):
+              _jobIDs += [_jobTaskIDPrefix+str(_jobTaskID_ij)]
+
+      _jobCmd = _i_squeue_cmd_pieces[1:]
+      for _jobID_i in _jobIDs:
+        _squeue_jobExes_dict[_jobID_i] = ' '.join(_jobCmd)
+
     return _squeue_jobExes_dict
 
 def hadd_rootfiles(output, inputs):

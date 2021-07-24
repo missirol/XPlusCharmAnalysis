@@ -221,19 +221,24 @@ def slurm_jobExecutables(username=None, executable=None):
       KILL('slurm_jobExecutables -- unspecified argument "username"')
 
     _squeue_jobExes_dict = {}
-    _squeue_cmd = 'squeue -u {:} --format "%i %o"'.format(username)
+    _squeue_cmd = 'squeue -u {:} --format "%.500i %.500o"'.format(username)
     _squeue_lines = get_output(_squeue_cmd, permissive=True)[0].split('\n')
 
     _startJobParsing = False
     for _i_squeue_line in _squeue_lines:
       if not _i_squeue_line: continue
-      if _i_squeue_line == 'JOBID COMMAND':
-        _startJobParsing = True
-        continue
-      if not _startJobParsing: continue
 
       _i_squeue_cmd_pieces = _i_squeue_line.split()
-      if executable is not None and _i_squeue_cmd_pieces[1] != executable: continue
+
+      if _i_squeue_cmd_pieces == ['JOBID', 'COMMAND']:
+        _startJobParsing = True
+        continue
+
+      if not _startJobParsing:
+        continue
+
+      if executable is not None and _i_squeue_cmd_pieces[1] != executable:
+        continue
 
       _jobIDs = []
       if not _i_squeue_cmd_pieces[0].endswith(']'):
@@ -249,6 +254,8 @@ def slurm_jobExecutables(username=None, executable=None):
               KILL('add message XXX')
             for _jobTaskID_ij in range(int(_jobTaskID_firstlast[0]), int(_jobTaskID_firstlast[1])+1):
               _jobIDs += [_jobTaskIDPrefix+str(_jobTaskID_ij)]
+          else:
+            _jobIDs += [_jobTaskIDPrefix+_jobTaskID_i]
 
       _jobCmd = _i_squeue_cmd_pieces[1:]
       for _jobID_i in _jobIDs:

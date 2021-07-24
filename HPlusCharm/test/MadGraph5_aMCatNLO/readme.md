@@ -125,13 +125,15 @@ scram b
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
 voms-proxy-init --voms cms --rfc --valid 168:00
-bdriver_mg5naod -g HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
+OUTDIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test2/phys/xpluscharm/prod/$(date +%y%m%d)
+bdriver_mg5naod \
+-g HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
 -f gen_fragments/HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
 -w HPlusCharm_HToGG_M125_workflows_UL18.json \
 -d ../../../../../../cmssw_areas \
--o output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
+-o ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
 -l 1 -j 1000 -n 100 --time 08:00:00 --mem 2G
-bmonitor -i output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 -r
+bmonitor -i ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 -r
 ```
 
 ------------

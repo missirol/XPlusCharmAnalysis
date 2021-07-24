@@ -1,7 +1,0 @@
-change rwgt_dir rwgt
-
-launch
- set ymc 0
-
-launch
- set ymc -1.27

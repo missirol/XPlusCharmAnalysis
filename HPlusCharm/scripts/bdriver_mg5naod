@@ -60,7 +60,7 @@ if __name__ == '__main__':
    parser.add_argument('--time', dest='time', action='store', default='01:00:00',
                        help='argument of HTCondor parameter "+RequestRuntime"')
 
-   parser.add_argument('-q', '--queue', dest='queue', action='store', default='wn',
+   parser.add_argument('-q', '--queue', dest='queue', action='store', default='standard',
                        help='name of partition on the batch system (SLURM: "--partition")')
 
    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',

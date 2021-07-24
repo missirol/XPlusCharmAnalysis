@@ -5,7 +5,8 @@
 
 INI_DIR=${PWD}
 
-UFO_FILEPATH=${INI_DIR}/HC_NLO_X0_UFO_yb_yc.tar.gz
+#UFO_FILEPATH=${INI_DIR}/HC_NLO_X0_UFO_yb_yc.tar.gz
+UFO_FILEPATH=${INI_DIR}/SM_Hgg_HC_UFO.tar.xz
 
 if ! [ -z ${UFO_FILEPATH} ]; then
   if [ ! -f ${UFO_FILEPATH} ]; then
@@ -16,15 +17,17 @@ fi
 
 if [ ! -d genproductions ]; then
   date
-  git clone https://github.com/cms-sw/genproductions.git -o cms-sw -b master -n genproductions
+  git clone https://github.com/cms-sw/genproductions.git -o cms-sw -b master #-n genproductions
   cd genproductions
-  git checkout -b hpluscharm bc614d15
+  git checkout -b hpluscharm bc614d15 # older: 271dea53f
   cd ${OLDPWD}
 fi
 
 samples=(
-  HPlusCharm_5FS_M125_13TeV_madgraph
+#  HPlusCharm_5FS_M125_13TeV_madgraph
 #  HPlusCharmPlus01J_5FS_M125_13TeV_madgraphMLM # reweighting not working with MLM-matching
+
+  HPlusCharm_M125_TuneCP5_13TeV_madgraphMLM_pythia8
 )
 
 for sample_i in "${samples[@]}"; do

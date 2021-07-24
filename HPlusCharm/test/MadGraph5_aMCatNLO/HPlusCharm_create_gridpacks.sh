@@ -23,6 +23,7 @@ if [ ! -d genproductions ]; then
 fi
 
 samples=(
+  HPlusCharm_3FS_M125_13TeV_amcatnlo_pythia8
   HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8
 )
 

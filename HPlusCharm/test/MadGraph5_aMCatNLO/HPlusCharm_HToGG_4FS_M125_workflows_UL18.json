@@ -90,15 +90,10 @@
     "cmssw_setup_commands": [
       "git cms-merge-topic missirol:devel_nAOD_106X"
     ],
-    "cmsDriver": "cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --step NANO --eventcontent NANOAODSIM --datatier NANOAODSIM --mc --conditions 106X_upgrade2018_realistic_v11_L1v1 --nThreads ^^NUM_CPUS^^ --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\\nprocess.genWeightsTable.preferredPDFs = cms.VPSet(\\n  cms.PSet(name = cms.string('NNPDF31_nnlo_as_0118_nf_4_mc_hessian'), lhaid = cms.uint32(325500)),\\n  cms.PSet(name = cms.string('NNPDF31_nnlo_as_0118_nf_4'), lhaid = cms.uint32(320900)),\\n  cms.PSet(name = cms.string('NNPDF31_nlo_as_0118_nf_4'), lhaid = cms.uint32(320500)),\\n  cms.PSet(name = cms.string('CT14nnlo_NF4'), lhaid = cms.uint32(13091)),\\n  cms.PSet(name = cms.string('CT14nlo_NF4'), lhaid = cms.uint32(13191)),\\n)\\n\" --no_exec -n ^^NUM_EVENTS^^",
+    "cmsDriver": "cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --step NANO --eventcontent NANOAODSIM --datatier NANOAODSIM --mc --conditions 106X_upgrade2018_realistic_v11_L1v1 --nThreads ^^NUM_CPUS^^ --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\\nprocess.genWeightsTable.preferredPDFs = cms.VPSet(cms.PSet(name = cms.string('NNPDF31_nnlo_as_0118_nf_4_mc_hessian'), lhaid = cms.uint32(325500)), cms.PSet(name = cms.string('NNPDF31_nnlo_as_0118_nf_4'), lhaid = cms.uint32(320900)), cms.PSet(name = cms.string('NNPDF31_nlo_as_0118_nf_4'), lhaid = cms.uint32(320500)), cms.PSet(name = cms.string('CT14nnlo_NF4'), lhaid = cms.uint32(13091)), cms.PSet(name = cms.string('CT14nlo_NF4'), lhaid = cms.uint32(13191)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../NANOAOD_configDump.py maxEvents=${NUM_EVENTS}",
       "#rm -f MINIAOD.root"
     ]
   }
 ]
-
-
-
-
-

@@ -11,18 +11,16 @@ some concepts and tools are often introduced without context
 and the reader is implicitly referred elsewhere for proper documentation on those subjects.
 
 **Note #2**:
-these recipes require to copy files from lxplus machines;
-in the following, it is assumed that the environment variable `${USER_CERN}`
-contains your CERN username.
+these recipes require to copy files from `lxplus` machines;
+in the following, it is assumed that the environment variable
+`${USER_CERN}` contains your CERN username.
 
 **Prerequisites**:
 the only input necessary to execute the instructions outlined below is
 the UFO (Universal FeynRules Output) file for the physics model used to simulate the signal.
-The model itself only differs from the SM by the addition of
-the effective Higgs gluon-fusion (`ggH`) coupling.
 Copy the file in the same directory as this `readme`:
 ```
-scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HC_NLO_X0_UFO_yb_yc.tar.gz .
+scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/loop_sm_MSbar_yb_yc.tar.gz .
 ```
 
 ### Simulation of Matrix-Element (ME) events outside of CMSSW
@@ -30,39 +28,21 @@ scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/p
 To test the setup locally,
 one can download a copy of `MG5_aMC`
 and generate ME events (in LHE format)
-independently of the CMS SoftWare (CMSSW).
+independently of the Offline CMS SoftWare (CMSSW).
 
 This local test can be started by executing the following script:
 ```
 ./HPlusCharm_generateProcesses_standalone.sh
 ```
-As discussed below, this creates 4 simulated physics processes
-(this is the first step of the simulation procedure;
-collision events are simulated in a second step).
 To modify the path to the output directory,
 open the script and change the content of `OUT_DIR`.
+This first step sets up the simulation of a physics process,
+which is currently Higgs+charm production at (QCD) NLO
+(this is the first step of the simulation procedure;
+collision events are simulated in a second step).
 
-*Reminder*: the cross section of the `gc -> hc` process can be divided in 3 types of contributions,
-which differ in their dependence on the Yukawa coupling of the charm quark to the Higgs boson (`YC`).
-
-Executing the script `standalone_HPlusCharm_generateProcesses.sh`
-creates 4 output directories, each corresponding to a different type of simulation:
-
- 1. Full ME (`HPlusCharm`): the full ME of the `gc -> hc` process.
-
- 1. Terms not dependent on the Charm Yukawa coupling (`HPlusCharmYC0`).
-
- 1. Terms with a linear dependence on the Charm Yukawa coupling (`HPlusCharmYC1`).
-
- 1. Terms with a quadratic dependence on the Charm Yukawa coupling (`HPlusCharmYC2`).
-
-The first type of simulation corresponds to the sum of the other three;
-in all cases of this example, the value of `YC` is the default one (i.e. the SM one).
-
-Each of the 4 directories now corresponds to a specific process
-(or, in other words, cross-section expression);
-no events have been simulated yet.
-To generate events for any one of these 4 cases, one can run the executable
+No events have been simulated yet.
+To generate events, one can run the executable
 ```
 [..]/HPlusCharm[..]/bin/generate_events
 ```
@@ -74,10 +54,6 @@ can be configured by editing the relevants "cards", i.e.
 the text files in `[..]/HPlusCharm[..]/Cards` directory
 (the 2 most important cards are usually `run_card.dat` and `param_card.dat`).
 
-One alternative to generating 3 distinct MC samples to separate the different contributions
-to the `gc -> hc` process is to use the *reweighting* functionality of `MG5_aMC`;
-this is what is attempted in the example based on CMSSW.
-
 ### Event Simulation in CMSSW
 
 #### Step-1: gridpack
@@ -85,7 +61,7 @@ this is what is attempted in the example based on CMSSW.
 The event simulation with `MG5_aMC` in CMSSW starts from the creation of a gridpack,
 which is the input needed to generate EDM events in LHE format.
 
-Once this is done, the LHE events are processed with a series of standardized steps
+Once this is done, the LHE events are processed with a series of standard steps
 corresponding to the various parts of the event simulation chain:
 these include the MC generation step (GEN) step,
 the simulation of the detector response,
@@ -94,18 +70,21 @@ the offline reconstruction (RECO),
 and ultimately the conversion
 to the MINIAODSIM and NANOAODSIM formats,
 which contain higher-level objects used for physics analysis.
+For more information on the different data types (or, data tiers)
+of the CMS Event Data Model (EDM), see the relevant Twiki pages.
 
-To generate the gridpack, run the following command
+To generate the gridpack, run the following commands on T3_PSI_CH
+(note: run this from a session where a CMSSW area is *not* already enabled)
 ```
+export VO_CMS_SW_DIR=/cvmfs/cms.cern.ch/
+source ${VO_CMS_SW_DIR}/cmsset_default.sh
 ./HPlusCharm_create_gridpacks.sh
 ```
 If successful, the execution will conclude pointing to the location of the output file,
 i.e. the gridpack (referred to as `${GRIDPACK}` below).
-In the following, the discussion is restricted to the simulation of the full signal process
-(with the additional weights needed to separate its three components),
-and the location of the corresponding gridpack is assumed to be
+In the following, the location of the gridpack is assumed to be
 ```
-${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz
+${CMSSW_BASE}/src/XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz
 ```
 
 Below is a self-contained recipe to create the gridpack:
@@ -127,7 +106,8 @@ cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 The next step is to use the gridpack(s) to generate and reconstruct events,
 running the various steps of the simulation and reconstruction chain.
 
-Below is a self-contained recipe to create the scripts for the event simulation, and submit them a batch system.
+Below is a self-contained recipe to create the scripts
+for the event simulation, and submit them a batch system.
 The recipe below uses a pre-made gridpack, which can be downloaded from `lxplus`.
 The `bdriver_mg5naod` command can take several minutes to complete,
 because it requires the creation of several CMSSW areas and configuration files
@@ -143,15 +123,17 @@ cmsenv
 git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
 scram b
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
-scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
+scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
 voms-proxy-init --voms cms --rfc --valid 168:00
-bdriver_mg5naod -g HPlusCharm_5FS_M125_13TeV_madgraph_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
--f gen_fragments/HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8.py \
+OUTDIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test2/phys/xpluscharm/prod/$(date +%y%m%d)
+bdriver_mg5naod \
+-g HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
+-f gen_fragments/HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
 -w HPlusCharm_HToGG_M125_workflows_UL18.json \
 -d ../../../../../../cmssw_areas \
--o output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 \
+-o ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
 -l 1 -j 1000 -n 100 --time 08:00:00 --mem 2G
-bmonitor -i output_HPlusCharm_5FS_HToGG_M125_TuneCP5_13TeV_madgraph_pythia8 -r
+bmonitor -i ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 -r
 ```
 
 ------------

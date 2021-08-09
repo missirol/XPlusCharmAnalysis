@@ -227,14 +227,46 @@ def slurm_jobExecutables(username=None, executable=None):
     _startJobParsing = False
     for _i_squeue_line in _squeue_lines:
       if not _i_squeue_line: continue
-      if _i_squeue_line == 'JOBID COMMAND':
-        _startJobParsing = True
-        continue
-      if not _startJobParsing: continue
 
       _i_squeue_cmd_pieces = _i_squeue_line.split()
-      if executable is not None and _i_squeue_cmd_pieces[1] != executable: continue
-      _squeue_jobExes_dict[_i_squeue_cmd_pieces[0]] = ' '.join(_i_squeue_cmd_pieces[1:])
+
+      if _i_squeue_cmd_pieces == ['JOBID', 'COMMAND']:
+        _startJobParsing = True
+        continue
+
+      if not _startJobParsing:
+        continue
+
+      if executable is not None and _i_squeue_cmd_pieces[1] != executable:
+        continue
+
+      try:
+        _jobIDs = []
+        if not _i_squeue_cmd_pieces[0].endswith(']'):
+          if ',' in _i_squeue_cmd_pieces[0] or '[' in _i_squeue_cmd_pieces[0]: raise
+          _jobIDs += [_i_squeue_cmd_pieces[0]]
+        else:
+          _jobTaskIDPrefix = _i_squeue_cmd_pieces[0][:_i_squeue_cmd_pieces[0].rfind('[')]
+          _jobTaskIDList = _i_squeue_cmd_pieces[0][_i_squeue_cmd_pieces[0].rfind('[')+1:-1].split(',')
+          _jobTaskIDs = []
+          for _jobTaskID_i in _jobTaskIDList:
+            if '-' in _jobTaskID_i:
+              _jobTaskID_firstlast = _jobTaskID_i.split('-')
+              if len(_jobTaskID_firstlast) != 2:
+                KILL('change SLURM_BITSTR_LEN')
+              for _jobTaskID_ij in range(int(_jobTaskID_firstlast[0]), int(_jobTaskID_firstlast[1])+1):
+                _jobIDs += [_jobTaskIDPrefix+str(_jobTaskID_ij)]
+            else:
+              _jobIDs += [_jobTaskIDPrefix+_jobTaskID_i]
+      except:
+        _logMsg = 'error decoding JOBIDs from SLURM squeue output.\nJOBID = "'+_i_squeue_cmd_pieces[0]+'"\n'
+        _logMsg += '--> use larger value for env var SLURM_BITSTR_LEN, e.g. "export SLURM_BITSTR_LEN=32768"'
+        raise RuntimeError(_logMsg)
+
+      _jobCmd = _i_squeue_cmd_pieces[1:]
+      for _jobID_i in _jobIDs:
+        _squeue_jobExes_dict[_jobID_i] = ' '.join(_jobCmd)
+
     return _squeue_jobExes_dict
 
 def hadd_rootfiles(output, inputs):

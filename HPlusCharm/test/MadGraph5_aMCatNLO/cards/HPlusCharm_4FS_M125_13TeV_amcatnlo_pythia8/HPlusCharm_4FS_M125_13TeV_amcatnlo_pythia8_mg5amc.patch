@@ -1,5 +1,5 @@
---- MG5_aMC_v2_6_7/Template/NLO/Source/extra_weights.f	2019-10-16 13:39:36.000000000 +0200
-+++ MG5_aMC_v2_6_7/Template/NLO/Source/extra_weights.f	2021-01-01 00:00:00.000000000 +0200
+--- a/Template/NLO/Source/extra_weights.f	2019-10-16 13:39:36.000000000 +0200
++++ b/Template/NLO/Source/extra_weights.f	2021-01-01 00:00:00.000000000 +0200
 @@ -20,9 +20,9 @@
           character(len=1024),allocatable :: n_ctr_str(:)
          
@@ -21,8 +21,8 @@
  
           save
        end module extra_weights
---- MG5_aMC_v2_6_7/Template/NLO/SubProcesses/reweight_xsec.f	2019-10-16 13:39:36.000000000 +0200
-+++ MG5_aMC_v2_6_7/Template/NLO/SubProcesses/reweight_xsec.f	2021-01-01 00:00:00.000000000 +0200
+--- a/Template/NLO/SubProcesses/reweight_xsec.f	2019-10-16 13:39:36.000000000 +0200
++++ b/Template/NLO/SubProcesses/reweight_xsec.f	2021-01-01 00:00:00.000000000 +0200
 @@ -18,31 +18,31 @@
        rwgt_muR_dep_fac = 1d0
  c     This is relevant for a muR-dependent bottom-mass in Yukawa.
@@ -80,8 +80,8 @@
        ELSE
           return
        ENDIF
---- MG5_aMC_v2_6_7/Template/NLO/SubProcesses/fks_singular.f	2019-10-16 13:39:36.000000000 +0200
-+++ MG5_aMC_v2_6_7/Template/NLO/SubProcesses/fks_singular.f	2021-01-01 00:00:00.000000000 +0200
+--- a/Template/NLO/SubProcesses/fks_singular.f	2019-10-16 13:39:36.000000000 +0200
++++ b/Template/NLO/SubProcesses/fks_singular.f	2021-01-01 00:00:00.000000000 +0200
 @@ -4645,7 +4645,7 @@
        double precision tiny
        parameter (tiny=1d-6)

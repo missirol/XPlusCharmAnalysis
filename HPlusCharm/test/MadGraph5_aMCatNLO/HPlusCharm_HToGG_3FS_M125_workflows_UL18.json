@@ -38,7 +38,7 @@
     "cmsDriver": "cmsDriver.py step1 --filein file:SIM.root --fileout file:DIGI.root --pileup_input \"das:/MinBias_TuneCP5_13TeV-pythia8/RunIISummer19UL18SIM-106X_upgrade2018_realistic_v4-v1/SIM\" --pileup 2018_25ns_UltraLegacy_PoissonOOTPU --era Run2_2018 --mc --eventcontent RAWSIM --runUnscheduled --datatier GEN-SIM-DIGI --conditions 106X_upgrade2018_realistic_v11_L1v1 --step DIGI,L1,DIGI2RAW --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../DIGI_configDump.py maxEvents=${NUM_EVENTS}",
-      "#rm -f SIM.root"
+      "rm -f SIM.root"
     ]
   },
   {
@@ -51,7 +51,7 @@
     "cmsDriver": "cmsDriver.py step1 --filein file:DIGI.root --fileout file:HLT.root --mc --eventcontent RAWSIM --datatier GEN-SIM-RAW --conditions 102X_upgrade2018_realistic_v15 --customise_commands \"process.source.bypassVersionCheck = cms.untracked.bool(True)\\n\" --step HLT:2018v32 --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../HLT_configDump.py maxEvents=${NUM_EVENTS}",
-      "#rm -f DIGI.root"
+      "rm -f DIGI.root"
     ]
   },
   {
@@ -64,7 +64,7 @@
     "cmsDriver": "cmsDriver.py step1 --filein file:HLT.root --fileout file:RECO.root --mc --eventcontent AODSIM --runUnscheduled --datatier AODSIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --step RAW2DIGI,L1Reco,RECO,RECOSIM,EI --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../RECO_configDump.py maxEvents=${NUM_EVENTS}",
-      "#rm -f HLT.root"
+      "rm -f HLT.root"
     ]
   },
   {
@@ -90,7 +90,7 @@
     "cmssw_setup_commands": [
       "git cms-merge-topic missirol:devel_nAOD_106X"
     ],
-    "cmsDriver": "cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --step NANO --eventcontent NANOAODSIM --datatier NANOAODSIM --mc --conditions 106X_upgrade2018_realistic_v11_L1v1 --nThreads ^^NUM_CPUS^^ --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
+    "cmsDriver": "cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --step NANO --eventcontent NANOAODSIM --datatier NANOAODSIM --mc --conditions 106X_upgrade2018_realistic_v11_L1v1 --nThreads ^^NUM_CPUS^^ --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\\nprocess.genWeightsTable.preferredPDFs = cms.VPSet(cms.PSet(name = cms.string('NNPDF31_nnlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321900)), cms.PSet(name = cms.string('NNPDF31_nlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321300)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../NANOAOD_configDump.py maxEvents=${NUM_EVENTS}",
       "#rm -f MINIAOD.root"

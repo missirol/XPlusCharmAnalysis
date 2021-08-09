@@ -9,6 +9,8 @@
 #include <Math/GenVector/LorentzVector.h>
 #include <Math/GenVector/PtEtaPhiM4D.h>
 
+#include "XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/nlohmann/json.hpp"
+
 AnalysisDriverZPlusCharm01::AnalysisDriverZPlusCharm01(const std::string& tfile,
                                            const std::string& ttree,
                                            const std::string& outputFilePath,
@@ -27,8 +29,18 @@ AnalysisDriverZPlusCharm01::AnalysisDriverZPlusCharm01(const std::string& output
 //     configuration of global parameters
 void AnalysisDriverZPlusCharm01::init() {
   std::ostringstream oss;
+  // golden json
+  std::ifstream ifs(outputFilePath_.substr(0, outputFilePath_.find("out.")) + "Golden.json");
+  if(ifs.is_open()){
+    ifs >> golden_json_;
+  } else {
+    std::cerr << "\e[1;33m" << "Couldn't open Golden JSON." << "\e[0m" << "\n";
+  }
+    
+
   // histogram: events counter
   addTH1D("eventsProcessed", {0, 1});
+  addTH1D("eventsProcessed_genweighted", {0, 1});
   //
   muonPt_min_ = 20.;
   // ----- read the config file and set constants ----- //
@@ -95,10 +107,10 @@ void AnalysisDriverZPlusCharm01::init() {
     std::string nTrueInt_file = outputFilePath_.substr(0, outputFilePath_.find("out.")) + "nTrueInt.root";
     PUCalc_.reset(
       new PileupWeightCalculator(
-       "pileup_hist_2016.root", "pileup", 
-       nTrueInt_file, "nTrueInt_hist",
+        "pileup_hist_2016.root", "pileup", 
+        nTrueInt_file, "nTrueInt_hist",
         true, 
-       "PileupWeight", false 
+        "PileupWeight", false 
       )
     );
   }
@@ -120,7 +132,8 @@ void AnalysisDriverZPlusCharm01::init() {
   std::vector<std::string> bosons = {"Z"};
   std::vector<std::string> event_flavours = {"Data", "none", "b", "c", "cc", "light"};
   std::vector<std::string> channels = {"MuCh"}; // {"MuCh", "ElCh"}
-  std::vector<std::string> add_infos = {"after_muon_cuts",
+  std::vector<std::string> add_infos = {"before_any_cut",
+                                        "after_muon_cuts",
                                         "before_Z_mass_window",
                                         "after_Z_mass_window",
                                         "before_jet_cuts", 
@@ -141,28 +154,34 @@ void AnalysisDriverZPlusCharm01::init() {
           std::string prefix = boson + "_" + event_flavour + "_" + channel + "_" + add_info + "_";
 
           // ----- lepton part ----- //
-          addTH1D(prefix + "lepton1_pt",       linspace(0, 250, 101));
+          addTH1D(prefix + "lepton1_pt",       linspace(   0, 250, 101));
           addTH1D(prefix + "lepton1_eta",      linspace(-2.5, 2.5, 101));
-          addTH1D(prefix + "lepton1_phi",      linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton2_pt",       linspace(0, 250, 101));
+          addTH1D(prefix + "lepton1_phi",      linspace(  -4,   4, 101));
+          addTH1D(prefix + "lepton2_pt",       linspace(   0, 250, 101));
           addTH1D(prefix + "lepton2_eta",      linspace(-2.5, 2.5, 101));
-          addTH1D(prefix + "lepton2_phi",      linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton_plus_pt",   linspace(0, 250, 101));
+          addTH1D(prefix + "lepton2_phi",      linspace(  -4,   4, 101));
+          addTH1D(prefix + "lepton_plus_pt",   linspace(   0, 250, 101));
           addTH1D(prefix + "lepton_plus_eta",  linspace(-2.5, 2.5, 101));
-          addTH1D(prefix + "lepton_plus_phi",  linspace(-4, 4, 101));
-          addTH1D(prefix + "lepton_minus_pt",  linspace(0, 250, 101));
+          addTH1D(prefix + "lepton_plus_phi",  linspace(  -4,   4, 101));
+          addTH1D(prefix + "lepton_minus_pt",  linspace(   0, 250, 101));
           addTH1D(prefix + "lepton_minus_eta", linspace(-2.5, 2.5, 101));
-          addTH1D(prefix + "lepton_minus_phi", linspace(-4, 4, 101));
-          addTH1D(prefix + "Z_mass",           linspace(70, 110, 101));
-          addTH1D(prefix + "Z_pt",             linspace(0, 500, 101));
-          addTH1D(prefix + "Z_eta",            linspace(-6, 6, 101));
-          addTH1D(prefix + "Z_phi",            linspace(-4, 4, 101));
+          addTH1D(prefix + "lepton_minus_phi", linspace(  -4,   4, 101));
+          addTH1D(prefix + "Z_mass",           linspace(  70, 110, 101));
+          addTH1D(prefix + "Z_pt",             linspace(   0, 500, 101));
+          addTH1D(prefix + "Z_eta",            linspace(  -6,   6, 101));
+          addTH1D(prefix + "Z_phi",            linspace(  -4,   4, 101));
 
           addTH1D(prefix + "muon_amount_per_event", linspace(0, 10, 11));
 
           // ----- primary vertex ----- //
           addTH1D(prefix + "PV_amount_per_event", linspace(0, 121, 122));
           addTH1D(prefix + "good_PV_amount_per_event", linspace(0, 121, 122));
+
+          // ------ gen jets ----- //
+          addTH1D(prefix + "genjet_amount_per_event",     linspace(0, 21, 22));
+          addTH1D(prefix + "goodgenjet_amount_per_event", linspace(0, 21, 22));
+          init_mass_kin_histos(prefix + "genjet");
+          init_mass_kin_histos(prefix + "goodgenjet");
 
           // ----- jets ----- //
           addTH1D(prefix + "jet_hadronFlavour", linspace(0, 21, 22));
@@ -192,7 +211,7 @@ void AnalysisDriverZPlusCharm01::init() {
             addTH1D(prefix + true_flav + "_jet" + "_DeepFlav_CvsB", linspace(0, 1, 101));
             addTH1D(prefix + true_flav + "_jet" + "_DeepFlav_CvsL", linspace(0, 1, 101));
 
-            addTH2D(prefix + true_flav + "_jet" + "_DeepCSV_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+            addTH2D(prefix + true_flav + "_jet" + "_DeepCSV_CvsL_CvsB",  linspace(0, 1, 101), linspace(0, 1, 101));
             addTH2D(prefix + true_flav + "_jet" + "_DeepFlav_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
 
             // ----- jet kinematics ----- //
@@ -214,7 +233,7 @@ void AnalysisDriverZPlusCharm01::init() {
             addTH1D(prefix + tag + "_jet" + "_DeepFlav_CvsB", linspace(0, 1, 101));
             addTH1D(prefix + tag + "_jet" + "_DeepFlav_CvsL", linspace(0, 1, 101));
 
-            addTH2D(prefix + tag + "_jet" + "_DeepCSV_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+            addTH2D(prefix + tag + "_jet" + "_DeepCSV_CvsL_CvsB",  linspace(0, 1, 101), linspace(0, 1, 101));
             addTH2D(prefix + tag + "_jet" + "_DeepFlav_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
 
             // ----- jet kinematics ----- //
@@ -230,7 +249,7 @@ void AnalysisDriverZPlusCharm01::init() {
               addTH1D(prefix + true_flav + "_" + tag + "_jet" + "_DeepFlav_CvsB", linspace(0, 1, 101));
               addTH1D(prefix + true_flav + "_" + tag + "_jet" + "_DeepFlav_CvsL", linspace(0, 1, 101));
 
-              addTH2D(prefix + true_flav + "_" + tag + "_jet" + "_DeepCSV_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
+              addTH2D(prefix + true_flav + "_" + tag + "_jet" + "_DeepCSV_CvsL_CvsB",  linspace(0, 1, 101), linspace(0, 1, 101));
               addTH2D(prefix + true_flav + "_" + tag + "_jet" + "_DeepFlav_CvsL_CvsB", linspace(0, 1, 101), linspace(0, 1, 101));
 
               // ----- jet kinematics ----- //
@@ -247,45 +266,66 @@ void AnalysisDriverZPlusCharm01::init() {
 // event analysis: function executed inside the event loop
 void AnalysisDriverZPlusCharm01::analyze() {
   std::ostringstream oss;
+
+  bool analyze_this_event = true;
+  
+  if (!is_MC_analysis_) {
+    auto const run(*value_ptr<uint>("run", true));
+    auto const luminosityBlock(*value_ptr<uint>("luminosityBlock", true));
+    analyze_this_event = is_in_lumi_block(golden_json_, std::to_string(run), luminosityBlock);
+  }
+
   H1("eventsProcessed")->Fill(0.5, 1.);
 
   // ----- Weights ----- //
-  float pileup_weight;
-  if(is_MC_analysis_ && with_pileup_reweighting_){
-    auto const Pileup_nTrueInt(*value_ptr<float>("Pileup_nTrueInt", true));
-    pileup_weight = PUCalc_->weight(Pileup_nTrueInt);
-    H1("Pileup_nTrueInt")->Fill(Pileup_nTrueInt);
-    H1("Pileup_weight")->Fill(pileup_weight);
-    H1("Pileup_nTrueInt_PUreweighted")->Fill(Pileup_nTrueInt, pileup_weight);
-  } else pileup_weight = 1;
+  double weight;
+  if(is_MC_analysis_){
+    double pileup_weight;
+    if(with_pileup_reweighting_){
+      auto const Pileup_nTrueInt(*value_ptr<float>("Pileup_nTrueInt", true));
+      pileup_weight = PUCalc_->weight(Pileup_nTrueInt);
+      H1("Pileup_nTrueInt")->Fill(Pileup_nTrueInt);
+      H1("Pileup_weight")->Fill(pileup_weight);
+      H1("Pileup_nTrueInt_PUreweighted")->Fill(Pileup_nTrueInt, pileup_weight);
+    } else pileup_weight = 1;
+
+    auto const Generator_weight(*value_ptr<float>("Generator_weight", true));
+    H1("eventsProcessed_genweighted")->Fill(0.5, Generator_weight);
+
+    // ----- combine weights ----- //
+    weight = pileup_weight * Generator_weight;
+  } else weight = 1;
 
   // printMuons("Muon", muonPt_min_);
   // printMuons("Electron", muonPt_min_);
-  paper_analysis(is_MC_analysis_,
-                 pileup_weight,
-                 muon_iso_tightness_,
-                 muon_pt_leading_, 
-                 muon_pt_subleading_,
-                 muon_eta_,
-                 muon_Z_margin_, 
-                 elec_iso_tightness_,
-                 elec_pt_leading_,
-                 elec_pt_subleading_,
-                 elec_eta_,
-                 elec_Z_margin_,
-                 least_jet_Id_,
-                 least_jet_puId_,
-                 jet_pt_cut_,
-                 jet_eta_cut_,
-                 deltaR_cut_,
-                 genjet_pt_cut_,
-                 genjet_eta_cut_,
-                 DeepCSV_b_tag_cut_,
-                 DeepCSV_CvsL_c_tag_cut_,
-                 DeepCSV_CvsB_c_tag_cut_,
-                 DeepFlav_b_tag_cut_,
-                 DeepFlav_CvsL_c_tag_cut_,
-                 DeepFlav_CvsB_c_tag_cut_);
+  if (analyze_this_event) {
+    H1("eventsProcessed")->Fill(0.5, 1.);
+    paper_analysis(is_MC_analysis_,
+                   weight,
+                   muon_iso_tightness_,
+                   muon_pt_leading_, 
+                   muon_pt_subleading_,
+                   muon_eta_,
+                   muon_Z_margin_, 
+                   elec_iso_tightness_,
+                   elec_pt_leading_,
+                   elec_pt_subleading_,
+                   elec_eta_,
+                   elec_Z_margin_,
+                   least_jet_Id_,
+                   least_jet_puId_,
+                   jet_pt_cut_,
+                   jet_eta_cut_,
+                   deltaR_cut_,
+                   genjet_pt_cut_,
+                   genjet_eta_cut_,
+                   DeepCSV_b_tag_cut_,
+                   DeepCSV_CvsL_c_tag_cut_,
+                   DeepCSV_CvsB_c_tag_cut_,
+                   DeepFlav_b_tag_cut_,
+                   DeepFlav_CvsL_c_tag_cut_,
+                   DeepFlav_CvsB_c_tag_cut_);
+  }
   //TestFile_->cd();
   //TestTree_->Write();
   
@@ -308,9 +348,22 @@ std::map<std::string,std::string> AnalysisDriverZPlusCharm01::read_config() {
       constants_mapping.emplace(name, value);
     }
   } else {
-    std::cerr << "Couldn't open config file.\n";
+    std::cerr << "\e[1;33m" << "Couldn't open config file." << "\e[0m" << "\n";
   }
   return constants_mapping; 
+}
+
+bool AnalysisDriverZPlusCharm01::is_in_lumi_block(nlohmann::json j, std::string run_number, int lumi_number) {
+  bool output = false;
+  for(auto& el : j.items()) {
+    if(run_number.c_str() != el.key()) continue;
+    for(const auto& range : el.value()){
+      if(lumi_number < range.at(0)) continue;
+      if(lumi_number > range.at(1)) continue;
+      output = true;
+    }
+  }
+  return output;
 }
 
 
@@ -635,6 +688,49 @@ std::string AnalysisDriverZPlusCharm01::GenJetFlavour(const float genjet_pt_cut,
   return output;
 }
 
+std::vector<size_t> AnalysisDriverZPlusCharm01::GenJet_sieve(const std::vector<size_t>& genjet_indices,
+                                                             const size_t genjet_pt_cut,
+                                                             const size_t genjet_eta_cut) {
+  //auto const  nGenJet   (*value_ptr<uint>("nGenJet", true));
+  //auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
+  auto const* GenJet_eta(array_ptr<float>("GenJet_eta", true));
+  auto const* GenJet_pt (array_ptr<float>("GenJet_pt" , true));
+    
+  std::vector<size_t> good_genjet_indices;
+
+  for(const auto& genjet_Idx : genjet_indices) {
+      if(GenJet_eta->At(genjet_Idx) > genjet_eta_cut) continue;
+      if(GenJet_pt->At(genjet_Idx) < genjet_pt_cut) continue;
+      good_genjet_indices.push_back(genjet_Idx);
+  }
+  return good_genjet_indices;
+}
+
+void AnalysisDriverZPlusCharm01::Fill_GenJet_Histograms(const std::string& prefix,
+                                                        const std::vector<size_t>& genjet_indices,
+                                                        const double weight) {
+  auto const  nGenJet    (*value_ptr<uint>("nGenJet",     true));
+  auto const* GenJet_mass(array_ptr<float>("GenJet_mass", true));
+  auto const* GenJet_pt  (array_ptr<float>("GenJet_pt"  , true));
+  auto const* GenJet_phi (array_ptr<float>("GenJet_phi" , true));
+  auto const* GenJet_eta (array_ptr<float>("GenJet_eta" , true));
+  
+  H1(prefix + "genjet_amount_per_event")->Fill(nGenJet);
+  H1(prefix + "goodgenjet_amount_per_event")->Fill(genjet_indices.size());
+
+  for(size_t genjet_Idx = 0; genjet_Idx < nGenJet; ++genjet_Idx) {
+    fill_mass_kin_histos(prefix + "genjet", 
+                         weight,
+                         GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+  }
+  for(const auto& genjet_Idx: genjet_indices) {
+    fill_mass_kin_histos(prefix + "goodgenjet", 
+                         weight,
+                         GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+  }
+}
+
+
 // ----- Jet tagging ----- //
 std::vector<std::string> AnalysisDriverZPlusCharm01::Get_tag_flavour(const size_t jet_Idx,
                                                                      const float DeepCSV_b_tag_cut,
@@ -864,22 +960,51 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
 
   std::string bos_flav_ch = boson + "_" + event_flavour + "_" + channel + "_";
 
-
-  // ----- Muon selection for Z boson ----- //
+  // ----- get muon indices ----- //
   auto const nMuon(*value_ptr<uint>("nMuon", true));
   std::vector<size_t> Muon_indices; 
   for(size_t i = 0; i < nMuon; ++i) {
     Muon_indices.push_back(i);
   }
   
+  // ----- get jet indices ----- //
+  auto const nJet(*value_ptr<uint>("nJet", true));
+  std::vector<size_t> Jet_indices; 
+  for(size_t i = 0; i < nJet; ++i) {
+    Jet_indices.push_back(i);
+  }
+
+  if(is_MC_analysis == true) {
+    // ----- get gen jet indices ----- //
+    auto const nGenJet(*value_ptr<uint>("nGenJet", true));
+    std::vector<size_t> GenJet_indices; 
+    for(size_t i = 0; i < nGenJet; ++i) {
+      GenJet_indices.push_back(i);
+    }
+
+    // ----- good gen jets ----- //
+    std::vector<size_t> GoodGenJet_indices = GenJet_sieve(GenJet_indices,
+                                                          genjet_pt_cut,
+                                                          genjet_eta_cut);
+
+    // ----- gen jet histograms ----- //
+    Fill_GenJet_Histograms(bos_flav_ch + "before_any_cut" + "_",
+                           GoodGenJet_indices,
+                           weight);
+  }
+
+  H1(bos_flav_ch + "before_any_cut" + "_" + "jet" + "_" + "amount_per_event")->Fill(Jet_indices.size(), weight);
+
+  // ----- Muon selection for Z boson ----- //
   std::vector<size_t> Good_muons = Muon_cut_flow(Muon_indices,
-                                                            weight,
-                                                            muon_iso_tightness,
-                                                            muon_pt_leading, 
-                                                            muon_pt_subleading, 
-                                                            muon_eta_cut);
+                                                 weight,
+                                                 muon_iso_tightness,
+                                                 muon_pt_leading, 
+                                                 muon_pt_subleading, 
+                                                 muon_eta_cut);
 
   H1(bos_flav_ch + "after_muon_cuts" + "_" + "muon_amount_per_event")->Fill(Good_muons.size(), weight);
+  H1(bos_flav_ch + "after_muon_cuts" + "_" + "jet_amount_per_event")->Fill(Jet_indices.size(), weight);
 
   std::vector<size_t> Good_muon_pair;
   std::vector<size_t> Z_muon_pair;
@@ -892,6 +1017,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
       //H1(event_flavour + "_event_Muon_pair_counter")->Fill(1., weight);
       Fill_muon_histograms(bos_flav_ch + "after_Z_mass_window" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
       Primary_Vertices(bos_flav_ch + "after_Z_mass_window" + "_", weight);
+      H1(bos_flav_ch + "after_Z_mass_window" + "_" + "jet_amount_per_event")->Fill(Jet_indices.size(), weight);
     }
   }
 
@@ -901,13 +1027,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
     size_t sub_leading_signal_muon_Idx  = Z_muon_pair[1];
     std::string accompanying_boson = "Z";
 
-    // ----- get jet indices ----- //
-    auto const nJet(*value_ptr<uint>("nJet", true));
-    std::vector<size_t> Jet_indices; 
-    for(size_t i = 0; i < nJet; ++i) {
-      Jet_indices.push_back(i);
-    }
-
+    H1(bos_flav_ch + "before_jet_cuts" + "_" + "jet_amount_per_event")->Fill(Jet_indices.size(), weight);
     // ----- get good jets ----- //
     std::vector<size_t> Good_Jets = Jet_cut_flow(bos_flav_ch, 
                                                  Jet_indices,
@@ -932,6 +1052,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
     }
 
     if(Good_Jets.size() > 0) {
+      H1(bos_flav_ch + "after_jet_cuts" + "_" + "jet_amount_per_event")->Fill(Good_Jets.size(), weight);
       Fill_muon_histograms(bos_flav_ch + "after_jet_cuts" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
       // ----- fill jet histograms after requirements ----- //
       Fill_Jet_histograms(is_MC_analysis, 
@@ -972,6 +1093,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
       }
       
       if(good_c_tagged_jets.size() > 0){
+        H1(bos_flav_ch + "c_tagged_jets" + "_" + "jet_amount_per_event")->Fill(good_c_tagged_jets.size(), weight);
         Fill_muon_histograms(bos_flav_ch + "c_tagged_jets" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
         // ----- fill c-tagged jet histograms ----- //
         Fill_Jet_histograms(is_MC_analysis, 

@@ -16,8 +16,8 @@ if __name__ == '__main__':
     out_histo = 'Analysis_out.root'
 
     cmd = 'rsync -avz {0} {1}' 
-    print('Input:', args[1])
-    print('Output:', args[2])
+    print('Input:', args[1]) # /work/noehte_l/slurm_output/
+    print('Output:', args[2]) # /work/noehte_l/analysis_archive/meeting_2021_w32/
 
     
     if not os.path.isdir(args[1]):

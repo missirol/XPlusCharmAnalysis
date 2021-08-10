@@ -38,9 +38,9 @@ if [ ! -f ${X509_USER_PROXY} ]; then
 fi
 
 echo X509_USER_PROXY: ${X509_USER_PROXY}
-echo CMD-LINE ARGS: $@
+echo CMD-LINE ARGS: $*
 
-OUTPUT_DIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test/tmp_slurm/test2_$(date +%y%m%d%H%M%S)_out${SLURM_ARRAY_TASK_ID}
+OUTPUT_DIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test/tmp_slurm/test1_$(date +%y%m%d%H%M%S)_out${SLURM_ARRAY_TASK_ID}
 echo OUTPUT_DIR: ${OUTPUT_DIR}
 
 [ ! -f ${OUTPUT_DIR}/flag.done ] || exit 0
@@ -51,9 +51,11 @@ echo TMPDIR: ${TMPDIR}
 mkdir -p ${TMPDIR}
 
 # job execution
+printf "\n%s\n" "***"
 printf "%s\n" "This is a dummy job: it will print out the cmd-line arguments, wait, and produce empty outputs"
-printf "%s\n" "CMD-LINE ARGS: $@"
-sleep 180
+printf "%s\n" " > CMD-LINE ARGS: $*"
+printf "%s\n" "***"
+sleep 60
 touch ${TMPDIR}/out.txt
 touch ${TMPDIR}/flag.done
 

@@ -1,8 +1,8 @@
 #!/bin/bash -e
-#SBATCH -p wn
+#SBATCH -p standard
 #SBATCH --account=t3
-#SBATCH --job-name=test002
-#SBATCH --mem=30M
+#SBATCH --job-name=test001
+#SBATCH --mem=100
 #SBATCH --time 00:30:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -24,7 +24,7 @@ if [ -z ${SLURM_ARRAY_TASK_ID} ]; then
 fi
 
 # define SLURM_JOB_NAME and SLURM_ARRAY_JOB_ID, if they are not defined already (e.g. if script is executed locally)
-[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=test2_job
+[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=test1_job
 [ ! -z ${SLURM_ARRAY_JOB_ID} ] || SLURM_ARRAY_JOB_ID=local$(date +%y%m%d%H%M%S)
 
 echo SLURM_JOB_NAME: ${SLURM_JOB_NAME}
@@ -50,10 +50,14 @@ export TMPDIR=/scratch/${USER}/slurm_${SLURM_ARRAY_JOB_ID}_${SLURM_JOB_ID}_${SLU
 echo TMPDIR: ${TMPDIR}
 mkdir -p ${TMPDIR}
 
+# job execution
+printf "%s\n" "This is a dummy job: it will print out the cmd-line arguments, wait, and produce empty outputs"
+printf "%s\n" "CMD-LINE ARGS: $@"
 sleep 180
 touch ${TMPDIR}/out.txt
 touch ${TMPDIR}/flag.done
 
+# handling of job outputs
 if [ ! -d ${OUTPUT_DIR} ]; then
   (
     (! command -v scram &> /dev/null) || eval `scram unsetenv -sh`

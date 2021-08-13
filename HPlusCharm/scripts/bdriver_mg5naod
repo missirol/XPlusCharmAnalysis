@@ -166,8 +166,8 @@ if __name__ == '__main__':
    if not os.path.isfile(voms_proxy_path):
      KILL(log_prx+'invalid path to voms proxy: '+voms_proxy_path)
 
+   OUTPUT_DIR_FINAL = OUTPUT_DIR
    if opts.batch_system == 'slurm':
-     OUTPUT_DIR_FINAL = OUTPUT_DIR
      OUTPUT_DIR = os.path.abspath('.tmp')
      while os.path.exists(OUTPUT_DIR):
        OUTPUT_DIR += 'x'
@@ -311,9 +311,6 @@ if __name__ == '__main__':
 
    ### create output directory and configuration files
    ### (creates corresponding CMSSW areas, if not already available)
-   tmpDir = OUTPUT_DIR+'/.tmp'
-   MKDIRP(tmpDir, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
-
    baseDirForCMSSWAreas = os.path.abspath(opts.dir_for_CMSSW_areas)
 
    for stepDict in edmWFlows:
@@ -347,8 +344,9 @@ if __name__ == '__main__':
        .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))
 
      step_commands += ['scram b -j 4']
-     step_commands += [stepDict['cmsDriver']+' --python_filename '+tmpDir+'/'+stepDict['step']+'_cfg.py']
-     step_commands += ['edmConfigDump '+tmpDir+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+     step_commands += [stepDict['cmsDriver']+' --python_filename '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py']
+     step_commands += ['edmConfigDump '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
+     step_commands += ['rm -f '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.pyc']
 
      #!! HACK: manual removal of wrongly-expanded module in DIGI step
      #!! (https://github.com/cms-sw/cmssw/issues/28172)

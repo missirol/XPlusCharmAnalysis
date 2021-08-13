@@ -133,7 +133,7 @@ def HTCondor_jobIDs(username=None):
 
     return _condorq_jobIDs
 
-def HTCondor_jobExecutables(username=None):
+def HTCondor_jobExecutables_old(username=None):
     if not username:
        if 'USER' in os.environ: username = os.environ['USER']
 
@@ -168,7 +168,7 @@ def HTCondor_jobExecutables(username=None):
 
     return _condorq_jobExes
 
-def HTCondor_jobExecutables_2(username=None):
+def HTCondor_jobExecutables(username=None):
     if not username:
        if 'USER' in os.environ: username = os.environ['USER']
 

@@ -19,7 +19,7 @@ cd CMSSW_10_2_22/src
 eval `scram runtime -sh`
 
 # download the CMSSW packages in this repository
-git clone https://github.com/missirol/XPlusCharmAnalysis.git -o missirol -b master
+git clone git@github.com:missirol/XPlusCharmAnalysis.git -o missirol -b master
 
 # compile CMSSW source code
 scram b

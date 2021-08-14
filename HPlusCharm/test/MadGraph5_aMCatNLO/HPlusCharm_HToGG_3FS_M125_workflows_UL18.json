@@ -10,7 +10,7 @@
       "mkdir -p Configuration/GenProductions/python",
       "sed \"s|__GRIDPACK__|^^GRIDPACK_FILEPATH^^|g\" ^^FRAGMENT_FILEPATH^^ > ^^FRAGMENT_FILEPATH_REL_CMSSW^^"
     ],
-    "cmsDriver": "cmsDriver.py ^^FRAGMENT_FILEPATH_REL_CMSSW^^ --fileout file:GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --no_exec -n ^^NUM_EVENTS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 1\\nprocess.source.numberEventsInLuminosityBlock = cms.untracked.uint32(^^NUM_EVENTS^^)\\nprocess.source.firstLuminosityBlock = cms.untracked.uint32(1)\\nprocess.source.firstEvent = cms.untracked.uint32(1)\\n\"",
+    "cmsDriver": "cmsDriver.py ^^FRAGMENT_FILEPATH_REL_CMSSW^^ --fileout file:GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --no_exec -n ^^NUM_EVENTS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 0\\nprocess.source.numberEventsInLuminosityBlock = cms.untracked.uint32(^^NUM_EVENTS^^)\\nprocess.source.firstLuminosityBlock = cms.untracked.uint32(1)\\nprocess.source.firstEvent = cms.untracked.uint32(1)\\n\"",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../GEN_configDump.py maxEvents=${NUM_EVENTS} luminosityBlock=${NUM_LUMIBLOCK}"
     ]

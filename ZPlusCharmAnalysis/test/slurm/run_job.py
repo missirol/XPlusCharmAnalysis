@@ -33,10 +33,8 @@ if(__name__ == '__main__'):
 
     ## necessary files in the directory from where you run the script
     pileup_histo = os.path.join(file_dir, 'pileup_hist_2016.root')
-    '''
     golden_json = os.path.join(cwd, 'Cert_271036-284044_13TeV_Legacy2016_Collisions16_JSON.txt') # '/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions16/13TeV/Legacy_2016/Cert_271036-284044_13TeV_Legacy2016_Collisions16_JSON.txt'
-    pileup_txt_2016_ultralegacy = os.path.join(cwd, 'pileup_latest.txt') # "/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions16/13TeV/PileUp/UltraLegacy/pileup_latest.txt"
-    '''
+    #pileup_txt_2016_ultralegacy = os.path.join(cwd, 'pileup_latest.txt') # "/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions16/13TeV/PileUp/UltraLegacy/pileup_latest.txt"
 
 
     ## input files
@@ -54,9 +52,9 @@ if(__name__ == '__main__'):
                      'DYJetsToLL_M-50_TuneCUETP8M1_13TeV-madgraphMLM-pythia8' : 'dasgoclient --query="file dataset=/DYJetsToLL_M-50_TuneCUETP8M1_13TeV-madgraphMLM-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8_ext1-v1/NANOAODSIM"',
                      'DY01234jets_13TeV-sherpa' : 'dasgoclient --query="file dataset=/DY01234jets_13TeV-sherpa/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM"',
                      'TTJets_Dilept_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8' : 'dasgoclient --query="file dataset=/TTJets_Dilept_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM"',
-                     'WW_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/WW_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM',
-                     'WZ_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/WZ_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM',
-                     'ZZ_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/ZZ_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM' }
+                     'WW_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/WW_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM"',
+                     'WZ_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/WZ_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM"',
+                     'ZZ_TuneCUETP8M1_13TeV-pythia8' : 'dasgoclient --query="file dataset=/ZZ_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM"' }
     
     dataset = args[2]
 
@@ -82,6 +80,7 @@ if(__name__ == '__main__'):
     ## JSON files https://twiki.cern.ch/twiki/bin/viewauth/CMS/PileupJSONFileforData
     run_cmd('cp {0} {1}'.format(pileup_histo, out_dir))
     
+    run_cmd('cp {0} {1}'.format(golden_json, os.path.join(out_dir,input_file_list[nanoAOD_file_idx][-41:-5]+"_Golden.json")))
 
     ## run the analysis
     ### copy comfig

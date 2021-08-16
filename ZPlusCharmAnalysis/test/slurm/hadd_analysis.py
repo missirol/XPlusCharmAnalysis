@@ -28,6 +28,8 @@ if __name__ == '__main__':
                 if name[-8:] == 'out.root':
                     #print('add:',os.path.join(root, name))
                     file_list.append(os.path.join(root, name))
+        if len(file_list) == 0:
+            print("Warning! No output ROOT file found.")
 
         cmd = 'hadd ' + os.path.join(args[1], out_histo)
 

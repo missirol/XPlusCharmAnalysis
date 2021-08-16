@@ -111,7 +111,7 @@ if __name__ == '__main__':
 
 
        if i_inpf[:5] =='root:': # avoid issues with reading nanoAOD directly from storage elements
-           i_inpf_split = [i_inpf] ake a copy
+           i_inpf_split = [i_inpf] # make a copy
        else:
            i_inpf_split = i_inpf.split(':')
 

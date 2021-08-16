@@ -6,6 +6,8 @@
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
 #include <XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/Weights.h>
 
+#include "XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/nlohmann/json.hpp"
+
 class AnalysisDriverZPlusCharm01 : public AnalysisDriverBase {
 public:
   explicit AnalysisDriverZPlusCharm01(const std::string& outputFilePath = "", const std::string& outputFileMode = "recreate");
@@ -19,9 +21,10 @@ public:
   void analyze() override;
 protected:
   std::map<std::string,std::string> read_config();
+  bool is_in_lumi_block(nlohmann::json j, std::string run_number, int lumi_number);
   std::unique_ptr<PileupWeightCalculator> PUCalc_;
 
-
+  nlohmann::json golden_json_;
   float muonPt_min_;
   // ### paper requirements ###
   bool is_MC_analysis_;
@@ -88,6 +91,14 @@ protected:
                                    const float deltaR_cut); 
 
   std::string GenJetFlavour(const float, const float); 
+
+  std::vector<size_t> GenJet_sieve(const std::vector<size_t>& genjet_indices,
+                                   const size_t genjet_pt_cut,
+                                   const size_t genjet_eta_cut);
+
+  void Fill_GenJet_Histograms(const std::string& prefix,
+                              const std::vector<size_t>& genjet_indices,
+                              const double weight);
   
   std::vector<std::string> Get_tag_flavour(const size_t jet_Idx,
                                            const float DeepCSV_b_tag_cut,

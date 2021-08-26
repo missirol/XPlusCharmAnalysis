@@ -298,21 +298,21 @@ if __name__ == '__main__':
                                                 DeepFlav_CvsL_c_tag_cut_,
                                                 DeepFlav_CvsB_c_tag_cut_)
 
-            if evt.Jet_hadronFlavour[good_jet_Idx] == 4:
+            if abs(evt.Jet_hadronFlavour[good_jet_Idx]) == 4:
                 true_c += 1
                 if CSV_tag == "c":
                     true_c_tag_c_CSV += 1
                 if Flav_tag == "c":
                     true_c_tag_c_Flav += 1
 
-            if evt.Jet_hadronFlavour[good_jet_Idx] == 5:
+            elif abs(evt.Jet_hadronFlavour[good_jet_Idx]) == 5:
                 true_b += 1
                 if CSV_tag == "c":
                     true_b_tag_c_CSV += 1
                 if Flav_tag == "c":
                     true_b_tag_c_Flav += 1
 
-            if evt.Jet_hadronFlavour[good_jet_Idx] != 4 and evt.Jet_hadronFlavour[good_jet_Idx] != 5:
+            else:
                 true_light += 1
                 if CSV_tag == "c":
                     true_light_tag_c_CSV += 1

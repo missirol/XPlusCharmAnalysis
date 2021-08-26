@@ -20,7 +20,7 @@ def add_histos(keys, files, scales):
 
 def get_histos(keys, data_files, dy_files, tt_files, diboson_files, dy_scales, tt_scales, diboson_scales):
     data_histo = add_histos([keys[0]], data_files, [1]*len(data_files))
-    
+
     tt_output_histo = add_histos(keys[1:], tt_files, tt_scales)
     diboson_output_histo = add_histos(keys[1:], diboson_files, diboson_scales)
     
@@ -438,7 +438,7 @@ def standard_jet_plots(add_info, data_files, dy_files, tt_files, diboson_files, 
                    "amount of {0}s".format(obj), 
                    "Data/MC", histos, 
                    color_palett, out_path)
-    
+
 def standard_jet_gen_plots(add_info, data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path):
     color_palett = get_color_palett()
 
@@ -456,14 +456,14 @@ def standard_jet_gen_plots(add_info, data_files, amcatnlo_files, madgraph_files,
             keys.append(key_name)
 
         #histos = get_generators(keys, amcatnlo_files, madgraph_files, sherpa_files, amcatnlo_scales, madgraph_scales, sherpa_scales)
-        
+
         data     = add_histos([keys[0]],data_files,     [1]*len(data_files))
         amcatnlo = add_histos(keys[1:], amcatnlo_files, amcatnlo_scales)
         madgraph = add_histos(keys[1:], madgraph_files, madgraph_scales)
         sherpa   = add_histos(keys[1:], sherpa_files,   sherpa_scales)
         tt       = add_histos(keys[1:], tt_files,       tt_scales)
         diboson  = add_histos(keys[1:], diboson_files,  diboson_scales)
-        
+
         dy_histos = [amcatnlo, madgraph, sherpa]
 
         unit = "/GeV" if obs == "pt" else ""
@@ -472,14 +472,14 @@ def standard_jet_gen_plots(add_info, data_files, amcatnlo_files, madgraph_files,
                        "amount of {0}s".format(obj), 
                        "Data/MC", dy_histos, 
                        out_path)
-        
+
         data_vs_generators("{0} {1} - {2}".format(obj, obs, add_info), 
                            "{0} {1}".format(obs, unit), 
                            "amount of {0}s".format(obj), 
                            "MC/Data", ## swapped for quick comparison
                            data, dy_histos, tt, diboson, 
                            out_path)
-    
+
 def number_of_jets_plots(add_info, data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path):
     color_palett = get_color_palett()
 
@@ -493,7 +493,7 @@ def number_of_jets_plots(add_info, data_files, amcatnlo_files, madgraph_files, s
         n_jets_key = "{0}_{1}_{2}_{3}_{4}_{5}".format(boson, evt_flav, channel, add_info, obj, obs)
         keys.append(n_jets_key)
     #histos = get_generators(keys, amcatnlo_files, madgraph_files, sherpa_files, amcatnlo_scales, madgraph_scales, sherpa_scales)
-            
+
     data     = add_histos([keys[0]],data_files,     [1]*len(data_files))
     amcatnlo = add_histos(keys[1:], amcatnlo_files, amcatnlo_scales)
     madgraph = add_histos(keys[1:], madgraph_files, madgraph_scales)
@@ -508,27 +508,71 @@ def number_of_jets_plots(add_info, data_files, amcatnlo_files, madgraph_files, s
                    "amount of {0}s".format(obj), 
                    "Data/MC", dy_histos, 
                    out_path)
-            
+
     data_vs_generators("{0} {1} - {2}".format(obj, obs, add_info), 
                        "{0} {1}".format(obs, unit), 
                        "amount of {0}s".format(obj), 
                        "Data/MC", 
                        data, dy_histos, tt, diboson, 
                        out_path)
-    
+
+def genjet_plots(add_info, data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path):
+    color_palett = get_color_palett()
+
+    # common strings
+    boson = "Z"
+    event_flavours = ["Data", "light", "none", "b", "cc", "c"]
+    channel = "MuCh"
+
+    observables = ["amount_per_event", "pt", "eta", "phi"]
+    objects = ["goodgenjet", "goodcgenjet", "goodbgenjet", "goodlightgenjet", "genjet", "cgenjet", "bgenjet", "lightgenjet"]
+    for obs in observables:
+        for obj in objects:
+            keys = []
+            for evt_flav in event_flavours:
+                key_name = "{0}_{1}_{2}_{3}_{4}_{5}".format(boson, evt_flav, channel, add_info, obj, obs)
+                keys.append(key_name)
+
+            amcatnlo = add_histos(keys[1:], amcatnlo_files, amcatnlo_scales)
+            madgraph = add_histos(keys[1:], madgraph_files, madgraph_scales)
+            sherpa   = add_histos(keys[1:], sherpa_files,   sherpa_scales)
+            #tt       = add_histos(keys[1:], tt_files,       tt_scales)
+            #diboson  = add_histos(keys[1:], diboson_files,  diboson_scales)
+
+            dy_histos = [amcatnlo, madgraph, sherpa]
+
+            unit = "/GeV" if obs == "pt" else ""
+            compare_histos("{0} {1} - {2}".format(obj, obs, add_info), 
+                           "{0} {1}".format(obs, unit), 
+                           "amount of {0}s".format(obj), 
+                           "Data/MC", dy_histos, 
+                           out_path)
+
+
+
+def GenJet_control_plots(data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path):
+    stage = "before_any_cut"
+    genjet_plots(stage, data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path)
+
+
+
 def Jet_control_plots(data_files, dy_files, tt_files, diboson_files, dy_scales, tt_scales, diboso_scales, out_path):
     ## after all selections, leading jet only
     ## only leading c-tagged jet
     stages = ["leading_jet", "leading_c_tagged_jet"]
     for stage in stages:
         standard_jet_plots(stage, data_files, dy_files, tt_files, diboson_files, dy_scales, tt_scales, diboso_scales, out_path)
-    
+
+
 def Jet_gen_plots(data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path):
     ## after all selections, leading jet only
     ## only leading c-tagged jet
     stages = ["leading_jet", "leading_c_tagged_jet"]
     for stage in stages:
         standard_jet_gen_plots(stage, data_files, amcatnlo_files, madgraph_files, sherpa_files, tt_files, diboson_files, amcatnlo_scales, madgraph_scales, sherpa_scales, tt_scales, diboson_scales, out_path)
+
+
+
 
 def Print_event_yields(fData, fMC1, fMC2, DY_lumi_scale, TTJets_Dileptonic_lumi_scale):
     boson = "Z"
@@ -680,15 +724,15 @@ if __name__ == "__main__":
     nEvents_RUN2016F      = f_RUN2016F.Get("eventsProcessed").GetEntries()
     nEvents_RUN2016G      = f_RUN2016G.Get("eventsProcessed").GetEntries()
     nEvents_RUN2016H      = f_RUN2016H.Get("eventsProcessed").GetEntries()
-    nEvents_DY01234jets   = f_DY01234jets.Get("eventsProcessed_genweighted").Integral()
-    nEvents_DYJetsToLL    = f_DYJetsToLL.Get("eventsProcessed_genweighted").Integral()
-    nEvents_DYToLL_0J     = f_DYToLL_0J.Get("eventsProcessed_genweighted").Integral()
-    nEvents_DYToLL_1J     = f_DYToLL_1J.Get("eventsProcessed_genweighted").Integral()
-    nEvents_DYToLL_2J     = f_DYToLL_2J.Get("eventsProcessed_genweighted").Integral()
+    nEvents_DY01234jets   = f_DY01234jets.Get(  "eventsProcessed_genweighted").Integral()
+    nEvents_DYJetsToLL    = f_DYJetsToLL.Get(   "eventsProcessed_genweighted").Integral()
+    nEvents_DYToLL_0J     = f_DYToLL_0J.Get(    "eventsProcessed_genweighted").Integral()
+    nEvents_DYToLL_1J     = f_DYToLL_1J.Get(    "eventsProcessed_genweighted").Integral()
+    nEvents_DYToLL_2J     = f_DYToLL_2J.Get(    "eventsProcessed_genweighted").Integral()
     nEvents_TTJets_Dilept = f_TTJets_Dilept.Get("eventsProcessed_genweighted").Integral()
-    nEvents_WW            = f_WW.Get("eventsProcessed_genweighted").Integral()
-    nEvents_WZ            = f_WZ.Get("eventsProcessed_genweighted").Integral()
-    nEvents_ZZ            = f_ZZ.Get("eventsProcessed_genweighted").Integral()
+    nEvents_WW            = f_WW.Get(           "eventsProcessed_genweighted").Integral()
+    nEvents_WZ            = f_WZ.Get(           "eventsProcessed_genweighted").Integral()
+    nEvents_ZZ            = f_ZZ.Get(           "eventsProcessed_genweighted").Integral()
 
     print('nEvents_RUN2016B     ', nEvents_RUN2016B     )
     print('nEvents_RUN2016C     ', nEvents_RUN2016C     )
@@ -802,7 +846,7 @@ if __name__ == "__main__":
         c2.cd()
         c2.Print(out_path+")", "pdf")
         print("Output file:", out_path)
-        
+
     elif args[1] == "sherpa":
         ## Sherpa DY generator ##
         out_path = os.path.join(out_dir, "control_plots_sherpa.pdf")
@@ -810,16 +854,20 @@ if __name__ == "__main__":
         c1 = ROOT.TCanvas("c1")
         c1.cd()
         c1.Print(out_path+"(", "pdf")
-    
+
         Muon_control_plots(data_files, [f_DY01234jets], [f_TTJets_Dilept], diboson_files, [lumi_scale_DY01234jets], [lumi_scale_TTJets_Dilept], lumi_scales_diboson, out_path)
         Jet_control_plots(data_files, [f_DY01234jets], [f_TTJets_Dilept], diboson_files, [lumi_scale_DY01234jets], [lumi_scale_TTJets_Dilept], lumi_scales_diboson, out_path)
-    
+
         ## close multipage PDF ##
         c2 = ROOT.TCanvas("c2")
         c2.cd()
         c2.Print(out_path+")", "pdf")
         print("Output file:", out_path)
-        
+
+
+
+
+
     elif args[1] == "generator":
         ## generator comparison ##
         out_path = os.path.join(out_dir, "generator_comparison.pdf")
@@ -827,28 +875,50 @@ if __name__ == "__main__":
         c1 = ROOT.TCanvas("c1")
         c1.cd()
         c1.Print(out_path+"(", "pdf")
-    
+
         Muon_gen_plots(data_files, DYToLL_files, [f_DYJetsToLL], [f_DY01234jets], [f_TTJets_Dilept], diboson_files, lumi_scales_DYToLL, [lumi_scale_DYJetsToLL], [lumi_scale_DY01234jets], [lumi_scale_TTJets_Dilept], lumi_scales_diboson, out_path)
         Jet_gen_plots( data_files, DYToLL_files, [f_DYJetsToLL], [f_DY01234jets], [f_TTJets_Dilept], diboson_files, lumi_scales_DYToLL, [lumi_scale_DYJetsToLL], [lumi_scale_DY01234jets], [lumi_scale_TTJets_Dilept], lumi_scales_diboson, out_path)
-    
+
         ## close multipage PDF ##
         c2 = ROOT.TCanvas("c2")
         c2.cd()
         c2.Print(out_path+")", "pdf")
         print("Output file:", out_path)
+
+    elif args[1] == "genjet":
+        out_path = os.path.join(out_dir, "genjet_comparison.pdf")
+        ## init multipage PDF ##
+        c1 = ROOT.TCanvas("c1")
+        c1.cd()
+        c1.Print(out_path+"(", "pdf")
+
+        GenJet_control_plots( data_files, DYToLL_files, [f_DYJetsToLL], [f_DY01234jets], [f_TTJets_Dilept], diboson_files, lumi_scales_DYToLL, [lumi_scale_DYJetsToLL], [lumi_scale_DY01234jets], [lumi_scale_TTJets_Dilept], lumi_scales_diboson, out_path)
+
+        ## close multipage PDF ##
+        c2 = ROOT.TCanvas("c2")
+        c2.cd()
+        c2.Print(out_path+")", "pdf")
+        print("Output file:", out_path)
+
+
+
+
+
+
+
     elif args[1] == "efficiencies":
-        
+
         boson = "Z"
         MC_flavs = ["light", "none", "b", "cc", "c"]
         ch = "MuCh"
         stages = ["after_Z_mass_window", "after_jet_cuts", "c_tagged_jets"]
         obj = "Z"
         obs = "phi"
-    
+
         s = "{0}_{1}_{2}_{3}_{4}_{5}"
-        
+
         print(Fore.YELLOW + '')
-    
+
         column0, column1, column2, column3, column4, column5, column6 = 19, 10, 11, 11, 11, 9, 9
         f = '| {0:<%d} | {1:>%d} | {2:>%d} | {3:>%d} | {4:>%d} | {5:>%d} | {6:>%d} |' % (column0, column1, column2, column3, column4, column5, column6)
         separator_line = "| " + "-"*(column0)+" | "+"-"*(column1)+" | "+"-"*(column2)+" | "+"-"*(column3)+" | "+"-"*(column4)+" | "+"-"*(column5)+" | "+"-"*(column6) + " |"

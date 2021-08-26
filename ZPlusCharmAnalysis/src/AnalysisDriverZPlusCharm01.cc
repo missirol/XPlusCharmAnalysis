@@ -178,10 +178,25 @@ void AnalysisDriverZPlusCharm01::init() {
           addTH1D(prefix + "good_PV_amount_per_event", linspace(0, 121, 122));
 
           // ------ gen jets ----- //
-          addTH1D(prefix + "genjet_amount_per_event",     linspace(0, 21, 22));
-          addTH1D(prefix + "goodgenjet_amount_per_event", linspace(0, 21, 22));
+          addTH1D(prefix + "genjet_amount_per_event",          linspace(0, 21, 22));
+          addTH1D(prefix + "cgenjet_amount_per_event",     linspace(0, 21, 22));
+          addTH1D(prefix + "bgenjet_amount_per_event",     linspace(0, 21, 22));
+          addTH1D(prefix + "lightgenjet_amount_per_event", linspace(0, 21, 22));
+
+          addTH1D(prefix + "goodgenjet_amount_per_event",      linspace(0, 21, 22));
+          addTH1D(prefix + "goodcgenjet_amount_per_event",     linspace(0, 21, 22));
+          addTH1D(prefix + "goodbgenjet_amount_per_event",     linspace(0, 21, 22));
+          addTH1D(prefix + "goodlightgenjet_amount_per_event", linspace(0, 21, 22));
+
           init_mass_kin_histos(prefix + "genjet");
+          init_mass_kin_histos(prefix + "cgenjet");
+          init_mass_kin_histos(prefix + "bgenjet");
+          init_mass_kin_histos(prefix + "lightgenjet");
+
           init_mass_kin_histos(prefix + "goodgenjet");
+          init_mass_kin_histos(prefix + "goodcgenjet");
+          init_mass_kin_histos(prefix + "goodbgenjet");
+          init_mass_kin_histos(prefix + "goodlightgenjet");
 
           // ----- jets ----- //
           addTH1D(prefix + "jet_hadronFlavour", linspace(0, 21, 22));
@@ -699,7 +714,7 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::GenJet_sieve(const std::vector<s
   std::vector<size_t> good_genjet_indices;
 
   for(const auto& genjet_Idx : genjet_indices) {
-      if(GenJet_eta->At(genjet_Idx) > genjet_eta_cut) continue;
+      if(std::abs(GenJet_eta->At(genjet_Idx)) > genjet_eta_cut) continue;
       if(GenJet_pt->At(genjet_Idx) < genjet_pt_cut) continue;
       good_genjet_indices.push_back(genjet_Idx);
   }
@@ -714,20 +729,70 @@ void AnalysisDriverZPlusCharm01::Fill_GenJet_Histograms(const std::string& prefi
   auto const* GenJet_pt  (array_ptr<float>("GenJet_pt"  , true));
   auto const* GenJet_phi (array_ptr<float>("GenJet_phi" , true));
   auto const* GenJet_eta (array_ptr<float>("GenJet_eta" , true));
+
+  auto const* GenJet_hadronFlavour(array_ptr<unsigned char> ("GenJet_hadronFlavour" , true));
   
-  H1(prefix + "genjet_amount_per_event")->Fill(nGenJet);
-  H1(prefix + "goodgenjet_amount_per_event")->Fill(genjet_indices.size());
+  size_t n_c_genjets = 0;
+  size_t n_b_genjets = 0;
+  size_t n_light_genjets = 0;
+  size_t n_good_c_genjets = 0;
+  size_t n_good_b_genjets = 0;
+  size_t n_good_light_genjets = 0;
 
   for(size_t genjet_Idx = 0; genjet_Idx < nGenJet; ++genjet_Idx) {
     fill_mass_kin_histos(prefix + "genjet", 
                          weight,
                          GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    if(GenJet_hadronFlavour->At(genjet_Idx) == 4) {
+        ++n_c_genjets;
+        fill_mass_kin_histos(prefix + "cgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    }else if(GenJet_hadronFlavour->At(genjet_Idx) == 5) {
+        ++n_b_genjets;
+        fill_mass_kin_histos(prefix + "bgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    } else {
+        ++n_light_genjets;
+        fill_mass_kin_histos(prefix + "lightgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    }
   }
   for(const auto& genjet_Idx: genjet_indices) {
     fill_mass_kin_histos(prefix + "goodgenjet", 
                          weight,
                          GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    if(GenJet_hadronFlavour->At(genjet_Idx) == 4) {
+        ++n_good_c_genjets;
+        fill_mass_kin_histos(prefix + "goodcgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    }else if(GenJet_hadronFlavour->At(genjet_Idx) == 5) {
+        ++n_good_b_genjets;
+        fill_mass_kin_histos(prefix + "goodbgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    } else {
+        ++n_good_light_genjets;
+        fill_mass_kin_histos(prefix + "goodlightgenjet",
+                             weight,
+                             GenJet_mass->At(genjet_Idx), GenJet_pt->At(genjet_Idx), GenJet_eta->At(genjet_Idx), GenJet_phi->At(genjet_Idx));
+    }
   }
+
+  H1(prefix + "genjet_amount_per_event"         )->Fill(nGenJet              ,weight);
+  H1(prefix + "goodgenjet_amount_per_event"     )->Fill(genjet_indices.size(),weight);
+
+  H1(prefix + "cgenjet_amount_per_event"    )->Fill(n_c_genjets    ,weight);
+  H1(prefix + "bgenjet_amount_per_event"    )->Fill(n_b_genjets    ,weight);
+  H1(prefix + "lightgenjet_amount_per_event")->Fill(n_light_genjets,weight);
+
+  H1(prefix + "goodcgenjet_amount_per_event"    )->Fill(n_good_c_genjets    ,weight);
+  H1(prefix + "goodbgenjet_amount_per_event"    )->Fill(n_good_b_genjets    ,weight);
+  H1(prefix + "goodlightgenjet_amount_per_event")->Fill(n_good_light_genjets,weight);
+
 }
 
 

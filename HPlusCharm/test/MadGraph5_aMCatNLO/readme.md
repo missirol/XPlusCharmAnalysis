@@ -132,7 +132,7 @@ bdriver_mg5naod \
 -g HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
 -f gen_fragments/HPlusCharm_HToGG_4FS_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
 -o ${OUTDIR}/output_HPlusCharm_HToGG_4FS_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
--l 1 -j 1000 -n 100 --time 08:00:00 --mem 2000
+-l 1 -j 1000 -n 100 --time 08:00:00 --mem 4000
 bmonitor -i ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 -r
 ```
 

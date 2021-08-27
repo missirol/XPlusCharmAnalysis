@@ -381,6 +381,11 @@ opts.register('luminosityBlock', None,
               vpo.VarParsing.varType.int,
               'number assigned to luminosityBlock')
 
+opts.register('lheSeed', None,
+              vpo.VarParsing.multiplicity.singleton,
+              vpo.VarParsing.varType.int,
+              'Initial seed for RandomNumberGeneratorService.externalLHEProducer')
+
 opts.parseArguments()
 
 # max number of events to be processed
@@ -406,10 +411,16 @@ if opts.luminosityBlock is not None:
   if opts.luminosityBlock <= 0:
     raise RuntimeError('invalid value for luminosityBlock (must be positive): '+str(opts.luminosityBlock))
 
-  process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.luminosityBlock
   process.source.numberEventsInLuminosityBlock = opts.maxEvents
   process.source.firstLuminosityBlock = opts.luminosityBlock
   process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
+
+# set value of luminosityBlock and seed for MC generation
+if opts.lheSeed is not None:
+  if opts.lheSeed < 0:
+    raise RuntimeError('invalid value for lheSeed (must be non-negative): '+str(opts.lheSeed))
+
+  process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.lheSeed
 """
        configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
 

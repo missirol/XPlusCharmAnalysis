@@ -1,0 +1,1 @@
+#include <XPlusCharmAnalysis/FlavourTagging/interface/VRecoCandidateCollectionContainer.h>

@@ -415,7 +415,7 @@ if opts.luminosityBlock is not None:
   process.source.firstLuminosityBlock = opts.luminosityBlock
   process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
 
-# set value of luminosityBlock and seed for MC generation
+# set value of initial seed for LHE producer
 if opts.lheSeed is not None:
   if opts.lheSeed < 0:
     raise RuntimeError('invalid value for lheSeed (must be non-negative): '+str(opts.lheSeed))

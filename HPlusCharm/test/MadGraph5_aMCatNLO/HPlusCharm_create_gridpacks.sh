@@ -9,6 +9,9 @@ GENPROD_DIR="${INI_DIR}"/genproductions
 SAMPLENAMES=(
   HPlusCharm_3FS_M125_13TeV_amcatnlo_pythia8
   HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8
+
+  HPlusBottom_4FS_M125_13TeV_amcatnlo_pythia8
+  HPlusBottom_5FS_M125_13TeV_amcatnlo_pythia8
 )
 
 if [ -z "${CMS_PATH}" ]; then

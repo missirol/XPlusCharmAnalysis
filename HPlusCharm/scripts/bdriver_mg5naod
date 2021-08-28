@@ -415,11 +415,14 @@ if opts.luminosityBlock is not None:
   process.source.firstLuminosityBlock = opts.luminosityBlock
   process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
 
-# set value of initial seed for LHE producer
-if opts.lheSeed is not None:
-  if opts.lheSeed < 0:
-    raise RuntimeError('invalid value for lheSeed (must be non-negative): '+str(opts.lheSeed))
+# set initial seed of LHE producer
+if opts.lheSeed <= 0:
+  # https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuidePythonTips#Reset_the_random_seeds_every_tim
+  from IOMC.RandomEngine.RandomServiceHelper import RandomNumberServiceHelper
+  randSvc = RandomNumberServiceHelper(process.RandomNumberGeneratorService)
+  randSvc.populate()
 
+elif opts.lheSeed > 0:
   process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.lheSeed
 """
        configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))

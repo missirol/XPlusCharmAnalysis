@@ -19,6 +19,7 @@ for sampleTag_i in "${SAMPLE_TAGS[@]}"; do
   -w "${BASEDIR}"/prod/wfs/"${sampleTag_i}"_HToGG_M125_workflows_UL18.json \
   -g "${BASEDIR}"/genproductions/bin/MadGraph5_aMCatNLO/"${sampleTag_i}"_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
   -f "${BASEDIR}"/prod/fragments/"${sampleTag_i}"_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
+  -p filelist:"${BASEDIR}"/prod/data/MinBias_RunIISummer19UL18SIM_SIM.txt \
   -o "${OUTDIR}"/output_"${sampleTag_i}"_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
   -l 1 -j 400 -n 250 --time 08:00:00 --mem 4000
 done

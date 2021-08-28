@@ -30,6 +30,9 @@ if __name__ == '__main__':
    parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
                        help='path to fragment (python file)')
 
+   parser.add_argument('-p', '--pileup-input', dest='pileup_input', action='store', default=None,
+                       help='Input string for cmd-line arg "--pileup_input" of cmsDriver.py')
+
    parser.add_argument('-w', '--wf-json', dest='wf_json', action='store', default=None, required=True,
                        help='path to .json file containing list of EDM workflows')
 
@@ -305,6 +308,7 @@ if __name__ == '__main__':
      ]
 
    ### steps
+   pileup_input = opts.pileup_input if opts.pileup_input is not None else ''
    gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
    fragment_abspath = os.path.abspath(opts.fragment)
    fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
@@ -339,6 +343,7 @@ if __name__ == '__main__':
          step_commands += [stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx]]
 
      stepDict['cmsDriver'] = stepDict['cmsDriver']\
+       .replace('^^PILEUP_INPUT^^', pileup_input)\
        .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
        .replace('^^NUM_CPUS^^', '{:}'.format(opts.cpus))\
        .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))

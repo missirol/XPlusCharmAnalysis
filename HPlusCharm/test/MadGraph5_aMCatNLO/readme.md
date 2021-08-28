@@ -128,9 +128,9 @@ voms-proxy-init --voms cms --rfc --valid 168:00
 OUTDIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test2/phys/xpluscharm/prod/$(date +%y%m%d)
 bdriver_mg5naod \
 -d ../../../../../../cmssw_areas \
--w HPlusCharm_HToGG_4FS_M125_workflows_UL18.json \
+-w prod/wfs/HPlusCharm_HToGG_4FS_M125_workflows_UL18.json \
 -g HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
--f gen_fragments/HPlusCharm_HToGG_4FS_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
+-f prod/fragments/HPlusCharm_HToGG_4FS_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
 -o ${OUTDIR}/output_HPlusCharm_HToGG_4FS_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
 -l 1 -j 1000 -n 100 --time 08:00:00 --mem 4000
 bmonitor -i ${OUTDIR}/output_HPlusCharm_4FS_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 -r

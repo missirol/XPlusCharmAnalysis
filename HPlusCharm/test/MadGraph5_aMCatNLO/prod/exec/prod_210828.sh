@@ -21,7 +21,7 @@ for sampleTag_i in "${SAMPLE_TAGS[@]}"; do
   -f "${BASEDIR}"/prod/fragments/"${sampleTag_i}"_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
   -p filelist:"${BASEDIR}"/prod/data/MinBias_RunIISummer19UL18SIM_SIM.txt \
   -o "${OUTDIR}"/output_"${sampleTag_i}"_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8 \
-  -l 1 -j 400 -n 250 --time 08:00:00 --mem 4000
+  -l 1 -j 500 -n 200 --cpus 4 --mem 4000 --time 08:00:00
 done
 unset sampleTag_i
 

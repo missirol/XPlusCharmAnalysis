@@ -55,19 +55,19 @@ if __name__ == '__main__':
                        help='keyword to select batch system (default: "auto")"')
 
    parser.add_argument('--cpus', dest='cpus', action='store', default='1',
-                       help='argument of HTCondor parameter "RequestCpus"')
+                       help='number of CPUs per job (HTCondor: "RequestCpus"; SLURM: "--cpus-per-task"')
 
    parser.add_argument('--memory', dest='memory', action='store', default='1G',
-                       help='argument of HTCondor parameter "RequestMemory"')
+                       help='Max memory per job (HTCondor: "RequestMemory"; SLURM: "--mem")')
 
    parser.add_argument('--time', dest='time', action='store', default='01:00:00',
-                       help='argument of HTCondor parameter "+RequestRuntime"')
+                       help='Max runtime per job (HTCondor: "+RequestRuntime"; SLURM: "--time")')
 
    parser.add_argument('-q', '--queue', dest='queue', action='store', default='standard',
                        help='name of partition on the batch system (SLURM: "--partition")')
 
    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
-                       help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
+                       help='argument of HTCondor parameter "+JobFlavour" (default: longlunch)')
 
    parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,
                        help='argument of HTCondor parameter "+AccountingGroup" (by default, the parameter is not specified)')

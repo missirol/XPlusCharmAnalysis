@@ -18,5 +18,5 @@ Description of private MC production campaigns
    - Detector conditions: UltraLegacy-2018
 
  - Source code:
-    - missirol/HPlusCharmAnalysis@0a0e347
+    - missirol/HPlusCharmAnalysis@e918b81
     - missirol/genproductions@efe9f6da3 (for gridpacks)

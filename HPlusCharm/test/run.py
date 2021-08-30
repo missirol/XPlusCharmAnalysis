@@ -56,7 +56,7 @@ if __name__ == '__main__':
    parser.add_argument('-s', '--skipEvents', dest='skipEvents', action='store', type=int, default=0,
                        help='number of events to be skipped from start of input TTree')
 
-   parser.add_argument('-m', '--maxEvents', dest='maxEvents', action='store', type=int, default=-1,
+   parser.add_argument('-n', '--maxEvents', dest='maxEvents', action='store', type=int, default=-1,
                        help='maximum number of events to be processed')
 
    parser.add_argument('-v', '--verbosity', dest='verbosity', action='store', type=int, default=-1,

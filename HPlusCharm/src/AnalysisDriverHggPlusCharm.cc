@@ -59,19 +59,10 @@ void AnalysisDriverHggPlusCharm::analyze() {
 
   auto const genWeight = *value_ptr<float>("genWeight", true);
 
-  auto const nLHEReweightingWeight = *value_ptr<uint>("nLHEReweightingWeight", true);
-  auto const* LHEReweightingWeight = array_ptr<float>("LHEReweightingWeight", true);
-
-  if(nLHEReweightingWeight != 2){ throw std::runtime_error("nLHEReweightingWeight != 2"); }
-
-  auto const lheWgt1 = LHEReweightingWeight->At(0);
-  auto const lheWgt2 = LHEReweightingWeight->At(1);
-
   float weight(1.);
   if(not hasOption("weight")){ weight = genWeight; }
-  else if(getOption("weight") == "S0"){ weight = genWeight * lheWgt1; }
-  else if(getOption("weight") == "S1"){ weight = genWeight * .5 * (1 - lheWgt2); }
-  else if(getOption("weight") == "S2"){ weight = genWeight * .5 * (1 - 2*lheWgt1 + lheWgt2); }
+  //!! FIXME add cases for weights corresponding to muR/F-scale and PDF variations
+//  else if(getOption("weight") == "syst_muR2p0_muF1p0"){ weight = genWeight * ; }
   else {
     throw std::runtime_error(getOption("weight"));
   }

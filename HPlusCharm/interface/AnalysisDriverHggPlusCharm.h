@@ -7,11 +7,12 @@
 
 class AnalysisDriverHggPlusCharm : public AnalysisDriverBase {
 public:
-  explicit AnalysisDriverHggPlusCharm(const std::string& outputFilePath = "", const std::string& outputFileMode = "recreate");
+  explicit AnalysisDriverHggPlusCharm(const std::string& outputFilePath = "",
+                                      const std::string& outputFileMode = "recreate");
   explicit AnalysisDriverHggPlusCharm(const std::string& tfile,
-                                const std::string& ttree,
-                                const std::string& outputFilePath,
-                                const std::string& outputFileMode = "recreate");
+                                      const std::string& ttree,
+                                      const std::string& outputFilePath,
+                                      const std::string& outputFileMode = "recreate");
   ~AnalysisDriverHggPlusCharm() override {}
 
   void init() override;
@@ -22,7 +23,7 @@ protected:
   float photonPt2_min_;
   float diphotonMass_min_;
 
-  template<int N>
+  template <int N>
   struct Photons {
     ROOT::Math::PtEtaPhiMVector p4[N];
     bool isScEtaEB[N];
@@ -37,7 +38,7 @@ protected:
   void bookHistos_diphoton(std::string const&);
   void fillHistos_diphoton(std::string const&, Photons<16> const&, uint const, uint const, float const);
 
-  bool hasGoodPhotonPair(Photons<16> const&, uint&, uint&, bool const requireID=false) const;
+  bool hasGoodPhotonPair(Photons<16> const&, uint&, uint&, bool const requireID = false) const;
 };
 
 #endif

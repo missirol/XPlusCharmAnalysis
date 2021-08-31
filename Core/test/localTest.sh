@@ -10,7 +10,7 @@ exes=(
  analysisDriverBase_t
  treeReader1_t
  treeReader2_t
- treeReaderFast_t
+# treeReaderFast_t
 )
 
 for testBin in "${exes[@]}"; do

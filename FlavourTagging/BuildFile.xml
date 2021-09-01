@@ -9,6 +9,9 @@
 <use name="DataFormats/VertexReco"/>
 <use name="DataFormats/JetReco"/>
 <use name="DataFormats/METReco"/>
+<use name="XPlusCharmAnalysis/Core"/>
+<use name="rootcore"/>
+<use name="rootmath"/>
 <export>
   <lib name="1"/>
 </export>

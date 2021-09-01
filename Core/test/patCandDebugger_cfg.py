@@ -78,13 +78,15 @@ opts.parseArguments()
 ###
 
 ## Output NTuple
-process.patDebugger = cms.EDAnalyzer('PATCandidateDebugger',
+process.patCandidateDebugger = cms.EDAnalyzer('PATCandidateDebugger',
   muons = cms.InputTag('slimmedMuons'),
   pfCands = cms.InputTag('packedPFCandidates'),
+  isolatedTracks = cms.InputTag('isolatedTracks'),
+  lostTracks = cms.InputTag('lostTracks'),
 )
 
-process.patDebuggerEndPath = cms.EndPath(process.patDebugger)
-process.schedule_().append(process.patDebuggerEndPath)
+process.patCandidateDebuggerEndPath = cms.EndPath(process.patCandidateDebugger)
+process.schedule_().append(process.patCandidateDebuggerEndPath)
 
 ###
 ### standard options

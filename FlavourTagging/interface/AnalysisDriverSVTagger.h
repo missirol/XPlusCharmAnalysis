@@ -1,5 +1,5 @@
-#ifndef XPlusCharmAnalysis_HPlusCharm_AnalysisDriverSVTagger_h
-#define XPlusCharmAnalysis_HPlusCharm_AnalysisDriverSVTagger_h
+#ifndef XPlusCharmAnalysis_FlavourTagging_AnalysisDriverSVTagger_h
+#define XPlusCharmAnalysis_FlavourTagging_AnalysisDriverSVTagger_h
 
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
 #include <Math/Vector4D.h>

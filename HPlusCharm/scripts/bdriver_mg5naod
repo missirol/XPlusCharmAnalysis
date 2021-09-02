@@ -535,7 +535,9 @@ if opts.lheSeed is not None:
      for stepDict in edmWFlows:
        EXEFILE_LINES += ['']
        EXEFILE_LINES += ['### step: '+stepDict['step']]
-       for tmpStepComm in stepDict['comments']: EXEFILE_LINES += ['### '+tmpStepComm]
+       if 'comments' in stepDict:
+         for tmpStepComm in stepDict['comments']:
+           EXEFILE_LINES += ['### '+tmpStepComm]
        EXEFILE_LINES += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
        EXEFILE_LINES += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
        EXEFILE_LINES += ['eval `scram runtime -sh`']

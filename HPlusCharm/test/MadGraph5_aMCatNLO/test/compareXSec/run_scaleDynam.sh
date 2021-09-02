@@ -10,27 +10,22 @@
 #SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err
 
 if [ -z ${SLURM_ARRAY_TASK_ID} ]; then
-  if [ $# -ne 3 ]; then
-    printf "%s\n" ">> invalid number of cmd-line arguments ($# != 3), must be [FS_NAME] [OUT_DIR] [MU_R/F SCALE]"
-    exit 1
-  fi
-  FS_NAME=$1
-  OUT_DIR=$2
-  MURF_SCALE=$3
-  SLURM_ARRAY_TASK_ID=$3
-else
-  if [ $# -ne 2 ]; then
-    printf "%s\n" ">> invalid number of cmd-line arguments ($# != 2), must be [FS_NAME] [OUT_DIR]"
-    exit 1
-  fi
-  FS_NAME=$1
-  OUT_DIR=$2
-  MURF_SCALE=${SLURM_ARRAY_TASK_ID}
+  exit 1;
 fi
 
 # define SLURM_JOB_NAME and SLURM_ARRAY_JOB_ID, if they are not defined already (e.g. if script is executed locally)
-[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=testMG5
+[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=testMG5_scaleDynam
 [ ! -z ${SLURM_ARRAY_JOB_ID} ] || SLURM_ARRAY_JOB_ID=local$(date +%y%m%d%H%M%S)
+
+if [ $# -ne 4 ]; then
+  printf "%s\n" ">> invalid number of cmd-line arguments ($# != 4), must be [OUT_DIR] [FS_NAME] [DYN SCALE CHOICE] [DYN SCALE XFAC]"
+  exit 1
+fi
+
+OUT_DIR=$1
+FS_NAME=$2
+DYN_SCALE=$3
+DYN_SCALE_XFAC=$4
 
 echo "------------------------------------------------------------"
 echo "[`date`] Job started"
@@ -78,7 +73,7 @@ if [ ! -f ${RESTRICTCARDFILE} ]; then
 fi
 
 # path to text file with MG5 process definition
-PROCCARDFILE=${PWD}/proc_card_"${FS_NAME}".txt
+PROCCARDFILE=${PWD}/proc_card_"${FS_NAME}"_scaleDynam.txt
 
 if [ ! -f ${PROCCARDFILE} ]; then
   printf "%s\n" ">> required input file does not exist: ${PROCCARDFILE}"
@@ -106,7 +101,7 @@ MG5_DIR=${OUT_DIR}/MG5_aMC_v2_6_7
 if [ ! -d ${MG5_DIR} ]; then
 
   printf "%s\n" ">> setting up MadGraph: ${MG5_DIR}"
-  [ -f MG5_aMC_v2.6.7.tar.gz ] || (wget https://launchpad.net/mg5amcnlo/2.0/2.6.x/+download/MG5_aMC_v2.6.7.tar.gz)
+  [ -f MG5_aMC_v2.6.7.tar.gz ] || (wget https://cms-project-generators.web.cern.ch/cms-project-generators/MG5_aMC_v2.6.7.tar.gz)
   tar xzf MG5_aMC_v2.6.7.tar.gz
   rm -f MG5_aMC_v2.6.7.tar.gz
 
@@ -142,12 +137,15 @@ if [ ! -d ${MG5_DIR} ]; then
   popd
 fi
 
-TMPPROCCARDFILE=proc_card_"${SLURM_ARRAY_JOB_ID}"_"${SLURM_ARRAY_TASK_ID}".txt
+TMPPROCCARDFILE=proc_card.txt
 
-sed "s|__MURF_SCALE__|${MURF_SCALE}|g" "${PROCCARDFILE}" > "${TMPPROCCARDFILE}"
+cp -pr "${PROCCARDFILE}" "${TMPPROCCARDFILE}"
+
+sed -i "s|__DYN_SCALE__|${DYN_SCALE}|g" "${TMPPROCCARDFILE}"
+sed -i "s|__DYN_SCALE_XFAC__|${DYN_SCALE_XFAC}|g" "${TMPPROCCARDFILE}"
 
 # uncomment the line below to run MG5
-#"${MG5_DIR}"/bin/mg5_aMC "${TMPPROCCARDFILE}"
+"${MG5_DIR}"/bin/mg5_aMC "${TMPPROCCARDFILE}"
 
 echo "------------------------------------------------------------"
 echo "[`date`] Job completed successfully"

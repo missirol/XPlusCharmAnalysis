@@ -14,6 +14,11 @@ SAMPLENAMES=(
   HPlusBottom_5FS_M125_13TeV_amcatnlo_pythia8
 )
 
+if [ ! -z "${CMSSW_BASE}" ]; then
+  printf "%s\n" "Environment variable CMSSW_BASE already defined, will run \"eval \`scram unsetenv -sh\`\" (as required to use genproductions)"
+  eval `scram unsetenv -sh`
+fi
+
 if [ -z "${CMS_PATH}" ]; then
   printf "%s\n" "Environment variable CMS_PATH not defined, will source cmsset_default.sh"
   printf "%s\n" "> source ${VO_CMS_SW_DIR}/cmsset_default.sh"

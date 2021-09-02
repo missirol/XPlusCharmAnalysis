@@ -92,7 +92,6 @@ protected:
 template <class T>
 T const* AnalysisDriverBase::value_ptr(const std::string& key, const bool checkPtr) const {
   if (not hasTTreeReaderValue(key)) {
-
     if (checkPtr) {
       std::ostringstream ss_str;
       ss_str << "value_ptr -- found no \"TTreeReaderValue<" << typeid(T).name() << ">*\" for key \"" << key << "\".";

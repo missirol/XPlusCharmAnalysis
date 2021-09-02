@@ -8,11 +8,11 @@
 class AnalysisDriverSVTagger : public AnalysisDriverBase {
 public:
   explicit AnalysisDriverSVTagger(const std::string& outputFilePath = "",
-                                      const std::string& outputFileMode = "recreate");
+                                  const std::string& outputFileMode = "recreate");
   explicit AnalysisDriverSVTagger(const std::string& tfile,
-                                      const std::string& ttree,
-                                      const std::string& outputFilePath,
-                                      const std::string& outputFileMode = "recreate");
+                                  const std::string& ttree,
+                                  const std::string& outputFilePath,
+                                  const std::string& outputFileMode = "recreate");
   ~AnalysisDriverSVTagger() override {}
 
   void init() override;
@@ -20,27 +20,27 @@ public:
 
 protected:
   struct GenJet {
-   public:
+  public:
     ROOT::Math::PtEtaPhiMVector p4;
     int hadronFlavour;
   };
 
   struct RecoJet {
-   public:
+  public:
     ROOT::Math::PtEtaPhiMVector p4;
     int hadronFlavour;
   };
 
   struct SV {
-   public:
+  public:
     ROOT::Math::PtEtaPhiMVector p4;
   };
 
   std::vector<float> linvec(float const, float const, uint const) const;
 
-  std::vector<GenJet> getGenJets(float const minPt, float const maxAbsEta, bool const sort=true);
-  std::vector<RecoJet> getRecoJets(float const minPt, float const maxAbsEta, bool const sort=true);
-  std::vector<SV> getSVs(float const minPt, float const maxAbsEta, bool const sort=true);
+  std::vector<GenJet> getGenJets(float const minPt, float const maxAbsEta, bool const sort = true);
+  std::vector<RecoJet> getRecoJets(float const minPt, float const maxAbsEta, bool const sort = true);
+  std::vector<SV> getSVs(float const minPt, float const maxAbsEta, bool const sort = true);
 
   void bookHistos_GenJets(std::string const&);
   void fillHistos_GenJets(std::string const&, std::vector<GenJet> const&, float const);

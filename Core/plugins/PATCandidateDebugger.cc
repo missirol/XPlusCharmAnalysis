@@ -47,14 +47,8 @@ void PATCandidateDebugger::analyze(edm::StreamID, edm::Event const& iEvent, edm:
     auto const& muo = patMuons.at(idx);
     printPATMuon(muo, idx, "muon");
 
-    for (uint pfIdx = 0; pfIdx < muo.numberOfSourceCandidatePtrs(); ++pfIdx) {
-      edm::LogPrint("") << idx << " muon | sourceCandidatePtr(" << pfIdx
-                        << ").key: " << muo.sourceCandidatePtr(pfIdx).key();
-      edm::LogPrint("") << idx << " muon | sourceCandidatePtr(" << pfIdx
-                        << ").id: " << muo.sourceCandidatePtr(pfIdx).id();
-
+    for (uint pfIdx = 0; pfIdx < muo.numberOfSourceCandidatePtrs(); ++pfIdx)
       muonKeys.emplace_back(muo.sourceCandidatePtr(pfIdx).key());
-    }
 
     edm::LogPrint("") << "----------";
   }

@@ -33,6 +33,6 @@ for fsName_i in "${fsNames[@]}"; do
     OUTDIR="${OUTTAG}"/"${fsName_i}"_muRF_"${muRFscale_i}"
     [ $(ls "${OUTDIR}"/output_*/Events/run_01/summary.txt 2> /dev/null | wc -l) -eq 0 ] || continue
     rm -rf "${OUTDIR}"
-    echo sbatch --array=1 ./run_scaleFixed.sh "${OUTDIR}" "${fsName_i}" "${muRFscale_i}"
+    sbatch --array=1 ./run_scaleFixed.sh "${OUTDIR}" "${fsName_i}" "${muRFscale_i}"
   done
 done

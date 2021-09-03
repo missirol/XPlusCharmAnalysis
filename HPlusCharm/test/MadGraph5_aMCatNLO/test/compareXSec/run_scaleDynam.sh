@@ -1,7 +1,7 @@
 #!/bin/bash -e
 #SBATCH -p standard
 #SBATCH --account=t3
-#SBATCH --job-name=testMG5
+#SBATCH --job-name=testMG5_scaleDynam
 #SBATCH --mem=900M
 #SBATCH --time 05:00:00
 #SBATCH --nodes=1
@@ -48,7 +48,7 @@ echo SLURM_ARRAY_TASK_ID: ${SLURM_ARRAY_TASK_ID}
 
 # path to text file with patch for MG5 source code
 # ref: https://answers.launchpad.net/mg5amcnlo/+question/678621
-PATCHFILE_MG5=${PWD}/mg5_ymc_running_"${FS_NAME}".patch
+PATCHFILE_MG5=${PWD}/mg5_"${FS_NAME}".patch
 
 if [ ! -f ${PATCHFILE_MG5} ]; then
   printf "%s\n" ">> required input file does not exist: ${PATCHFILE_MG5}"

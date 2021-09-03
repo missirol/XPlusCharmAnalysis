@@ -22,5 +22,5 @@ SLURM_ARRAY_TASK_ID=1 ./run_scaleDynam.sh tmpout_yc4FS yc4FS 2 0.5
 
 Plotting:
 ```
-rm -rf plots_tmpout && ./scripts/mg5_xsec_plots.py tmpout_scaleFixed/ tmpout_scaleDynam/ plots_tmpout
+rm -rf tmpout_v01_plots && ./scripts/mg5_xsec_plots.py tmpout_v01_scaleFixed tmpout_v01_scaleDynam tmpout_v01_plots
 ```

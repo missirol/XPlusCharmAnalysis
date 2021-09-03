@@ -5,11 +5,11 @@ import fnmatch
 import math
 import ROOT
 
-from common.utils import *
-from common.th1 import *
-from common.efficiency import *
-from common.plot import *
-from common.plot_style import *
+from from XPlusCharmAnalysis.Core.utils.analysis.common.utils import *
+from from XPlusCharmAnalysis.Core.utils.analysis.common.th1 import *
+from from XPlusCharmAnalysis.Core.utils.analysis.common.efficiency import *
+from from XPlusCharmAnalysis.Core.utils.analysis.common.plot import *
+from from XPlusCharmAnalysis.Core.utils.analysis.common.plot_style import *
 
 def updateDictionary(dictionary, TDirectory, prefix='', matches=[], skip=[], verbose=False):
 

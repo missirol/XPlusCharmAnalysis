@@ -25,7 +25,9 @@ for fsName_i in yc3FS yc4FS yb4FS yb5FS; do
   for dynscale_i in "${dynscales[@]}"; do
     for dynscalefac_i in "${dynscalefacs[@]}"; do
       OUTDIR="${OUTTAG}"/"${fsName_i}"_dyn"${dynscale_i}"_fac"${dynscalefac_i}"
-      [ -d "${OUTDIR}" ] || (sbatch --array=1 ./run_scaleDynam.sh "${OUTDIR}" "${fsName_i}" "${dynscale_i}" "${dynscalefac_i}")
+      [ $(ls "${OUTDIR}"/output_*/Events/run_01/summary.txt 2> /dev/null | wc -l) -eq 0 ] || continue
+      rm -rf "${OUTDIR}"
+      sbatch --array=1 ./run_scaleDynam.sh "${OUTDIR}" "${fsName_i}" "${dynscale_i}" "${dynscalefac_i}"
     done
   done
 done

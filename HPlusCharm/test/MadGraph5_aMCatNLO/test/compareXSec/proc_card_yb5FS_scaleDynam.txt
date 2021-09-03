@@ -4,7 +4,7 @@ define j = g u d s u~ d~ s~ c c~ b b~
 
 generate p p > h [QCD]
 
-output output_muRF___DYN_SCALE__ -nojpeg
+output output_dyn___DYN_SCALE_____DYN_SCALE_XFAC__ -nojpeg
 launch
 
 fixed_order=ON

@@ -3,7 +3,7 @@
 #SBATCH --account=t3
 #SBATCH --job-name=testMG5_scaleDynam
 #SBATCH --mem=900M
-#SBATCH --time 05:00:00
+#SBATCH --time 10:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=8
 #SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out

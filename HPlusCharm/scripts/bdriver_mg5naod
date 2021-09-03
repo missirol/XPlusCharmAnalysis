@@ -350,10 +350,15 @@ if __name__ == '__main__':
 
      step_commands += ['scram b -j 4']
      step_commands += [stepDict['cmsDriver']+' --python_filename '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py']
+
+     #!! HACK (FIXME): manual edit to run NANOGEN from GEN as a separate step
+     if stepDict['step'] == 'NANOGEN':
+       step_commands += ['sed -i "s|customizeNanoGENFromMini|customizeNanoGEN|g" '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py']
+
      step_commands += ['edmConfigDump '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
      step_commands += ['rm -f '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.pyc']
 
-     #!! HACK: manual removal of wrongly-expanded module in DIGI step
+     #!! HACK (FIXME): manual removal of wrongly-expanded module in DIGI step
      #!! (https://github.com/cms-sw/cmssw/issues/28172)
      if stepDict['step'] == 'DIGI':
        step_commands += ['sed -i "s|, process.None||g" '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
@@ -482,8 +487,9 @@ if opts.lheSeed is not None:
 
            for stepDict in edmWFlows:
              stepCmds = ['### step: '+stepDict['step']]
-             for tmpStepComm in stepDict['comments']:
-               stepCmds += ['### '+tmpStepComm]
+             if 'comments' in stepDict:
+               for tmpStepComm in stepDict['comments']:
+                 stepCmds += ['### '+tmpStepComm]
 
              stepCmds += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
              stepCmds += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
@@ -529,7 +535,9 @@ if opts.lheSeed is not None:
      for stepDict in edmWFlows:
        EXEFILE_LINES += ['']
        EXEFILE_LINES += ['### step: '+stepDict['step']]
-       for tmpStepComm in stepDict['comments']: EXEFILE_LINES += ['### '+tmpStepComm]
+       if 'comments' in stepDict:
+         for tmpStepComm in stepDict['comments']:
+           EXEFILE_LINES += ['### '+tmpStepComm]
        EXEFILE_LINES += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
        EXEFILE_LINES += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
        EXEFILE_LINES += ['eval `scram runtime -sh`']

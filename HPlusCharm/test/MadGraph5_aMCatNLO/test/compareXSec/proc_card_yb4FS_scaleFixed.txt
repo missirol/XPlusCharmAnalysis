@@ -13,8 +13,10 @@ done
 set pdlabel lhapdf
 set lhaid 321500
 set ptj 0
+set dynamical_scale_choice 0
 set fixed_ren_scale True
 set fixed_fac_scale True
 set muR_ref_fixed __MURF_SCALE__
 set muF_ref_fixed __MURF_SCALE__
+set nevents 500
 done

@@ -1,7 +1,7 @@
 #!/bin/bash -e
 #SBATCH -p standard
 #SBATCH --account=t3
-#SBATCH --job-name=testMG5_scaleDynam
+#SBATCH --job-name=mg5_scaleDynam
 #SBATCH --mem=2G
 #SBATCH --time 10:00:00
 #SBATCH --nodes=1
@@ -14,7 +14,7 @@ if [ -z ${SLURM_ARRAY_TASK_ID} ]; then
 fi
 
 # define SLURM_JOB_NAME and SLURM_ARRAY_JOB_ID, if they are not defined already (e.g. if script is executed locally)
-[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=testMG5_scaleDynam
+[ ! -z ${SLURM_JOB_NAME} ] || SLURM_JOB_NAME=mg5_scaleDynam
 [ ! -z ${SLURM_ARRAY_JOB_ID} ] || SLURM_ARRAY_JOB_ID=local$(date +%y%m%d%H%M%S)
 
 if [ $# -ne 4 ]; then
@@ -48,7 +48,7 @@ echo SLURM_ARRAY_TASK_ID: ${SLURM_ARRAY_TASK_ID}
 
 # path to text file with patch for MG5 source code
 # ref: https://answers.launchpad.net/mg5amcnlo/+question/678621
-PATCHFILE_MG5=${PWD}/mg5_"${FS_NAME}".patch
+PATCHFILE_MG5=${PWD}/cards/mg5_"${FS_NAME}".patch
 
 if [ ! -f ${PATCHFILE_MG5} ]; then
   printf "%s\n" ">> required input file does not exist: ${PATCHFILE_MG5}"
@@ -57,7 +57,7 @@ fi
 
 # path to text file with patch for loop_sm_MSbar_yb UFO
 # to use MSbar scheme for the charm Yukawa coupling
-PATCHFILE_UFO=${PWD}/loop_sm_MSbar_yb_yc.patch
+PATCHFILE_UFO=${PWD}/cards/loop_sm_MSbar_yb_yc.patch
 
 if [ ! -f ${PATCHFILE_UFO} ]; then
   printf "%s\n" ">> required input file does not exist: ${PATCHFILE_UFO}"
@@ -65,7 +65,7 @@ if [ ! -f ${PATCHFILE_UFO} ]; then
 fi
 
 # path to text file with MG5 restriction card
-RESTRICTCARDFILE=${PWD}/restrict_"${FS_NAME}".dat
+RESTRICTCARDFILE=${PWD}/cards/restrict_"${FS_NAME}".dat
 
 if [ ! -f ${RESTRICTCARDFILE} ]; then
   printf "%s\n" ">> required input file does not exist: ${RESTRICTCARDFILE}"
@@ -73,7 +73,7 @@ if [ ! -f ${RESTRICTCARDFILE} ]; then
 fi
 
 # path to text file with MG5 process definition
-PROCCARDFILE=${PWD}/proc_card_"${FS_NAME}"_scaleDynam.txt
+PROCCARDFILE=${PWD}/cards/proc_card_"${FS_NAME}"_scaleDynam.txt
 
 if [ ! -f ${PROCCARDFILE} ]; then
   printf "%s\n" ">> required input file does not exist: ${PROCCARDFILE}"

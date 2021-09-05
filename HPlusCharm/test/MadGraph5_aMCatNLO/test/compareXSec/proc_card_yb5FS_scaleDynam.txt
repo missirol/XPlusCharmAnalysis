@@ -4,7 +4,7 @@ define j = g u d s u~ d~ s~ c c~ b b~
 
 generate p p > h [QCD]
 
-output output_dyn___DYN_SCALE_____DYN_SCALE_XFAC__ -nojpeg
+output output_dyn__DYN_SCALE___fac__DYN_SCALE_XFAC__ -nojpeg
 launch
 
 fixed_order=ON
@@ -18,5 +18,5 @@ set fixed_ren_scale False
 set fixed_fac_scale False
 set mur_over_ref __DYN_SCALE_XFAC__
 set muf_over_ref __DYN_SCALE_XFAC__
-set nevents 500
+set nevents 200
 done

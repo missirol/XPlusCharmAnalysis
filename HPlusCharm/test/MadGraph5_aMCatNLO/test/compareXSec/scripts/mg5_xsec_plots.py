@@ -4,6 +4,7 @@ import sys
 import glob
 import ROOT
 
+from XPlusCharmAnalysis.Core.utils.common import *
 from XPlusCharmAnalysis.Core.utils.analysis.plot import *
 
 # convert list of [v,eUp,eDn] objs to TGraphAsymmErrors
@@ -59,6 +60,11 @@ if __name__ == '__main__':
    OUT_DIR = sys.argv[3]
    os.makedirs(OUT_DIR)
 
+   EXTS = [
+     'root',
+     'pdf',
+   ]
+
    ### dict of xsec values for fixed-scale runs
    plots_scaleFixed = {}
 
@@ -69,15 +75,16 @@ if __name__ == '__main__':
      if len(i_dirbasename_blocks) != 2: continue
 
      i_label = i_dirbasename_blocks[0]
+     if i_label not in plots_scaleFixed: plots_scaleFixed[i_label] = []
+
      i_scaleVal = float(i_dirbasename_blocks[1])
 
-     if i_label not in plots_scaleFixed:
-       plots_scaleFixed[i_label] = []
-
      i_xsecFile = i_dir+'/output_muRF_'+i_dirbasename_blocks[1]+'/Events/run_01/summary.txt'
-     if not os.path.isfile(i_xsecFile):
+     if os.path.isfile(i_xsecFile):
        i_xsecEntry = [i_scaleVal] + getXSecValueAndErrors(i_xsecFile)
+       EXE('cp '+i_xsecFile+' '+OUT_DIR+'/summary_scaleFixed_muRF_'+i_dirbasename_blocks[1]+'.txt', dry_run=False, verbose=False)
      else:
+       print 'File not found:', i_xsecFile
        i_xsecEntry = [i_scaleVal] + [-1., 0., 0.]
 
      plots_scaleFixed[i_label].append(i_xsecEntry)
@@ -97,16 +104,17 @@ if __name__ == '__main__':
      if len(i_dirbasename_blocks) != 3: continue
 
      i_label = i_dirbasename_blocks[0]+'_'+i_dirbasename_blocks[1]
+     if i_label not in plots_scaleDynam: plots_scaleDynam[i_label] = []
+
      i_dynScaleLabel = i_dirbasename_blocks[1][3:]
      i_xfacVal = float(i_dirbasename_blocks[2][3:])
 
-     if i_label not in plots_scaleDynam:
-       plots_scaleDynam[i_label] = []
-
-     i_xsecFile = i_dir+'/output_muRF_'+i_dynScaleLabel+'/Events/run_01/summary.txt'
+     i_xsecFile = i_dir+'/output_'+i_dirbasename_blocks[1]+'_'+i_dirbasename_blocks[2]+'/Events/run_01/summary.txt'
      if os.path.isfile(i_xsecFile):
        i_xsecEntry = [i_xfacVal] + getXSecValueAndErrors(i_xsecFile)
+       EXE('cp '+i_xsecFile+' '+OUT_DIR+'/summary_scaleDynam_'+i_dirbasename_blocks[1]+'_'+i_dirbasename_blocks[2]+'.txt', dry_run=False, verbose=False)
      else:
+       print 'File not found:', i_xsecFile
        i_xsecEntry = [i_xfacVal] + [-1., 0., 0.]
 
      plots_scaleDynam[i_label].append(i_xsecEntry)
@@ -183,7 +191,8 @@ if __name__ == '__main__':
    canvas.SetLogx(0)
    canvas.SetLogy(0)
 
-   canvas.SaveAs(OUT_DIR+'/hc_inclXSecs_3FSvs4FS_scaleFixed.pdf')
+   for _tmpext in EXTS:
+     canvas.SaveAs(OUT_DIR+'/hc_inclXSecs_3FSvs4FS_scaleFixed.'+_tmpext)
    canvas.Close()
 
    ## ---------------------------------------------------
@@ -253,13 +262,14 @@ if __name__ == '__main__':
    canvas.SetLogx(0)
    canvas.SetLogy(0)
 
-   canvas.SaveAs(OUT_DIR+'/hb_inclXSecs_4FSvs5FS_scaleFixed.pdf')
+   for _tmpext in EXTS:
+     canvas.SaveAs(OUT_DIR+'/hb_inclXSecs_4FSvs5FS_scaleFixed.'+_tmpext)
    canvas.Close()
 
    ## --------------------------------------------------
    ## Plot: Higgs+Charm, 3FS vs 4FS, Dynamic scales
    ## --------------------------------------------------
-   for dynScaleChoice in [-1, 1, 2, 3, 4]:
+   for dynScaleChoice in [-1, 1, 2, 3]:
 
      g3FS = plots_scaleDynam['yc3FS_dyn'+str(dynScaleChoice)]
      g3FS_color1 = ROOT.kOrange+1
@@ -330,13 +340,14 @@ if __name__ == '__main__':
      canvas.SetLogx(0)
      canvas.SetLogy(0)
 
-     canvas.SaveAs(OUT_DIR+'/hc_inclXSecs_3FSvs4FS_scaleDynam_'+str(dynScaleChoice)+'.pdf')
+     for _tmpext in EXTS:
+       canvas.SaveAs(OUT_DIR+'/hc_inclXSecs_3FSvs4FS_scaleDynam_'+str(dynScaleChoice)+'.'+_tmpext)
      canvas.Close()
 
    ## ---------------------------------------------------
    ## Plot: Higgs+Bottom, 4FS vs 5FS, Dynamic scales
    ## ---------------------------------------------------
-   for dynScaleChoice in [-1, 1, 2, 3, 4]:
+   for dynScaleChoice in [-1, 1, 2, 3]:
 
      g4FS = plots_scaleDynam['yb4FS_dyn'+str(dynScaleChoice)]
      g4FS_color1 = ROOT.kMagenta+3
@@ -407,5 +418,6 @@ if __name__ == '__main__':
      canvas.SetLogx(0)
      canvas.SetLogy(0)
 
-     canvas.SaveAs(OUT_DIR+'/hb_inclXSecs_4FSvs5FS_scaleDynam_'+str(dynScaleChoice)+'.pdf')
+     for _tmpext in EXTS:
+       canvas.SaveAs(OUT_DIR+'/hb_inclXSecs_4FSvs5FS_scaleDynam_'+str(dynScaleChoice)+'.'+_tmpext)
      canvas.Close()

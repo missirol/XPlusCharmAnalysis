@@ -18,9 +18,13 @@ cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO/test/compareXSec
 
 SLURM_ARRAY_TASK_ID=1 ./run_scaleFixed.sh tmpout_yc3FS yc3FS 30
 SLURM_ARRAY_TASK_ID=1 ./run_scaleDynam.sh tmpout_yc4FS yc4FS 2 0.5
+
+# to submit jobs via SLURM
+./run_scaleFixed.sh tmpout_v11_scaleFixed
+./run_scaleDynam.sh tmpout_v11_scaleDynam
 ```
 
 Plotting:
 ```
-rm -rf tmpout_v01_plots && ./scripts/mg5_xsec_plots.py tmpout_v01_scaleFixed tmpout_v01_scaleDynam tmpout_v01_plots
+rm -rf tmpout_v11_plots && ./scripts/mg5_xsec_plots.py tmpout_v11_scaleFixed tmpout_v11_scaleDynam tmpout_v11_plots
 ```

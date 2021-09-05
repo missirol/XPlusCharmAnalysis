@@ -2,10 +2,10 @@
 #SBATCH -p standard
 #SBATCH --account=t3
 #SBATCH --job-name=testMG5_scaleFixed
-#SBATCH --mem=900M
+#SBATCH --mem=2G
 #SBATCH --time 10:00:00
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=8
+#SBATCH --cpus-per-task=4
 #SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out
 #SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err
 
@@ -108,7 +108,7 @@ if [ ! -d ${MG5_DIR} ]; then
   echo "text_editor = emacs -nw" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "automatic_html_opening = False" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "run_mode = 2" >> ${MG5_DIR}/input/mg5_configuration.txt
-  echo "nb_core = 8" >> ${MG5_DIR}/input/mg5_configuration.txt
+  echo "nb_core = 4" >> ${MG5_DIR}/input/mg5_configuration.txt
 #  echo "lhapdf = ${HOME}/Downloads/LHAPDF_6.3.0/bin/lhapdf-config" >> ${MG5_DIR}/input/mg5_configuration.txt
 
   if [ ! -d ${MG5_DIR}/models/loop_sm_MSbar_yb_yc ]; then

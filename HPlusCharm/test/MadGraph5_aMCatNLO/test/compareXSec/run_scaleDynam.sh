@@ -96,14 +96,14 @@ OUT_DIR=$(readlink -e "${OUT_DIR}")
 cd ${OUT_DIR}
 
 # download and untar MG5
-MG5_DIR=${OUT_DIR}/MG5_aMC_v2_6_7
+MG5_DIR=${OUT_DIR}/MG5_aMC_v2_6_5
 
 if [ ! -d ${MG5_DIR} ]; then
 
   printf "%s\n" ">> setting up MadGraph: ${MG5_DIR}"
-  [ -f MG5_aMC_v2.6.7.tar.gz ] || (wget https://cms-project-generators.web.cern.ch/cms-project-generators/MG5_aMC_v2.6.7.tar.gz)
-  tar xzf MG5_aMC_v2.6.7.tar.gz
-  rm -f MG5_aMC_v2.6.7.tar.gz
+  [ -f MG5_aMC_v2.6.5.tar.gz ] || (wget https://cms-project-generators.web.cern.ch/cms-project-generators/MG5_aMC_v2.6.5.tar.gz)
+  tar xzf MG5_aMC_v2.6.5.tar.gz
+  rm -f MG5_aMC_v2.6.5.tar.gz
 
   # optional: modify default text editor used when running MG5 in interactive mode
   echo "text_editor = emacs -nw" >> ${MG5_DIR}/input/mg5_configuration.txt
@@ -134,6 +134,10 @@ if [ ! -d ${MG5_DIR} ]; then
   # apply patch to MG5 source code
   pushd "${MG5_DIR}"
   cat "${PATCHFILE_MG5}" | patch -p1
+
+  git clone https://github.com/missirol/genproductions.git -o missirol -b devel_3FS
+  cat genproductions/bin/MadGraph5_aMCatNLO/patches/*.patch | patch -p1
+  rm -rf genproductions
   popd
 fi
 

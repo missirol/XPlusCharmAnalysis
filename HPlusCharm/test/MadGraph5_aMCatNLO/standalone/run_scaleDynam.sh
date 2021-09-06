@@ -2,10 +2,10 @@
 #SBATCH -p standard
 #SBATCH --account=t3
 #SBATCH --job-name=mg5_scaleDynam
-#SBATCH --mem=2G
+#SBATCH --mem=4G
 #SBATCH --time 10:00:00
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=8
 #SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out
 #SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err
 
@@ -109,8 +109,14 @@ if [ ! -d ${MG5_DIR} ]; then
   echo "text_editor = emacs -nw" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "automatic_html_opening = False" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "run_mode = 2" >> ${MG5_DIR}/input/mg5_configuration.txt
-  echo "nb_core = 4" >> ${MG5_DIR}/input/mg5_configuration.txt
-#  echo "lhapdf = ${HOME}/Downloads/LHAPDF_6.3.0/bin/lhapdf-config" >> ${MG5_DIR}/input/mg5_configuration.txt
+  echo "nb_core = 8" >> ${MG5_DIR}/input/mg5_configuration.txt
+  LHAPDFCONFIG=`echo "$LHAPDF_DATA_PATH/../../bin/lhapdf-config"`
+  LHAPDFINCLUDES=`$LHAPDFCONFIG --incdir`
+  LHAPDFLIBS=`$LHAPDFCONFIG --libdir`
+  export BOOSTINCLUDES=`scram tool tag boost INCLUDE`
+  echo "set auto_update 0" > ${MG5_DIR}/input/mg5_configuration.txt
+  echo "set automatic_html_opening False" >> ${MG5_DIR}/input/mg5_configuration.txt
+  echo "set lhapdf $LHAPDFCONFIG" >> ${MG5_DIR}/input/mg5_configuration.txt
 
   if [ ! -d ${MG5_DIR}/models/loop_sm_MSbar_yb_yc ]; then
     # download, untar and rename UFO model (and clean up some unnecessary files)

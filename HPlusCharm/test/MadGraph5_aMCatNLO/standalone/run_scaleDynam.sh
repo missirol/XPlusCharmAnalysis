@@ -107,7 +107,6 @@ if [ ! -d ${MG5_DIR} ]; then
 
   # optional: modify default text editor used when running MG5 in interactive mode
   echo "text_editor = emacs -nw" >> ${MG5_DIR}/input/mg5_configuration.txt
-  echo "automatic_html_opening = False" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "run_mode = 2" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "nb_core = 8" >> ${MG5_DIR}/input/mg5_configuration.txt
   LHAPDFCONFIG=`echo "$LHAPDF_DATA_PATH/../../bin/lhapdf-config"`

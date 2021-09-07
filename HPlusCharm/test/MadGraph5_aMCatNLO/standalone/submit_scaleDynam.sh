@@ -11,6 +11,8 @@ else
   exit 1
 fi
 
+mkdir -p /work/${USER}/test/.slurm
+
 fsNames=(
   yc3FS
   yc4FS

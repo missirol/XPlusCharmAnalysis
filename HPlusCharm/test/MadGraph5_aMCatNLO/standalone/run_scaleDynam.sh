@@ -41,10 +41,10 @@ echo SLURM_ARRAY_JOB_ID: ${SLURM_ARRAY_JOB_ID}
 echo SLURM_ARRAY_TASK_ID: ${SLURM_ARRAY_TASK_ID}
 
 # output directory
-#if [ -d ${OUT_DIR} ]; then
-#  printf "%s\n" ">> target output directory already exists: ${OUT_DIR}"
-#  exit 1
-#fi
+if [ -d ${OUT_DIR} ]; then
+  printf "%s\n" ">> target output directory already exists: ${OUT_DIR}"
+  exit 1
+fi
 
 # path to text file with patch for MG5 source code
 # ref: https://answers.launchpad.net/mg5amcnlo/+question/678621
@@ -113,7 +113,7 @@ if [ ! -d ${MG5_DIR} ]; then
   LHAPDFINCLUDES=`$LHAPDFCONFIG --incdir`
   LHAPDFLIBS=`$LHAPDFCONFIG --libdir`
   export BOOSTINCLUDES=`scram tool tag boost INCLUDE`
-  echo "set auto_update 0" > ${MG5_DIR}/input/mg5_configuration.txt
+  echo "set auto_update 0" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "set automatic_html_opening False" >> ${MG5_DIR}/input/mg5_configuration.txt
   echo "set lhapdf $LHAPDFCONFIG" >> ${MG5_DIR}/input/mg5_configuration.txt
 

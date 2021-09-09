@@ -14,7 +14,7 @@ List of commands to set up a local CMSSW area
 (assuming the CMS software environment is already set up):
 ```shell
 # set up CMSSW local area
-scram project CMSSW_10_6_18
+scram p CMSSW CMSSW_10_6_18
 cd CMSSW_10_6_18/src
 eval `scram runtime -sh`
 
@@ -53,8 +53,7 @@ run.py -i nanoAOD_testFile.root -t Events -o tmp_out.root -p AnalysisDriverBase 
 
 ### Proposing Updates
 
-To propose updates to this repository,
-fork it and prepare a
+To propose updates to this repository, fork it and prepare a
 [Pull Request (PR)](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/about-pull-requests)
 to the relevant branch.
 
@@ -87,9 +86,9 @@ afterwards, said changes can be inspected
 (for example, with `git diff`)
 and possibly committed.
 
-At present, the files `.clang-format` and `.clang-tidy` in this repository
+The files `.clang-format` and `.clang-tidy` in this repository
 (which define the format rules and code checks applied to the source code)
-correspond to the ones used in the central CMSSW repository
+were copied from the ones used in the central CMSSW repository
 [[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)
 [[.clang-tidy]](https://github.com/cms-sw/cmssw/blob/master/.clang-tidy).
 
@@ -108,4 +107,3 @@ correspond to the ones used in the central CMSSW repository
    ```
 
 ----------
-x

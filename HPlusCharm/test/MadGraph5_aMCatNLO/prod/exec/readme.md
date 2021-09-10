@@ -1,5 +1,21 @@
 Description of private MC production campaigns
 
+* `prod_210910.sh`:
+
+  - H+c and H+b NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c, 4FS and 5FS for H+b):
+
+    - includes H+c 4FS sample without any GEN-level cuts
+
+    - includes updates described in https://github.com/missirol/XPlusCharmAnalysis/pull/39:
+      - fixed starting value of scale-dependent charm Yukawa in H+c configs
+      - lifted GEN-level cut on ptj for massive-flavour-scheme samples (3FS for H+c, 4FS for H+b)
+
+    - Detector conditions: UltraLegacy-2018
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@801b7ee
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_210828.sh`:
 
   - H+c and H+b NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c, 4FS and 5FS for H+b):

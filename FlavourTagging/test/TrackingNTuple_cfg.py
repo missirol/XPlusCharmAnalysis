@@ -6,6 +6,9 @@
 #
 # Manually edited to remove PAT modules, and add user-defined ones (incl. VarParsing)
 #
+# Example:
+# cmsRun TrackingNTuple_cfg.py inputFiles=file:AOD.root output=tmp.root maxEvents=-1
+#
 import FWCore.ParameterSet.Config as cms
 
 from Configuration.Eras.Era_Run2_2018_cff import Run2_2018

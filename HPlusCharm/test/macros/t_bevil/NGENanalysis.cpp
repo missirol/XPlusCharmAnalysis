@@ -90,6 +90,9 @@ int main(int argc, char ** argv){
     UInt_t  nGenJet;
     UInt_t  nGenPart;
 
+    UChar_t charm = 4;
+    UChar_t GenJet_hadronFlavour[20];
+
     Int_t GenPart_pdgId[200000];
     Int_t GenPart_status[200000];
     Int_t GenPart_statusFlags[200000];
@@ -179,6 +182,7 @@ int main(int argc, char ** argv){
     tree->SetBranchAddress("GenPart_genPartIdxMother", &GenPart_genPartIdxMother);
     tree->SetBranchAddress("GenPart_mass",             &GenPart_mass);
     tree->SetBranchAddress("Generator_weight",         &Generator_weight);
+    tree->SetBranchAddress("GenJet_hadronFlavour",     &GenJet_hadronFlavour);
 
     //********************** Histograms **********************+//
 
@@ -492,8 +496,16 @@ int main(int argc, char ** argv){
 
         if (phIdx.size() == 2){
 
-            photon_4V[0].SetXYZT( GenPart_pt[phIdx.at(0)], GenPart_eta[phIdx.at(0)], GenPart_phi[phIdx.at(0)], GenPart_mass[phIdx.at(0)] );
-            photon_4V[1].SetXYZT( GenPart_pt[phIdx.at(1)], GenPart_eta[phIdx.at(1)], GenPart_phi[phIdx.at(1)], GenPart_mass[phIdx.at(1)] );
+            photon_4V[0].SetPt  ( GenPart_pt[phIdx.at(0)]   );
+            photon_4V[0].SetEta ( GenPart_eta[phIdx.at(0)]  );
+            photon_4V[0].SetPhi ( GenPart_phi[phIdx.at(0)]  );
+            photon_4V[0].SetM   ( GenPart_mass[phIdx.at(0)] );
+
+            photon_4V[1].SetPt  ( GenPart_pt[phIdx.at(1)]   );
+            photon_4V[1].SetEta ( GenPart_eta[phIdx.at(1)]  );
+            photon_4V[1].SetPhi ( GenPart_phi[phIdx.at(1)]  );
+            photon_4V[1].SetM   ( GenPart_mass[phIdx.at(1)] );
+
             photon_4V[2] = photon_4V[0] + photon_4V[1];
 
             //***************** higgs as gg ***************++//
@@ -501,10 +513,13 @@ int main(int argc, char ** argv){
             h_H_gg_eta -> Fill(photon_4V[2].Eta(), Generator_weight);
 
             for (int i = 0; i < nGenJet; i++){
-                if ( GenJet_partonFlavour[i] == 4 || GenJet_partonFlavour[i] == -4 && GenJet_eta[i] < 2.5 && GenJet_eta[i] > -2.5 ){ 
+                if ( GenJet_hadronFlavour[i] == charm && GenJet_eta[i] < 2.5 && GenJet_eta[i] > -2.5 ){ 
 
-                    C_Jet_4V.SetXYZT( GenJet_pt[i], GenJet_eta[i], GenJet_phi[i], GenJet_mass[i] );
-                    if ( ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[0]) <= 0.4 && ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[1]) <= 0.4 ){
+                    C_Jet_4V.SetPt  ( GenJet_pt[i]   );
+                    C_Jet_4V.SetEta ( GenJet_eta[i]  );
+                    C_Jet_4V.SetPhi ( GenJet_phi[i]  );
+                    C_Jet_4V.SetM   ( GenJet_mass[i] );
+                    if ( ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[0]) >= 0.4 && ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[1]) >= 0.4 ){
                         if      ( GenJet_pt[i] >= hst_c_pt ){ 
                             hst_c_pt  = GenJet_pt[i]; 
                             hst_c_eta  = GenJet_eta[i];  

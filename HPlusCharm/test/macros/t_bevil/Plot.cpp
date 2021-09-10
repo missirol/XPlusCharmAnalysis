@@ -108,6 +108,14 @@ int main(int argc, char ** argv){
 
     h_GENjets->SetLineColor(kRed);
     h_GENjets->SetFillColorAlpha(kRed, 0.3);
+
+    TH1F * h_Cjets = new TH1F ("nCj", "nCj", 20, 0., 20);
+    h_Cjets -> SetTitle("number of charmed jets");
+    h_Cjets -> GetXaxis() -> SetTitle("n jets");
+    h_Cjets -> GetYaxis() -> SetTitle("counts");
+
+    h_Cjets->SetLineColor(kPink);
+    h_Cjets->SetFillColorAlpha(kPink, 0.3);
     //
     // hardest cjet
     TH1F * h_hst_PtCJ = new TH1F ("hstPtCJ", "hstPtCJ", 400, 0., 200);
@@ -177,6 +185,24 @@ int main(int argc, char ** argv){
 
     h_H_gg_eta -> SetLineColor(kBlue);
 
+    // higgs with at least 1 c-jet
+    TH1F * h_H_c_pt = new TH1F ("PtHc", "PtHc", 400, 0., 200);
+    h_H_c_pt -> SetTitle("Higgs P_t with at least 1 c-jet");
+    h_H_c_pt -> GetXaxis() -> SetTitle("P_t [GeV]");
+    h_H_c_pt -> GetYaxis() -> SetTitle("counts");
+
+    h_H_c_pt -> SetLineColor(kRed);
+    
+
+    TH1F * h_H_c_eta = new TH1F ("etaHc", "etaHc", 140, -7, 7);
+    h_H_c_eta -> SetTitle("Higgs eta with at least 1 c-jet");
+    h_H_c_eta -> GetXaxis() -> SetTitle("eta");
+    h_H_c_eta -> GetYaxis() -> SetTitle("counts");
+
+    h_H_c_eta -> SetLineColor(kRed);
+
+
+
 
 
     //***************************************************+//
@@ -240,6 +266,33 @@ int main(int argc, char ** argv){
         }
         else cout << "Unable to read " << f_h_eta_gg << " file";
 
+        //   higg with at least 1 c-jet
+        ifstream ifile_h_pt_c (f_h_pt_c);
+        if (ifile_h_pt_c.is_open())
+        {
+            while (1){
+                ifile_h_pt_c >> i;
+                ifile_h_pt_c >> bincont;
+                if (ifile_h_pt_c.eof()) break;
+                h_H_c_pt -> SetBinContent(i, bincont);
+            }
+            ifile_h_pt_c.close();
+        }
+        else cout << "Unable to read " << f_h_pt_c << " file";
+
+        ifstream ifile_h_eta_c (f_h_eta_c);
+        if (ifile_h_eta_c.is_open())
+        {
+            while (1){
+                ifile_h_eta_c >> i;
+                ifile_h_eta_c >> bincont;
+                if (ifile_h_eta_c.eof()) break;
+                h_H_c_eta -> SetBinContent(i, bincont);
+            }
+            ifile_h_eta_c.close();
+        }
+        else cout << "Unable to read " << f_h_eta_c << " file";
+
         //   hardest c jet
         ifstream ifile_hcj_pt (f_hcj_pt, ios::in);
         if(!ifile_hcj_pt){cout << "Cannot open file." << endl;}
@@ -293,7 +346,7 @@ int main(int argc, char ** argv){
             ifile_shcj_eta.close();
         }
         else cout << "Unable to read " << f_shcj_eta << " file";
-        /*    n gen jets
+        //    n gen jets
         ifstream ifile_nGenJets (f_nGenJets);
         if (ifile_nGenJets.is_open())
         {
@@ -304,7 +357,21 @@ int main(int argc, char ** argv){
             }
             ifile_nGenJets.close();
         }
-        else cout << "Unable to read " << f_nGenJets << " file";*/
+        else cout << "Unable to read " << f_nGenJets << " file";
+
+        //    n c jets
+        ifstream ifile_nCJets (f_nCJets);
+        if (ifile_nCJets.is_open())
+        {
+            while(1){
+                ifile_nCJets >> i;
+                ifile_nCJets >> bincont;
+                if (ifile_nCJets.eof()) break;
+                h_Cjets -> SetBinContent(i, bincont);
+            }
+            ifile_nCJets.close();
+        }
+        else cout << "Unable to read " << f_nCJets << " file";
     } 
     else { cout << "not reading histo txt" << endl; }
 
@@ -317,14 +384,23 @@ int main(int argc, char ** argv){
 
 
     if (plot == 1){
+        TCanvas * c0 = new TCanvas();
+        c0->Divide(2);
+        c1->cd(1);
+        gPad->SetLogy();
+        h_H_eta->Draw("h");
+        c0->cd(2);
+        gPad->SetLogy();
+        h_H_pt->Draw();
+
         TCanvas * c1 = new TCanvas();
         c1->Divide(2,2);
         c1->cd(1);
         gPad->SetLogy();
-        h_H_eta->Draw("h");
+        h_H_c_eta->Draw("h");
         c1->cd(2);
         gPad->SetLogy();
-        h_H_pt->Draw();
+        h_H_c_pt->Draw();
         c1->cd(3);
         gPad->SetLogy();
         h_H_gg_eta->Draw("h");
@@ -348,7 +424,11 @@ int main(int argc, char ** argv){
         h_shst_CJ_eta->Draw();
 
         TCanvas * c3 = new TCanvas();
+        c3->Divide(2);
+        c3->cd(1);
         h_GENjets->Draw();
+        c3->cd(2);
+        h_Cjets->Draw();
         
 
         App->Run();

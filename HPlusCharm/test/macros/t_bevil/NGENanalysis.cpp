@@ -61,10 +61,14 @@ int main(int argc, char ** argv){
     string f_h_pt     = "txt/h_pt.txt";
     string f_h_eta_gg = "txt/h_eta_gg.txt";
     string f_h_pt_gg  = "txt/h_pt_gg.txt";
+    string f_h_eta_c  = "txt/h_eta_c.txt";
+    string f_h_pt_c   = "txt/h_pt_c.txt";
     string f_hcj_eta  = "txt/hcj_eta.txt";
     string f_shcj_eta = "txt/shcj_eta.txt";
     string f_hcj_pt   = "txt/hcj_pt.txt";
     string f_shcj_pt  = "txt/shcj_pt.txt";
+    string f_nGenJets = "txt/nGenJets.txt";
+    string f_nCJets   = "txt/nCJets.txt";
  
 	// Read command line options
 	short int c;
@@ -89,10 +93,12 @@ int main(int argc, char ** argv){
     UInt_t  nGenIsolatedPhoton;
     UInt_t  nGenJet;
     UInt_t  nGenPart;
+    
 
     UChar_t charm = 4;
     UChar_t GenJet_hadronFlavour[20];
 
+    Int_t nCJets;
     Int_t GenPart_pdgId[200000];
     Int_t GenPart_status[200000];
     Int_t GenPart_statusFlags[200000];
@@ -243,11 +249,19 @@ int main(int argc, char ** argv){
 
     h_GENjets->SetLineColor(kPink);
     h_GENjets->SetFillColorAlpha(kPink, 0.3);
+
+    TH1F * h_Cjets = new TH1F ("nCj", "nCj", 20, 0., 20);
+    h_Cjets -> SetTitle("number of charmed jets");
+    h_Cjets -> GetXaxis() -> SetTitle("n jets");
+    h_Cjets -> GetYaxis() -> SetTitle("counts");
+
+    h_Cjets->SetLineColor(kPink);
+    h_Cjets->SetFillColorAlpha(kPink, 0.3);
     //
     // hardest cjet
     TH1F * h_hst_PtCJ = new TH1F ("hstPtCJ", "hstPtCJ", 400, -0., 200);
     h_hst_PtCJ -> SetTitle("P_t of hardestcharmed GEN jets");
-    h_hst_PtCJ -> GetXaxis() -> SetTitle("P_t []");
+    h_hst_PtCJ -> GetXaxis() -> SetTitle("P_t [GeV]");
     h_hst_PtCJ -> GetYaxis() -> SetTitle("counts");
 
     h_hst_PtCJ->SetLineColor(kPink);
@@ -264,7 +278,7 @@ int main(int argc, char ** argv){
     // second hardest cjet
     TH1F * h_shst_PtCJ = new TH1F ("shstPtCJ", "shstPtCJ", 400, 0., 200);
     h_shst_PtCJ -> SetTitle("P_t of second hardest charmed GEN jets");
-    h_shst_PtCJ -> GetXaxis() -> SetTitle("P_t []");
+    h_shst_PtCJ -> GetXaxis() -> SetTitle("P_t [GeV]");
     h_shst_PtCJ -> GetYaxis() -> SetTitle("counts");
 
     h_shst_PtCJ->SetFillColorAlpha(kPink, 0.3);
@@ -281,7 +295,7 @@ int main(int argc, char ** argv){
     //
     TH1F * h_H_pt = new TH1F ("PtH", "PtH", 400, 0., 200);
     h_H_pt -> SetTitle("Higgs P_t");
-    h_H_pt -> GetXaxis() -> SetTitle("P_t []");
+    h_H_pt -> GetXaxis() -> SetTitle("P_t [GeV]");
     h_H_pt -> GetYaxis() -> SetTitle("counts");
 
     h_H_pt->SetLineColor(kPink);
@@ -299,7 +313,7 @@ int main(int argc, char ** argv){
 
     TH1F * h_H_gg_pt = new TH1F ("PtHgg", "PtHgg", 400, 0., 200);
     h_H_gg_pt -> SetTitle("Higgs P_t_gg");
-    h_H_gg_pt -> GetXaxis() -> SetTitle("P_t []");
+    h_H_gg_pt -> GetXaxis() -> SetTitle("P_t [GeV]");
     h_H_gg_pt -> GetYaxis() -> SetTitle("counts");
 
     h_H_gg_pt -> SetLineColor(kBlue);
@@ -311,6 +325,23 @@ int main(int argc, char ** argv){
     h_H_gg_eta -> GetYaxis() -> SetTitle("counts");
 
     h_H_gg_eta -> SetLineColor(kBlue);
+
+    // higgs with at least 1 c-jet
+    TH1F * h_H_c_pt = new TH1F ("PtHc", "PtHc", 400, 0., 200);
+    h_H_c_pt -> SetTitle("Higgs P_t with at least 1 c-jet");
+    h_H_c_pt -> GetXaxis() -> SetTitle("P_t [GeV]");
+    h_H_c_pt -> GetYaxis() -> SetTitle("counts");
+
+    h_H_c_pt -> SetLineColor(kBlue);
+    
+
+    TH1F * h_H_c_eta = new TH1F ("etaHc", "etaHc", 140, -7, 7);
+    h_H_c_eta -> SetTitle("Higgs eta with at least 1 c-jet");
+    h_H_c_eta -> GetXaxis() -> SetTitle("eta");
+    h_H_c_eta -> GetYaxis() -> SetTitle("counts");
+
+    h_H_c_eta -> SetLineColor(kBlue);
+
 
 
     //**************** read histgrams txt ***************+//
@@ -371,6 +402,33 @@ int main(int argc, char ** argv){
         }
         else cout << "Unable to read " << f_h_eta_gg << " file";
 
+        //   higg with at least 1 c-jet
+        ifstream ifile_h_pt_c (f_h_pt_c);
+        if (ifile_h_pt_c.is_open())
+        {
+            while (1){
+                ifile_h_pt_c >> i;
+                ifile_h_pt_c >> bincont;
+                if (ifile_h_pt_c.eof()) break;
+                h_H_c_pt -> SetBinContent(i, bincont);
+            }
+            ifile_h_pt_c.close();
+        }
+        else cout << "Unable to read " << f_h_pt_c << " file";
+
+        ifstream ifile_h_eta_c (f_h_eta_c);
+        if (ifile_h_eta_c.is_open())
+        {
+            while (1){
+                ifile_h_eta_c >> i;
+                ifile_h_eta_c >> bincont;
+                if (ifile_h_eta_c.eof()) break;
+                h_H_c_eta -> SetBinContent(i, bincont);
+            }
+            ifile_h_eta_c.close();
+        }
+        else cout << "Unable to read " << f_h_eta_c << " file";
+
         //   hardest c jet
         ifstream ifile_hcj_pt (f_hcj_pt, ios::in);
         if(!ifile_hcj_pt){cout << "Cannot open file." << endl;}
@@ -424,6 +482,34 @@ int main(int argc, char ** argv){
             ifile_shcj_eta.close();
         }
         else cout << "Unable to read " << f_shcj_eta << " file";
+
+        //    n gen jets
+        ifstream ifile_nGenJets (f_nGenJets);
+        if (ifile_nGenJets.is_open())
+        {
+            while(1){
+                ifile_nGenJets >> i;
+                ifile_nGenJets >> bincont;
+                if (ifile_nGenJets.eof()) break;
+                h_GENjets -> SetBinContent(i, bincont);
+            }
+            ifile_nGenJets.close();
+        }
+        else cout << "Unable to read " << f_nGenJets << " file";
+
+        //    n c jets
+        ifstream ifile_nCJets (f_nCJets);
+        if (ifile_nCJets.is_open())
+        {
+            while(1){
+                ifile_nCJets >> i;
+                ifile_nCJets >> bincont;
+                if (ifile_nCJets.eof()) break;
+                h_Cjets -> SetBinContent(i, bincont);
+            }
+            ifile_nCJets.close();
+        }
+        else cout << "Unable to read " << f_nCJets << " file";
     } 
     else { cout << "not reading histo txt" << endl; }
     //****************************************************//
@@ -437,6 +523,7 @@ int main(int argc, char ** argv){
     while ( n < nEv ) {
         tree->GetEntry(n);
         n++;
+        nCJets = 0;
         
         //cout << "ev n = " << n << endl;
 
@@ -514,11 +601,13 @@ int main(int argc, char ** argv){
 
             for (int i = 0; i < nGenJet; i++){
                 if ( GenJet_hadronFlavour[i] == charm && GenJet_eta[i] < 2.5 && GenJet_eta[i] > -2.5 ){ 
+                    nCJets++;
 
                     C_Jet_4V.SetPt  ( GenJet_pt[i]   );
                     C_Jet_4V.SetEta ( GenJet_eta[i]  );
                     C_Jet_4V.SetPhi ( GenJet_phi[i]  );
                     C_Jet_4V.SetM   ( GenJet_mass[i] );
+
                     if ( ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[0]) >= 0.4 && ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[1]) >= 0.4 ){
                         if      ( GenJet_pt[i] >= hst_c_pt ){ 
                             hst_c_pt  = GenJet_pt[i]; 
@@ -537,9 +626,15 @@ int main(int argc, char ** argv){
 
             }
 
+            h_Cjets -> Fill(nCJets, Generator_weight);
+
             if (is_hard == true){
                 h_hst_PtCJ   -> Fill(hst_c_pt, Generator_weight);
                 h_hst_CJ_eta -> Fill(hst_c_eta, Generator_weight);
+
+                h_H_c_pt  -> Fill(photon_4V[2].Pt(),  Generator_weight);
+                h_H_c_eta -> Fill(photon_4V[2].Eta(), Generator_weight);
+
                 is_hard   = false;
                 hst_c_eta = 0;
                 hst_c_pt  = 0;
@@ -606,6 +701,27 @@ int main(int argc, char ** argv){
     }
     else cout << "Unable to open " << f_h_eta_gg << " file" << endl;
 
+    //   higgs with al 1 c
+    ofstream file_h_pt_c (f_h_pt_c);
+    if (file_h_pt_c.is_open())
+    {
+        for (int i = 0; i < h_H_c_pt -> GetNbinsX(); i++){
+            file_h_pt_c << i << "  " << h_H_c_pt -> GetBinContent(i) << "\n";
+        }
+        file_h_pt_c.close();
+    }
+    else cout << "Unable to open " << f_h_pt_c << " file" << endl;
+
+    ofstream file_h_eta_c (f_h_eta_c);
+    if (file_h_eta_c.is_open())
+    {
+        for (int i = 0; i < h_H_c_eta -> GetNbinsX(); i++){
+            file_h_eta_c << i << "  " << h_H_c_eta -> GetBinContent(i) << "\n";
+        }
+        file_h_eta_c.close();
+    }
+    else cout << "Unable to open " << f_h_eta_c << " file" << endl;
+
     //   hardest c jet
     ofstream file_hcj_pt (f_hcj_pt);
     if (file_hcj_pt.is_open())
@@ -647,6 +763,26 @@ int main(int argc, char ** argv){
         file_shcj_eta.close();
     }
     else cout << "Unable to open " << f_shcj_eta << " file" << endl;
+
+    ofstream file_nGenJets (f_nGenJets);
+    if (file_nGenJets.is_open())
+    {
+        for (int i = 0; i < h_GENjets -> GetNbinsX(); i++){
+            file_nGenJets << i << "  " << h_GENjets -> GetBinContent(i) << "\n";
+        }
+        file_nGenJets.close();
+    }
+    else cout << "Unable to open " << f_nGenJets << " file" << endl;
+
+    ofstream file_nCJets (f_nCJets);
+    if (file_nCJets.is_open())
+    {
+        for (int i = 0; i < h_Cjets -> GetNbinsX(); i++){
+            file_nCJets << i << "  " << h_Cjets -> GetBinContent(i) << "\n";
+        }
+        file_nCJets.close();
+    }
+    else cout << "Unable to open " << f_nCJets << " file" << endl;
 
 
     if (plot == 1){

@@ -112,9 +112,9 @@ def monitor_HTCondor(options, log=''):
           if os.path.isfile(_tmp2):
             EXE('rm -f '+_tmp2, verbose=options.verbosity > 0, dry_run=options.dry_run)
       else:
-        resubmit_job = options.resubmit and (\
-          (options.max_jobs >= 0 and (nRunningJobs + counter_resubmitted) < options.max_jobs) \
-          or (options.num_jobs >= 0 and counter_resubmitted < options.num_jobs))
+        resubmit_job = options.resubmit
+        resubmit_job *= (options.max_jobs < 0 or (nRunningJobs + counter_resubmitted) < options.max_jobs)
+        resubmit_job *= (options.num_jobs < 0 or counter_resubmitted < options.num_jobs)
 
         if options.show_resubmitted:
           print colored_text('>> job '+('resubmitted' if resubmit_job else 'to be resubmitted')+' :', ['94']),
@@ -261,9 +261,9 @@ def monitor_slurm(options, log=''):
 
     tasksWillResubmit = []
     for _taskIdNum in tasksCanResubmit:
-      resubmit_job = options.resubmit and (\
-        (options.max_jobs >= 0 and (nRunningJobs + counter_resubmitted) < options.max_jobs) \
-        or (options.num_jobs >= 0 and counter_resubmitted < options.num_jobs))
+      resubmit_job = options.resubmit
+      resubmit_job *= (options.max_jobs < 0 or (nRunningJobs + counter_resubmitted) < options.max_jobs)
+      resubmit_job *= (options.num_jobs < 0 or counter_resubmitted < options.num_jobs)
 
       if options.show_resubmitted:
         print colored_text('>> job '+('resubmitted' if resubmit_job else 'to be resubmitted')+' :', ['94']),

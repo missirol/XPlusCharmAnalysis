@@ -501,7 +501,7 @@ int main(int argc, char ** argv){
             h_H_gg_eta -> Fill(photon_4V[2].Eta(), Generator_weight);
 
             for (int i = 0; i < nGenJet; i++){
-                if ( GenJet_partonFlavour[i] == 4 || GenJet_partonFlavour[i] == -4 && GenJet_eta[i] < 2.5 && GenJet_eta[i] > 2.5 ){ 
+                if ( GenJet_partonFlavour[i] == 4 || GenJet_partonFlavour[i] == -4 && GenJet_eta[i] < 2.5 && GenJet_eta[i] > -2.5 ){ 
 
                     C_Jet_4V.SetXYZT( GenJet_pt[i], GenJet_eta[i], GenJet_phi[i], GenJet_mass[i] );
                     if ( ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[0]) <= 0.4 && ROOT::Math::VectorUtil::DeltaR(C_Jet_4V, photon_4V[1]) <= 0.4 ){
@@ -521,19 +521,6 @@ int main(int argc, char ** argv){
                 }
 
             }
-
-/*
-            for (int j = 0; j < phIdx.size(); j++){
-                if ( sqrt(pow((GenJet_eta[hcj_idx] + GenPart_eta[phIdx.at(j)]), 2 ) + pow((GenJet_phi[hcj_idx] + GenPart_phi[phIdx.at(j)]), 2)) < 0.4 ){
-                    overlap_h = true;
-                    overlap_counter++;
-                }
-                if ( sqrt(pow((GenJet_eta[shcj_idx] + GenPart_eta[phIdx.at(j)]), 2 ) + pow((GenJet_phi[shcj_idx] + GenPart_phi[phIdx.at(j)]), 2)) < 0.4 ){
-                    overlap_sh = true;
-                    overlap_counter++;
-                }
-            }
-*/
 
             if (is_hard == true){
                 h_hst_PtCJ   -> Fill(hst_c_pt, Generator_weight);

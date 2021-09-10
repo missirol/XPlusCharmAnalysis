@@ -43,11 +43,14 @@ int main(int argc, char ** argv){
     string f_h_pt     = "txt/h_pt.txt";
     string f_h_eta_gg = "txt/h_eta_gg.txt";
     string f_h_pt_gg  = "txt/h_pt_gg.txt";
+    string f_h_eta_c  = "txt/h_eta_c.txt";
+    string f_h_pt_c   = "txt/h_pt_c.txt";
     string f_hcj_eta  = "txt/hcj_eta.txt";
     string f_shcj_eta = "txt/shcj_eta.txt";
     string f_hcj_pt   = "txt/hcj_pt.txt";
     string f_shcj_pt  = "txt/shcj_pt.txt";
     string f_nGenJets = "txt/nGenJets.txt";
+    string f_nCJets   = "txt/nCJets.txt";
 
 
     //Scale muR variations
@@ -386,7 +389,7 @@ int main(int argc, char ** argv){
     if (plot == 1){
         TCanvas * c0 = new TCanvas();
         c0->Divide(2);
-        c1->cd(1);
+        c0->cd(1);
         gPad->SetLogy();
         h_H_eta->Draw("h");
         c0->cd(2);

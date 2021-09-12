@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-This scripts creates .txt files, each containing a list of paths to .root files. Example:
+This script creates .txt files, each containing a list of paths to .root files. Example:
 
 > fileListCreator -i ${OUTDIR}/HPlus* -o edmFilelists -f GEN RECO MINIAOD NANOAOD --redirec root://t3se01.psi.ch/
 """

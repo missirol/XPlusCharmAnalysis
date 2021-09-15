@@ -16,7 +16,9 @@ namespace utils {
 
   template <typename T1, typename T2>
   std::vector<T1> mapKeys(std::map<T1, T2> const&);
-}  // namespace utils
+
+  std::vector<float> linvec(float const start, float const step, uint const nsteps);
+}
 
 template <typename T1, typename T2>
 std::vector<T1> utils::mapKeys(std::map<T1, T2> const& aMap) {

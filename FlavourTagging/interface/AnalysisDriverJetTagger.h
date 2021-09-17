@@ -25,6 +25,7 @@ protected:
   public:
     ROOT::Math::PtEtaPhiMVector p4;
     int hadronFlavour;
+    float btagCSVV2;
   };
 
   // function that returns a vector of RecoJets passing pT and |eta| cuts

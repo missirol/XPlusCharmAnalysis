@@ -33,16 +33,12 @@ AnalysisDriverHggPlusCharm_GENlevel::AnalysisDriverHggPlusCharm_GENlevel( const 
 void AnalysisDriverHggPlusCharm_GENlevel::init() {
     photonPt1_min_ = 20.;
 
-    for (uint i = 0; i < 8; i++){
-        weights[i] = 0;
-    }
-
     // histogram: events counter
     addTH1D("eventsProcessed", {0, 1});
     addTH1D("hasGoodDiphotonKinOnlyGEN", {0, 1});
     addTH1D("hasCjet", {0, 1});
   
-    addTH1D("wgt_sums",                 utils::linvec(0, 1, 7));
+    addTH1D("eventsProcessedWeighted",                 utils::linvec(0, 1, 7));
       
     // nominal wgt      
     addTH1D("nGENj",                    utils::linvec(0, 1, 20));
@@ -213,18 +209,16 @@ void AnalysisDriverHggPlusCharm_GENlevel::analyze() {
     auto const genWeight  = *value_ptr<float>("Generator_weight", true);
     auto const* varWeight =  array_ptr<float>("LHEScaleWeight",   true);
 
-    H1("eventsProcessed")->Fill(0.5);
-    weights[0] += genWeight; H1("wgt_sums") -> SetBinContent(0, weights[0]);
-
-    //std::cout << "weight = " << weights[0] << std::endl;
+    H1("eventsProcessed")         -> Fill(0.5           );
+    H1("eventsProcessedWeighted") -> Fill(0.5, genWeight);
 
     for (uint i = 0; i < 9; i++){
-        if (i == 0) { weights[1] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(1, weights[1]); }
-        if (i == 1) { weights[2] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(2, weights[2]); }
-        if (i == 3) { weights[3] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(3, weights[3]); }
-        if (i == 5) { weights[4] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(4, weights[4]); }
-        if (i == 7) { weights[5] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(5, weights[5]); }
-        if (i == 8) { weights[6] += varWeight -> At(i) *genWeight; H1("wgt_sums") -> SetBinContent(6, weights[6]); } 
+        if (i == 0) { H1("eventsProcessedWeighted") -> Fill(1.5, varWeight -> At(i) * genWeight); }
+        if (i == 1) { H1("eventsProcessedWeighted") -> Fill(2.5, varWeight -> At(i) * genWeight); }
+        if (i == 3) { H1("eventsProcessedWeighted") -> Fill(3.5, varWeight -> At(i) * genWeight); }
+        if (i == 5) { H1("eventsProcessedWeighted") -> Fill(4.5, varWeight -> At(i) * genWeight); }
+        if (i == 7) { H1("eventsProcessedWeighted") -> Fill(5.5, varWeight -> At(i) * genWeight); }
+        if (i == 8) { H1("eventsProcessedWeighted") -> Fill(6.5, varWeight -> At(i) * genWeight); } 
     }
 
     std::vector <UInt_t> phIdx;
@@ -420,7 +414,7 @@ void AnalysisDriverHggPlusCharm_GENlevel::analyze() {
         
             if ( cjIdx.size() > 1 ) {
                 // Fill leading c pt 
-                std::cout << " c-jet pt = " << c_jet_4V[hst_c_idx].Pt() << " eta = " << c_jet_4V[hst_c_idx].Eta() << std::endl;
+                //std::cout << " c-jet pt = " << c_jet_4V[hst_c_idx].Pt() << " eta = " << c_jet_4V[hst_c_idx].Eta() << std::endl;
                 H1("hst_CJ_pt")         -> Fill( c_jet_4V[hst_c_idx].Pt(),   genWeight          );
                 H1("hst_CJ_pt_5_5")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(0) *genWeight );
                 H1("hst_CJ_pt_5_1")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(1) *genWeight );

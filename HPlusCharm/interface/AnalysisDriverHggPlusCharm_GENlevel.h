@@ -20,7 +20,6 @@ public:
 
 protected:
   float photonPt1_min_;
-  float weights[7];
   ROOT::Math::PtEtaPhiMVector photon_4V[3]; //0,1: photons; 2: diphoton
 
   template <int N>

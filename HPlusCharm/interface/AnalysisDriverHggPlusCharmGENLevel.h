@@ -1,19 +1,19 @@
-#ifndef XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENlevel_h
-#define XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENlevel_h
+#ifndef XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevel_h
+#define XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevel_h
 
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
 #include <Math/Vector4D.h>
 #include <vector>
 
-class AnalysisDriverHggPlusCharmGENlevel : public AnalysisDriverBase {
+class AnalysisDriverHggPlusCharmGENLevel : public AnalysisDriverBase {
 public:
-  explicit AnalysisDriverHggPlusCharmGENlevel(const std::string& outputFilePath = "",
+  explicit AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath = "",
                                       const std::string& outputFileMode = "recreate");
-  explicit AnalysisDriverHggPlusCharmGENlevel(const std::string& tfile,
+  explicit AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile,
                                       const std::string& ttree,
                                       const std::string& outputFilePath,
                                       const std::string& outputFileMode = "recreate");
-  ~AnalysisDriverHggPlusCharmGENlevel() override {}
+  ~AnalysisDriverHggPlusCharmGENLevel() override {}
 
   void init() override;
   void analyze() override;

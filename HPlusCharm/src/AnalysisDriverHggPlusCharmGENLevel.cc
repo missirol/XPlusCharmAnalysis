@@ -1,5 +1,5 @@
     
-#include <XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENlevel.h>
+#include <XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevel.h>
 #include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #include <iostream>
 #include <sstream>
@@ -12,16 +12,16 @@
 
 #include <Math/GenVector/VectorUtil.h>
 
-AnalysisDriverHggPlusCharmGENlevel::AnalysisDriverHggPlusCharmGENlevel( const std::string& tfile,
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const std::string& tfile,
                     const std::string& ttree,
                     const std::string& outputFilePath,
                     const std::string& outputFileMode
                   )
-    : AnalysisDriverHggPlusCharmGENlevel(outputFilePath, outputFileMode) {
+    : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
 }
 
-AnalysisDriverHggPlusCharmGENlevel::AnalysisDriverHggPlusCharmGENlevel( const std::string& outputFilePath,
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const std::string& outputFilePath,
                     const std::string& outputFileMode
                   )
     : AnalysisDriverBase(outputFilePath, outputFileMode) {}
@@ -30,7 +30,7 @@ AnalysisDriverHggPlusCharmGENlevel::AnalysisDriverHggPlusCharmGENlevel( const st
 //   - actions prior to event loop, e.g.
 //     creation of output histograms/trees,
 //     configuration of global parameters
-void AnalysisDriverHggPlusCharmGENlevel::init() {
+void AnalysisDriverHggPlusCharmGENLevel::init() {
 
     // histogram: events counter
     addTH1D("eventsProcessed", {0, 1});
@@ -203,7 +203,7 @@ void AnalysisDriverHggPlusCharmGENlevel::init() {
 }
 
 // event analysis: function executed inside the event loop
-void AnalysisDriverHggPlusCharmGENlevel::analyze() {
+void AnalysisDriverHggPlusCharmGENLevel::analyze() {
 
     auto const genWeight  = *value_ptr<float>("Generator_weight", true);
     auto const* varWeight =  array_ptr<float>("LHEScaleWeight",   true);

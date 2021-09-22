@@ -20,6 +20,8 @@ public:
 
 protected:
 
+  float photonPt1_min_ = 0;
+
   template <int N>
   struct Photons {
     bool isScEtaEB[N];

@@ -32,173 +32,44 @@ AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const st
 //     configuration of global parameters
 void AnalysisDriverHggPlusCharmGENLevel::init() {
 
-    // histogram: events counter
+    // photon pt treshold
+    photonPt1_min_ = 25.;
+    
+     // histogram: events counters
     addTH1D("eventsProcessed", {0, 1});
     addTH1D("hasGoodDiphotonKinOnlyGEN", {0, 1});
     addTH1D("hasCjet", {0, 1});
   
     addTH1D("eventsProcessedWeighted",                 utils::linvec(0, 1, 7));
-      
-    // nominal wgt      
-    addTH1D("nGENj",                    utils::linvec(0, 1, 20));
-    addTH1D("nCj",                      utils::linvec(0, 1, 20));
-      
-    addTH1D("hst_CJ_pt",                utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt",               utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt",                  utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt",                   utils::linvec(0, 0.5, 400));
-      
-    addTH1D("hst_CJ_eta",               utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta",              utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta",                 utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta",                  utils::linvec(-7, 0.1, 140));
 
-    addTH1D("photons_pt",               utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt",        utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass",            utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt",          utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt",       utils::linvec(0, 0.5, 400));
+    // weighted histograms
+    int n_titles = 13;
+    int n_var    = 7;
+    
+    std::string titles[n_titles] = {"nGENj", "nCj", "hst_CJ", "shst_CJ", "H_gg", "H_c", "photons", "cut_photons", "cut_4V_photons", "no_cuts_cjet", "no_pt_cuts_cjet", "diphoton_mass", "cjet_pt_vs_eta"};
+    std::string var[n_var]       = {"", "_5_5", "_5_1", "_1_5", "_2_1", "_1_2", "_2_2"};
 
-    addTH2D("cjet_pt_vs_eta",           utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-      
-    // wgt variation (0.5, 0.5)      
-    addTH1D("nGENj_5_5",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_5_5",                  utils::linvec(0, 1, 20));
-      
-    addTH1D("hst_CJ_pt_5_5",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_5_5",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_5_5",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_5_5",               utils::linvec(0, 0.5, 400));
-      
-    addTH1D("hst_CJ_eta_5_5",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_5_5",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_5_5",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_5_5",              utils::linvec(-7, 0.1, 140));
-  
-    addTH1D("photons_pt_5_5",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_5_5",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_5_5",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_5_5",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_5_5",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_5_5",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_5_5",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-  
-    // wgt variation (0.5, 1)      
-    addTH1D("nGENj_5_1",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_5_1",                  utils::linvec(0, 1, 20));
-      
-    addTH1D("hst_CJ_pt_5_1",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_5_1",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_5_1",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_5_1",               utils::linvec(0, 0.5, 400));
-      
-    addTH1D("hst_CJ_eta_5_1",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_5_1",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_5_1",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_5_1",              utils::linvec(-7, 0.1, 140));
-      
-    addTH1D("photons_pt_5_1",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_5_1",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_5_1",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_5_1",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_5_1",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_5_1",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_5_1",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-     
-    // wgt variation (1, 0.5)  
-    addTH1D("nGENj_1_5",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_1_5",                  utils::linvec(0, 1, 20));
+    for (int i = 0; i < n_titles; i++){
         
-    addTH1D("hst_CJ_pt_1_5",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_1_5",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_1_5",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_1_5",               utils::linvec(0, 0.5, 400));
-        
-    addTH1D("hst_CJ_eta_1_5",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_1_5",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_1_5",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_1_5",              utils::linvec(-7, 0.1, 140));
-  
-    addTH1D("photons_pt_1_5",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_1_5",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_1_5",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_1_5",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_1_5",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_1_5",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_1_5",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-      
-    // wgt variation (1, 2)      
-    addTH1D("nGENj_1_2",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_1_2",                  utils::linvec(0, 1, 20));
-      
-    addTH1D("hst_CJ_pt_1_2",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_1_2",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_1_2",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_1_2",               utils::linvec(0, 0.5, 400));
-      
-    addTH1D("hst_CJ_eta_1_2",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_1_2",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_1_2",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_1_2",              utils::linvec(-7, 0.1, 140));
-      
-    addTH1D("photons_pt_1_2",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_1_2",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_1_2",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_1_2",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_1_2",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_1_2",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_1_2",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-      
-    // wgt variation (2, 1)      
-    addTH1D("nGENj_2_1",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_2_1",                  utils::linvec(0, 1, 20));
-      
-    addTH1D("hst_CJ_pt_2_1",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_2_1",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_2_1",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_2_1",               utils::linvec(0, 0.5, 400));
-      
-    addTH1D("hst_CJ_eta_2_1",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_2_1",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_2_1",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_2_1",              utils::linvec(-7, 0.1, 140));
-      
-    addTH1D("photons_pt_2_1",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_2_1",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_2_1",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_2_1",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_2_1",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_2_1",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_2_1",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-        
-    // wgt variation (2, 2)     
-    addTH1D("nGENj_2_2",                utils::linvec(0, 1, 20));
-    addTH1D("nCj_2_2",                  utils::linvec(0, 1, 20));
-        
-    addTH1D("hst_CJ_pt_2_2",            utils::linvec(0, 0.5, 400));
-    addTH1D("shst_CJ_pt_2_2",           utils::linvec(0, 0.5, 400));
-    addTH1D("H_gg_pt_2_2",              utils::linvec(0, 0.5, 400));
-    addTH1D("H_c_pt_2_2",               utils::linvec(0, 0.5, 400));
-        
-    addTH1D("hst_CJ_eta_2_2",           utils::linvec(-7, 0.1, 140));
-    addTH1D("shst_CJ_eta_2_2",          utils::linvec(-7, 0.1, 140));
-    addTH1D("H_gg_eta_2_2",             utils::linvec(-7, 0.1, 140));
-    addTH1D("H_c_eta_2_2",              utils::linvec(-7, 0.1, 140));
-        
-    addTH1D("photons_pt_2_2",           utils::linvec(0, 0.5, 400));
-    addTH1D("cut_photons_pt_2_2",       utils::linvec(0, 0.5, 400));
-    addTH1D("cut_4V_photons_pt_2_2",    utils::linvec(0, 0.5, 400));
-    addTH1D("diphoton_mass_2_2",        utils::linvec(0, 0.5, 400));
-    addTH1D("no_cuts_cjet_pt_2_2",      utils::linvec(0, 0.5, 400));
-    addTH1D("no_pt_cuts_cjet_pt_2_2",   utils::linvec(0, 0.5, 400));
-
-    addTH2D("cjet_pt_vs_eta_2_2",       utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
+        if ( titles[i] == "nGENj" || titles[i] == "nCj" ){
+            for (int j = 0; j < n_var; j++){
+                addTH1D(titles[i] + var[j],   utils::linvec(0, 1, 20));
+            }
+        } else if ( titles[i] == "diphoton_mass" ){
+           for (int j = 0; j < n_var; j++){
+                addTH1D(titles[i] + var[j],   utils::linvec(0, 0.5, 400));
+            }  
+        } else if ( titles[i] == "cjet_pt_vs_eta" ){
+            for (int j = 0; j < n_var; j++){
+                addTH2D(titles[i] + var[j],   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
+            } 
+        } else {
+            for (int j = 0; j < n_var; j++){
+                addTH1D(titles[i] + "_pt"  + var[j],  utils::linvec(0, 0.5, 400));
+                addTH1D(titles[i] + "_eta" + var[j],  utils::linvec(-7, 0.1, 140));
+            } 
+        }
+    }
 
 }
 
@@ -223,7 +94,6 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
     std::vector <UInt_t> phIdx;
     std::vector <UInt_t> cjIdx;
 
-    float photonPt1_min_ = 20.;
     ROOT::Math::PtEtaPhiMVector photon_4V[3]; //0,1: photons; 2: diphoton
 
     auto const  nGenPart                 = *value_ptr<uint> ("nGenPart",                 true);
@@ -250,25 +120,41 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
             auto const isEB = std::abs(GenPart_eta->At(idx)) < 2.5;//1.4442;
             //auto const isEE = std::abs(GenPart_eta->At(idx)) > 1.556 and std::abs(GenPart_eta->At(idx)) < 2.5;
 
-            H1("photons_pt")       -> Fill( GenPart_pt->At(idx),  genWeight );
-            H1("photons_pt_5_5")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
-            H1("photons_pt_5_1")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
-            H1("photons_pt_1_5")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
-            H1("photons_pt_2_1")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
-            H1("photons_pt_1_2")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
-            H1("photons_pt_2_2")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
+            H1("photons_pt")        -> Fill( GenPart_pt->At(idx),  genWeight );
+            H1("photons_pt_5_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
+            H1("photons_pt_5_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
+            H1("photons_pt_1_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
+            H1("photons_pt_2_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
+            H1("photons_pt_1_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
+            H1("photons_pt_2_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
+
+            H1("photons_eta")       -> Fill( GenPart_eta->At(idx),  genWeight );
+            H1("photons_eta_5_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(0) * genWeight );
+            H1("photons_eta_5_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(1) * genWeight );
+            H1("photons_eta_1_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(3) * genWeight );
+            H1("photons_eta_2_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(7) * genWeight );
+            H1("photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
+            H1("photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
            
 
             if (isEB){
                 // photon indices
                 if (GenPart_pt->At(idx) > photonPt1_min_){
-                    H1("cut_photons_pt")       -> Fill( GenPart_pt->At(idx),  genWeight );
-                    H1("cut_photons_pt_5_5")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
-                    H1("cut_photons_pt_5_1")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
-                    H1("cut_photons_pt_1_5")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
-                    H1("cut_photons_pt_2_1")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
-                    H1("cut_photons_pt_1_2")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
-                    H1("cut_photons_pt_2_2")   -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
+                    H1("cut_photons_pt")        -> Fill( GenPart_pt->At(idx),  genWeight );
+                    H1("cut_photons_pt_5_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
+                    H1("cut_photons_pt_5_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
+                    H1("cut_photons_pt_1_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
+                    H1("cut_photons_pt_2_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
+                    H1("cut_photons_pt_1_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
+                    H1("cut_photons_pt_2_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
+
+                    H1("cut_photons_eta")       -> Fill( GenPart_eta->At(idx),  genWeight );
+                    H1("cut_photons_eta_5_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(0) * genWeight );
+                    H1("cut_photons_eta_5_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(1) * genWeight );
+                    H1("cut_photons_eta_1_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(3) * genWeight );
+                    H1("cut_photons_eta_2_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(7) * genWeight );
+                    H1("cut_photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
+                    H1("cut_photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
                     
                     phIdx.push_back(idx);  
                 }

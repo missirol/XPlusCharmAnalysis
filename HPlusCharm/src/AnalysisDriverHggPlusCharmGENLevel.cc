@@ -43,55 +43,53 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
     addTH1D("eventsProcessedWeighted",                 utils::linvec(0, 1, 7));
 
     // weighted histograms
-    int n_titles  = 13;
-    int n_var     = 7;
     int n_pdf_var = 100;
     
-    std::string titles[n_titles] = {"nGENj", "nCj", "hst_CJ", "shst_CJ", "H_gg", "H_c", "photons", "cut_photons", "cut_4V_photons", "no_cuts_cjet", "no_pt_cuts_cjet", "diphoton_mass", "cjet_pt_vs_eta"};
-    std::string var[n_var]       = {"", "_5_5", "_5_1", "_1_5", "_2_1", "_1_2", "_2_2"};
+    std::vector<std::string> titles = {"nGENj", "nCj", "hst_CJ", "shst_CJ", "H_gg", "H_c", "photons", "cut_photons", "cut_4V_photons", "no_cuts_cjet", "no_pt_cuts_cjet", "diphoton_mass", "cjet_pt_vs_eta"};
+    std::vector<std::string> var    = {"", "_5_5", "_5_1", "_1_5", "_2_1", "_1_2", "_2_2"};
 
     // scale variations
-    for (int i = 0; i < n_titles; i++){
+    for (auto const& a_preFix : titles){
         
-        if ( titles[i] == "nGENj" || titles[i] == "nCj" ){
-            for (int j = 0; j < n_var; j++){
-                addTH1D(titles[i] + var[j],   utils::linvec(0, 1, 20));
+        if ( a_preFix == "nGENj" || a_preFix == "nCj" ){
+            for ( auto const& a_postFix : var ){
+                addTH1D(a_preFix + a_postFix,   utils::linvec(0, 1, 20));
             }
-        } else if ( titles[i] == "diphoton_mass" ){
-           for (int j = 0; j < n_var; j++){
-                addTH1D(titles[i] + var[j],   utils::linvec(0, 0.5, 400));
+        } else if ( a_preFix == "diphoton_mass" ){
+           for ( auto const& a_postFix : var ){
+                addTH1D(a_preFix + a_postFix,   utils::linvec(0, 0.5, 400));
             }  
-        } else if ( titles[i] == "cjet_pt_vs_eta" ){
-            for (int j = 0; j < n_var; j++){
-                addTH2D(titles[i] + var[j],   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
+        } else if ( a_preFix == "cjet_pt_vs_eta" ){
+            for ( auto const& a_postFix : var ){
+                addTH2D(a_preFix + a_postFix,   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
             } 
         } else {
-            for (int j = 0; j < n_var; j++){
-                addTH1D(titles[i] + "_pt"  + var[j],  utils::linvec( 0, 0.5, 400));
-                addTH1D(titles[i] + "_eta" + var[j],  utils::linvec(-7, 0.1, 140));
+            for ( auto const& a_postFix : var ){
+                addTH1D(a_preFix + "_pt"  + a_postFix,  utils::linvec( 0, 0.5, 400));
+                addTH1D(a_preFix + "_eta" + a_postFix,  utils::linvec(-7, 0.1, 140));
             } 
         }
     }
 
     // pdf variations added separately to leave them at the end of the file
-    for (int i = 0; i < n_titles; i++){
+    for (auto const& a_preFix : titles){
         
-        if ( titles[i] == "nGENj" || titles[i] == "nCj" ){
-            for (int j = 0; j < n_pdf_var; j++){
-                addTH1D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 1, 20));
+        if ( a_preFix == "nGENj" || a_preFix == "nCj" ){
+            for ( int j = 0; j < n_pdf_var; j++ ){
+                addTH1D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 1, 20));
             }
-        } else if ( titles[i] == "diphoton_mass" ){
-           for (int j = 0; j < n_pdf_var; j++){
-                addTH1D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400));
+        } else if ( a_preFix == "diphoton_mass" ){
+           for ( int j = 0; j < n_pdf_var; j++ ){
+                addTH1D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400));
             }  
-        } else if ( titles[i] == "cjet_pt_vs_eta" ){
-            for (int j = 0; j < n_pdf_var; j++){
-                addTH2D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
+        } else if ( a_preFix == "cjet_pt_vs_eta" ){
+            for ( int j = 0; j < n_pdf_var; j++ ){
+                addTH2D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
             } 
         } else {
-            for (int j = 0; j < n_pdf_var; j++){
-                addTH1D(titles[i] + "_pt"  + "_pdf_" + std::to_string(j),  utils::linvec( 0, 0.5, 400));
-                addTH1D(titles[i] + "_eta" + "_pdf_" + std::to_string(j),  utils::linvec(-7, 0.1, 140));
+            for ( int j = 0; j < n_pdf_var; j++ ){
+                addTH1D(a_preFix + "_pt"  + "_pdf_" + std::to_string(j),  utils::linvec( 0, 0.5, 400));
+                addTH1D(a_preFix + "_eta" + "_pdf_" + std::to_string(j),  utils::linvec(-7, 0.1, 140));
             } 
         }
     }
@@ -101,10 +99,10 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
 
-    auto const genWeight      = *value_ptr<float>("Generator_weight", true);
-    auto const* varWeight     =  array_ptr<float>("LHEScaleWeight",   true);
-    auto const nLHEPdfWeight  = *value_ptr<UInt_t>("nLHEPdfWeight",    true);
-    auto const* varPdfWeight  =  array_ptr<float>("LHEPdfWeight",     true);
+    auto const  genWeight     = *value_ptr<float> ("Generator_weight", true);
+    auto const* varWeight     =  array_ptr<float> ("LHEScaleWeight",   true);
+    auto const* varPdfWeight  =  array_ptr<float> ("LHEPdfWeight",     true);
+    auto const  nLHEPdfWeight = *value_ptr<UInt_t>("nLHEPdfWeight",    true);
 
     H1("eventsProcessed")         -> Fill(0.5           );
     H1("eventsProcessedWeighted") -> Fill(0.5, genWeight);

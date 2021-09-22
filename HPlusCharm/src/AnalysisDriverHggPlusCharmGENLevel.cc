@@ -43,12 +43,14 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
     addTH1D("eventsProcessedWeighted",                 utils::linvec(0, 1, 7));
 
     // weighted histograms
-    int n_titles = 13;
-    int n_var    = 7;
+    int n_titles  = 13;
+    int n_var     = 7;
+    int n_pdf_var = 100;
     
     std::string titles[n_titles] = {"nGENj", "nCj", "hst_CJ", "shst_CJ", "H_gg", "H_c", "photons", "cut_photons", "cut_4V_photons", "no_cuts_cjet", "no_pt_cuts_cjet", "diphoton_mass", "cjet_pt_vs_eta"};
     std::string var[n_var]       = {"", "_5_5", "_5_1", "_1_5", "_2_1", "_1_2", "_2_2"};
 
+    // scale variations
     for (int i = 0; i < n_titles; i++){
         
         if ( titles[i] == "nGENj" || titles[i] == "nCj" ){
@@ -65,8 +67,31 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
             } 
         } else {
             for (int j = 0; j < n_var; j++){
-                addTH1D(titles[i] + "_pt"  + var[j],  utils::linvec(0, 0.5, 400));
+                addTH1D(titles[i] + "_pt"  + var[j],  utils::linvec( 0, 0.5, 400));
                 addTH1D(titles[i] + "_eta" + var[j],  utils::linvec(-7, 0.1, 140));
+            } 
+        }
+    }
+
+    // pdf variations added separately to leave them at the end of the file
+    for (int i = 0; i < n_titles; i++){
+        
+        if ( titles[i] == "nGENj" || titles[i] == "nCj" ){
+            for (int j = 0; j < n_pdf_var; j++){
+                addTH1D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 1, 20));
+            }
+        } else if ( titles[i] == "diphoton_mass" ){
+           for (int j = 0; j < n_pdf_var; j++){
+                addTH1D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400));
+            }  
+        } else if ( titles[i] == "cjet_pt_vs_eta" ){
+            for (int j = 0; j < n_pdf_var; j++){
+                addTH2D(titles[i] + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
+            } 
+        } else {
+            for (int j = 0; j < n_pdf_var; j++){
+                addTH1D(titles[i] + "_pt"  + "_pdf_" + std::to_string(j),  utils::linvec( 0, 0.5, 400));
+                addTH1D(titles[i] + "_eta" + "_pdf_" + std::to_string(j),  utils::linvec(-7, 0.1, 140));
             } 
         }
     }
@@ -76,8 +101,10 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
 
-    auto const genWeight  = *value_ptr<float>("Generator_weight", true);
-    auto const* varWeight =  array_ptr<float>("LHEScaleWeight",   true);
+    auto const genWeight      = *value_ptr<float>("Generator_weight", true);
+    auto const* varWeight     =  array_ptr<float>("LHEScaleWeight",   true);
+    auto const nLHEPdfWeight  = *value_ptr<UInt_t>("nLHEPdfWeight",    true);
+    auto const* varPdfWeight  =  array_ptr<float>("LHEPdfWeight",     true);
 
     H1("eventsProcessed")         -> Fill(0.5           );
     H1("eventsProcessedWeighted") -> Fill(0.5, genWeight);
@@ -136,6 +163,17 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
             H1("photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
             H1("photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
            
+            // pdf variations
+            if ( nLHEPdfWeight <= 100 ){
+                for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                    std::string str = "photons_pt_pdf_";
+                    str += std::to_string(i);
+                    H1(str) -> Fill( GenPart_pt->At(idx),   varPdfWeight -> At(i) * genWeight );
+                    str = "photons_eta_pdf_";
+                    str += std::to_string(i);
+                    H1(str) -> Fill( GenPart_eta->At(idx),  varPdfWeight -> At(i) * genWeight );
+                }
+            }
 
             if (isEB){
                 // photon indices
@@ -155,6 +193,18 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
                     H1("cut_photons_eta_2_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(7) * genWeight );
                     H1("cut_photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
                     H1("cut_photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
+
+                    // pdf variations
+                    if ( nLHEPdfWeight <= 100 ){
+                        for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                            std::string str = "cut_photons_pt_pdf_";
+                            str += std::to_string(i);
+                            H1(str) -> Fill( GenPart_pt->At(idx),   varPdfWeight -> At(i) * genWeight );
+                            str = "cut_photons_eta_pdf_";
+                            str += std::to_string(i);
+                            H1(str) -> Fill( GenPart_eta->At(idx),  varPdfWeight -> At(i) * genWeight );
+                        }
+                    }
                     
                     phIdx.push_back(idx);  
                 }
@@ -219,6 +269,18 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
         H1("H_gg_eta_1_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(5) *genWeight );
         H1("H_gg_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight );
         H1("H_gg_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight );
+
+        // pdf variations
+        if ( nLHEPdfWeight <= 100 ){
+            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                std::string str = "H_gg_pt_pdf_";
+                str += std::to_string(i);
+                H1(str) -> Fill( photon_4V[2].Pt(),   varPdfWeight -> At(i) * genWeight );
+                str = "H_gg_eta_pdf_";
+                str += std::to_string(i);
+                H1(str) -> Fill( photon_4V[2].Eta(),  varPdfWeight -> At(i) * genWeight );
+            }
+        }
         
 
         // Gen Jets
@@ -246,6 +308,18 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
                     H2("cjet_pt_vs_eta_2_1")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(7) *genWeight );
                     H2("cjet_pt_vs_eta_2_2")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(8) *genWeight );
 
+                    // pdf variations
+                    if ( nLHEPdfWeight <= 100 ){
+                        for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                            std::string str = "no_cuts_cjet_pt_pdf_";
+                            str += std::to_string(i);
+                            H1(str) -> Fill( genJet_p4.Pt(),   varPdfWeight -> At(i) * genWeight );
+                            str = "cjet_pt_vs_eta_pdf_";
+                            str += std::to_string(i);
+                            H2(str) -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varPdfWeight -> At(i) * genWeight );
+                        }
+                    }
+
                     //eta selection
                     if ( std::abs(GenJet_eta->At(idx)) < 2.5 ){
                         H1("no_pt_cuts_cjet_pt")         -> Fill( genJet_p4.Pt(),   genWeight                     );
@@ -255,6 +329,15 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
                         H1("no_pt_cuts_cjet_pt_1_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(5) *genWeight );
                         H1("no_pt_cuts_cjet_pt_2_1")     -> Fill( genJet_p4.Pt(),   varWeight -> At(7) *genWeight );
                         H1("no_pt_cuts_cjet_pt_2_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(8) *genWeight );
+
+                        // pdf variations
+                        if ( nLHEPdfWeight <= 100 ){
+                            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                                std::string str = "no_pt_cuts_cjet_pt_pdf_";
+                                str += std::to_string(i);
+                                H1(str) -> Fill( genJet_p4.Pt(),   varPdfWeight -> At(i) * genWeight );
+                            }
+                        }
 
                         //pt selection
                         if ( GenJet_pt->At(idx) > 25. ){ 
@@ -351,6 +434,30 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
                 H1("H_c_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight);
                 H1("H_c_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight);
 
+                // pdf variations
+                if ( nLHEPdfWeight <= 100 ){
+                    for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                        std::string str = "hst_CJ_pt_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Pt(),   varPdfWeight -> At(i) * genWeight );
+                        str = "shst_CJ_pt_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[shst_c_idx].Pt(),  varPdfWeight -> At(i) * genWeight );
+                        str = "hst_CJ_eta_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Eta(),  varPdfWeight -> At(i) * genWeight );
+                        str = "shst_CJ_eta_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[shst_c_idx].Eta(), varPdfWeight -> At(i) * genWeight );
+                        str = "H_c_pt_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( photon_4V[2].Pt(),          varPdfWeight -> At(i) * genWeight );
+                        str = "H_c_eta_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( photon_4V[2].Eta(),         varPdfWeight -> At(i) * genWeight );
+                    }
+                }
+
             } else if ( cjIdx.size() > 0 ) {
                 // Fill leading c pt 
                 H1("hst_CJ_pt")         -> Fill( c_jet_4V[0].Pt(),   genWeight          );
@@ -384,6 +491,24 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
                 H1("H_c_eta_1_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(5) *genWeight);
                 H1("H_c_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight);
                 H1("H_c_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight);
+
+                // pdf variations
+                if ( nLHEPdfWeight <= 100 ){
+                    for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                        std::string str = "hst_CJ_pt_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Pt(),   varPdfWeight -> At(i) * genWeight );
+                        str = "hst_CJ_eta_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Eta(),  varPdfWeight -> At(i) * genWeight );
+                        str = "H_c_pt_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( photon_4V[2].Pt(),          varPdfWeight -> At(i) * genWeight );
+                        str = "H_c_eta_pdf_";
+                        str += std::to_string(i);
+                        H1(str) -> Fill( photon_4V[2].Eta(),         varPdfWeight -> At(i) * genWeight );
+                    }
+                }
             }   
         }
 
@@ -402,6 +527,18 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
         H1("nGENj_1_2")  -> Fill( nGenJet,  varWeight -> At(5) *genWeight);
         H1("nGENj_2_1")  -> Fill( nGenJet,  varWeight -> At(7) *genWeight);
         H1("nGENj_2_2")  -> Fill( nGenJet,  varWeight -> At(8) *genWeight);
+
+        // pdf variations
+        if ( nLHEPdfWeight <= 100 ){
+            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
+                std::string str = "nCj_pdf_";
+                str += std::to_string(i);
+                H1(str) -> Fill( cjIdx.size(),   varPdfWeight -> At(i) * genWeight );
+                str = "nGENj_pdf_";
+                str += std::to_string(i);
+                H1(str) -> Fill( nGenJet,       varPdfWeight -> At(i) * genWeight );
+            }
+        }
         
     }  
     phIdx.clear();

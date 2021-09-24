@@ -4,14 +4,14 @@ Description of private MC production campaigns
 
   - H+c NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c):
 
-    - muR/F scales fixed to (mh+2mq)/4 (q=c,b) following previous studies in the literature in 3FS and 4FS_NoGenCuts samples,
-      muR/F scales dynamical setting with 0.5 = mur_over_ref in 3FS_DynScaleEtOver4_NoGenCuts and 4FS_DynScaleEtOver4_NoGenCuts samples,
+    - muR/F scales fixed to (mh+2mq)/4 (q=c) following previous studies in the literature in 3FS and 4FS_NoGenCuts samples,
+      muR/F scales dynamical setting (-1 = dynamical_scale_choice; 0.5 = mur_over_ref) in 3FS_DynScaleEtOver4_NoGenCuts and 4FS_DynScaleEtOver4_NoGenCuts samples, as referece -> arXiv:1409.5301v2
 
     - makes use of `EvtGen` in the GEN step for the decay chains of heavy-flavour hadrons
 
     - Detector conditions: UltraLegacy-2018
 
-    - PDF scale variation saving added also for NANOGEN steps
+    - PDF-varied weights now also saved in the NANOGEN step
 
   - Source code:
     - missirol/HPlusCharmAnalysis@hc_prod_210924

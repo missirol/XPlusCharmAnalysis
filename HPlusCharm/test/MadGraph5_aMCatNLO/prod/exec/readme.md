@@ -1,5 +1,22 @@
 Description of private MC production campaigns
 
+* `prod_210924.sh`:
+
+  - H+c NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c):
+
+    - muR/F scales fixed to (mh+2mq)/4 (q=c,b) following previous studies in the literature in 3FS and 4FS_NoGenCuts samples,
+      muR/F scales dynamical setting with 0.5 = mur_over_ref in 3FS_DynScaleEtOver4_NoGenCuts and 4FS_DynScaleEtOver4_NoGenCuts samples,
+
+    - makes use of `EvtGen` in the GEN step for the decay chains of heavy-flavour hadrons
+
+    - Detector conditions: UltraLegacy-2018
+
+    - PDF scale variation saving added also for NANOGEN steps
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_210924
+    - missirol/HPlusCharmAnalysis@commit d140e95a0c7b566eb1c156650fbbafa7b44c502b (for prod dir)
+
 * `prod_210910.sh`:
 
   - H+c and H+b NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c, 4FS and 5FS for H+b):
@@ -36,3 +53,4 @@ Description of private MC production campaigns
   - Source code:
     - missirol/HPlusCharmAnalysis@hc_prod_210828
     - missirol/genproductions@efe9f6da3 (for gridpacks)
+

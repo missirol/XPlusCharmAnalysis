@@ -19,12 +19,12 @@
     "step": "NANOGEN",
     "SCRAM_ARCH": "slc7_amd64_gcc700",
     "CMSSW_RELEASE": "CMSSW_10_6_22",
-    "cmsDriver": "cmsDriver.py step0 --filein file:GEN.root --fileout file:NANOGEN.root --step NANOGEN --eventcontent NANOAODGEN --datatier NANOAODSIM --mc --conditions auto:mc --nThreads ^^NUM_CPUS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "cmsDriver": "cmsDriver.py step0 --filein file:GEN.root --fileout file:NANOGEN.root --step NANOGEN --eventcontent NANOAODGEN --datatier NANOAODSIM --mc --conditions auto:mc --nThreads ^^NUM_CPUS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\\nprocess.genWeightsTable.preferredPDFs = cms.VPSet(cms.PSet(name = cms.string('NNPDF31_nnlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321900)), cms.PSet(name = cms.string('NNPDF31_nlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321300)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
     "job_commands": [
       "cmsRun ${OUTPUT_DIR}/../NANOGEN_configDump.py maxEvents=${NUM_EVENTS}"
     ]
   },
-  {
+  { 
     "step": "SIM",
     "comments": [
       "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18SIM-00282"

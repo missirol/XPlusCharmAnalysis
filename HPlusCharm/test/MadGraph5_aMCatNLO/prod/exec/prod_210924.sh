@@ -30,8 +30,8 @@ SAMPLE_TAGS=(
 for sampleTag_i in "${SAMPLE_TAGS[@]}"; do
 
   NUM_EVENTS=1000
-  # increase num. of events for NoGenCuts samples,
-  # as the wf of those samples should not include any reconstruction
+  # decrease  num. of events for 4FS_NoGenCuts samples,
+  # as the wf of that sample includes the reconstruction
   if [[ "${sampleTag_i}" == "HPlusCharm_4FS_NoGenCuts" ]]; then
     NUM_EVENTS=200
   fi

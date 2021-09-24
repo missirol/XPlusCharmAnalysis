@@ -43,7 +43,7 @@ for sampleTag_i in "${SAMPLE_TAGS[@]}"; do
 
   bdriver_mg5naod \
   -d "${BASE_DIR}"/../../../../../../cmssw_areas \
-  -w "$JSON" \
+  -w "${BASE_DIR}"/prod/wfs/"$JSON" \
   -g "${BASE_DIR}"/gridpack/"${sampleTag_i}"_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz \
   -f "${BASE_DIR}"/prod/fragments/"${sampleTag_i}"_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8.py \
   -p filelist:"${BASE_DIR}"/prod/data/MinBias_RunIISummer19UL18SIM_SIM.txt \

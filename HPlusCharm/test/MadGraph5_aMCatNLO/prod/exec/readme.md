@@ -53,4 +53,3 @@ Description of private MC production campaigns
   - Source code:
     - missirol/HPlusCharmAnalysis@hc_prod_210828
     - missirol/genproductions@efe9f6da3 (for gridpacks)
-

@@ -82,8 +82,8 @@
 # and partons. This can be changed in SubProcesses/set_scales.f or via *
 # dynamical_scale_choice option)                                       *
 #***********************************************************************
-  True = fixed_ren_scale ! if .true. use fixed ren scale
-  True = fixed_fac_scale ! if .true. use fixed fac scale
+  False = fixed_ren_scale ! if .true. use fixed ren scale
+  False = fixed_fac_scale ! if .true. use fixed fac scale
  32.0 = mur_ref_fixed ! fixed ren reference scale 
  32.0 = muf_ref_fixed ! fixed fact reference scale
    -1 = dynamical_scale_choice ! Choose one (or more) of the predefined

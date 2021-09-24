@@ -35,7 +35,7 @@ generator = cms.EDFilter('Pythia8HadronizerFilter',
         pythia8PSweightsSettingsBlock,
         pythia8aMCatNLOSettingsBlock,
         processParameters = cms.vstring(
-            'TimeShower:nPartonsInBorn = 1', # number of coloured particles (before resonance decays) in born matrix element
+            'TimeShower:nPartonsInBorn = 0', # number of coloured particles (before resonance decays) in born matrix element
             'SLHA:useDecayTable = off',
             '25:m0 = 125',
             '25:onMode = off',

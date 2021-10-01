@@ -5,4 +5,4 @@ define j = g u u~ d d~ s s~
 
 generate p p > h c c~ [QCD]
 
-output HPlusCharm_3FS_FixScaleMuFModified_M125_13TeV_amcatnlo_pythia8 -nojpeg
+output HPlusCharm_3FS_MixedFixedScale1_M125_13TeV_amcatnlo_pythia8 -nojpeg

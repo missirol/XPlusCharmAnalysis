@@ -35,7 +35,7 @@ generator = cms.EDFilter('Pythia8HadronizerFilter',
         pythia8PSweightsSettingsBlock,
         pythia8aMCatNLOSettingsBlock,
         processParameters = cms.vstring(
-	    'JetMatching:setMad = off',
+	      'JetMatching:setMad = off',
             'JetMatching:scheme = 1',
             'JetMatching:merge = on',
             'JetMatching:jetAlgorithm = 2',

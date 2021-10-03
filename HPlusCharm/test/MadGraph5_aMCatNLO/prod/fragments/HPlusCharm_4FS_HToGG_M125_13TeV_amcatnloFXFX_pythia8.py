@@ -47,7 +47,6 @@ generator = cms.EDFilter('Pythia8HadronizerFilter',
             'JetMatching:qCutME = 10.',#this must match the ptj cut in the lhe generation step
             'JetMatching:nQmatch = 4', #4 corresponds to 4-flavour scheme (no matching of b-quarks), 5 for 5-flavour scheme
             'JetMatching:nJetMax = 1', #number of partons in born matrix element for highest multiplicity
-
             'SLHA:useDecayTable = off',
             '25:m0 = 125',
             '25:onMode = off',

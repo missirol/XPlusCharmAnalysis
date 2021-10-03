@@ -48,7 +48,6 @@ generator = cms.EDFilter('Pythia8HadronizerFilter',
             'JetMatching:nQmatch = 4', #4 corresponds to 4-flavour scheme (no matching of b-quarks), 5 for 5-flavour scheme
             'JetMatching:nJetMax = 1', #number of partons in born matrix element for highest multiplicity
 
-            #'TimeShower:nPartonsInBorn = 0', # number of coloured particles (before resonance decays) in born matrix element
             'SLHA:useDecayTable = off',
             '25:m0 = 125',
             '25:onMode = off',

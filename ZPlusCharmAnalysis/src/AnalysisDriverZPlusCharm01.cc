@@ -11,6 +11,14 @@
 
 #include "XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/nlohmann/json.hpp"
 
+
+// ----- Scale factor reader ----- //
+//#include "CondFormats/BTauObjects/interface/BTagCalibration.h"
+//#include "CondTools/BTau/interface/BTagCalibrationReader.h"
+// without CMSSW / standalone:
+#include "XPlusCharmAnalysis/ZPlusCharmAnalysis/interface/BTagCalibrationStandalone.h"
+//#include "BTagCalibrationStandalone.cpp"
+
 AnalysisDriverZPlusCharm01::AnalysisDriverZPlusCharm01(const std::string& tfile,
                                            const std::string& ttree,
                                            const std::string& outputFilePath,
@@ -104,6 +112,7 @@ void AnalysisDriverZPlusCharm01::init() {
   
   // ----- Weights ------ //
   if(is_MC_analysis_){
+    // Pile-Up reweighting
     std::string nTrueInt_file = outputFilePath_.substr(0, outputFilePath_.find("out.")) + "nTrueInt.root";
     PUCalc_.reset(
       new PileupWeightCalculator(
@@ -113,13 +122,147 @@ void AnalysisDriverZPlusCharm01::init() {
         "PileupWeight", false 
       )
     );
+
+    // c-tagging weights
+    std::string file_path_c_tagging_efficiency_mapping = "c_tagging_efficiency_mapping.root";
+
+    std::string key_c_tagging_true_c_efficiency_mapping_DeepCSV  = "Good_true_c_Jets_c_tagged_DeepCSV";
+    std::string key_c_tagging_true_c_efficiency_mapping_DeepFlav = "Good_true_c_Jets_c_tagged_DeepFlav";
+
+    std::string key_c_tagging_true_b_efficiency_mapping_DeepCSV  = "Good_true_b_Jets_c_tagged_DeepCSV";
+    std::string key_c_tagging_true_b_efficiency_mapping_DeepFlav = "Good_true_b_Jets_c_tagged_DeepFlav";
+
+    std::string key_c_tagging_true_light_efficiency_mapping_DeepCSV  = "Good_true_light_Jets_c_tagged_DeepCSV";
+    std::string key_c_tagging_true_light_efficiency_mapping_DeepFlav = "Good_true_light_Jets_c_tagged_DeepFlav";
+
+    TFile* tfile_c_tagging_efficiency_mapping = TFile::Open(file_path_c_tagging_efficiency_mapping.c_str());
+    if(tfile_c_tagging_efficiency_mapping == nullptr)
+    {
+      throw std::runtime_error(" -- failed to open TFile with path "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_c_efficiency_mapping_DeepCSV_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_c_efficiency_mapping_DeepCSV.c_str()));
+    if(th2_c_tagging_true_c_efficiency_mapping_DeepCSV_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_c_efficiency_mapping_DeepCSV+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_c_efficiency_mapping_DeepFlav_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_c_efficiency_mapping_DeepFlav.c_str()));
+    if(th2_c_tagging_true_c_efficiency_mapping_DeepFlav_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_c_efficiency_mapping_DeepFlav+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_b_efficiency_mapping_DeepCSV_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_b_efficiency_mapping_DeepCSV.c_str()));
+    if(th2_c_tagging_true_b_efficiency_mapping_DeepCSV_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_b_efficiency_mapping_DeepCSV+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_b_efficiency_mapping_DeepFlav_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_b_efficiency_mapping_DeepFlav.c_str()));
+    if(th2_c_tagging_true_b_efficiency_mapping_DeepFlav_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_b_efficiency_mapping_DeepFlav+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_light_efficiency_mapping_DeepCSV_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_light_efficiency_mapping_DeepCSV.c_str()));
+    if(th2_c_tagging_true_light_efficiency_mapping_DeepCSV_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_light_efficiency_mapping_DeepCSV+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_light_efficiency_mapping_DeepFlav_ = dynamic_cast<TH2*>(tfile_c_tagging_efficiency_mapping->Get(key_c_tagging_true_light_efficiency_mapping_DeepFlav.c_str()));
+    if(th2_c_tagging_true_light_efficiency_mapping_DeepFlav_ == nullptr)
+    {
+      throw std::runtime_error(" -- target TH2 object (key="+key_c_tagging_true_light_efficiency_mapping_DeepFlav+") not found in input file "+file_path_c_tagging_efficiency_mapping);
+    }
+
+    th2_c_tagging_true_c_efficiency_mapping_DeepCSV_ ->SetDirectory(0);
+    th2_c_tagging_true_c_efficiency_mapping_DeepFlav_->SetDirectory(0);
+
+    th2_c_tagging_true_b_efficiency_mapping_DeepCSV_ ->SetDirectory(0);
+    th2_c_tagging_true_b_efficiency_mapping_DeepFlav_->SetDirectory(0);
+
+    th2_c_tagging_true_light_efficiency_mapping_DeepCSV_ ->SetDirectory(0);
+    th2_c_tagging_true_light_efficiency_mapping_DeepFlav_->SetDirectory(0);
+
+    tfile_c_tagging_efficiency_mapping->Close(); 
+
+    // setup calibrations + readers
+    BTagCalibration DeepCSV_calib("DeepCSVc_2016LegacySF_V1", "DeepCSVc_2016LegacySF_V1.csv");
+    BTagCalibration DeepFlav_calib("DeepJetc_2016LegacySF_V1", "DeepJetc_2016LegacySF_V1.csv");
+
+    DeepCSV_true_c_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+
+    DeepCSV_true_c_c_tag_reader_->load(DeepCSV_calib,         // calibration instance
+                                BTagEntry::FLAV_C,    // ctag flavour
+                                "comb");              // measurement type
+
+
+    DeepFlav_true_c_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+
+    DeepFlav_true_c_c_tag_reader_->load(DeepFlav_calib,       // calibration instance
+                                 BTagEntry::FLAV_C,    // ctag flavour
+                                 "comb");              // measurement type
+
+
+    DeepCSV_true_b_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+    DeepCSV_true_b_c_tag_reader_->load(DeepCSV_calib,         // calibration instance
+                                BTagEntry::FLAV_B,    // ctag flavour
+                                "TnP");              // measurement type
+
+    DeepFlav_true_b_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+    DeepFlav_true_b_c_tag_reader_->load(DeepFlav_calib,       // calibration instance
+                                 BTagEntry::FLAV_B,    // ctag flavour
+                                 "TnP");              // measurement type
+
+
+    DeepCSV_true_light_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+    DeepCSV_true_light_c_tag_reader_->load(DeepCSV_calib,         // calibration instance
+                                BTagEntry::FLAV_UDSG,    // ctag flavour
+                                "incl");              // measurement type
+
+    DeepFlav_true_light_c_tag_reader_.reset(
+      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+                                "central",            // central sys type
+                                {"up", "down"})       // other sys types
+    );
+    DeepFlav_true_light_c_tag_reader_->load(DeepFlav_calib,       // calibration instance
+                                 BTagEntry::FLAV_UDSG,    // ctag flavour
+                                 "incl");              // measurement type
   }
 
   // ----- Pile-Up ----- //
   addTH1D("Pileup_nTrueInt", linspace(0, 100, 101));
   addTH1D("Pileup_nTrueInt_PUreweighted", linspace(0, 100, 101));
   addTH1D("Pileup_weight", linspace(0, 2, 101));
+
+  // ----- c-tagging ----- //
+  addTH1D("Scale_Factors", linspace(0, 2, 101));
+  addTH1D("C_Tagging_weight", linspace(0, 2, 101));
   
+  addTH1D("All_weights", linspace(-1000000000, 1000000000, 1001));
+
   // ----- paper analysis histograms ----- //
   // hierarchy:
   //    * boson: Z, Higgs, ...
@@ -437,6 +580,77 @@ void AnalysisDriverZPlusCharm01::fill_mass_kin_histos( const std::string& prefix
   fill_kin_histos(prefix, weight, pt, eta, phi);
 }
 
+double AnalysisDriverZPlusCharm01::Get_tagging_weight(const std::vector<size_t>& jet_indices, 
+                                                      const std::vector<size_t>& tagged_jet_indices, 
+                                                      //const std::unique_ptr<BTagCalibrationReader>& reader, 
+                                                      TH2* th2_true_light_efficiency_mapping,
+                                                      TH2* th2_true_c_efficiency_mapping,
+                                                      TH2* th2_true_b_efficiency_mapping
+                                                     ) {
+  auto const* Jet_pt   (array_ptr<float>("Jet_pt" , true));
+  auto const* Jet_eta  (array_ptr<float>("Jet_eta", true));
+  auto const* Jet_hadronFlavour (array_ptr<int>("Jet_hadronFlavour", true));
+
+  double propability_data = 1;
+  double propability_mc = 1;
+
+  for(const auto& jet_idx : jet_indices) {
+    if(tagged_jet_indices.empty()){
+      propability_data = 0;
+      propability_mc   = 0;
+      break;
+    } 
+    else {
+
+      double scale_factor;
+      double efficiency;
+
+      if(Jet_hadronFlavour->At(jet_idx) == 4) {
+        scale_factor = DeepFlav_true_c_c_tag_reader_->eval_auto_bounds(
+          "central",
+          BTagEntry::FLAV_C,
+          Jet_eta->At(jet_idx),
+          Jet_pt->At(jet_idx)
+        );
+        efficiency = th2_true_c_efficiency_mapping->GetBinContent(th2_true_c_efficiency_mapping->FindBin(Jet_eta->At(jet_idx), Jet_pt->At(jet_idx)));
+      } 
+      else if(Jet_hadronFlavour->At(jet_idx) == 5) {
+        scale_factor = DeepFlav_true_b_c_tag_reader_->eval_auto_bounds(
+          "central",
+          BTagEntry::FLAV_B,
+          Jet_eta->At(jet_idx),
+          Jet_pt->At(jet_idx)
+        );
+        efficiency = th2_true_b_efficiency_mapping->GetBinContent(th2_true_b_efficiency_mapping->FindBin(Jet_eta->At(jet_idx), Jet_pt->At(jet_idx)));
+      }
+      else {
+        scale_factor = DeepFlav_true_light_c_tag_reader_->eval_auto_bounds(
+          "central",
+          BTagEntry::FLAV_UDSG,
+          Jet_eta->At(jet_idx),
+          Jet_pt->At(jet_idx)
+        );
+        efficiency = th2_true_light_efficiency_mapping->GetBinContent(th2_true_light_efficiency_mapping->FindBin(Jet_eta->At(jet_idx), Jet_pt->At(jet_idx)));
+      }
+
+      H1("Scale_Factors")->Fill(scale_factor);
+
+      // tagged propability
+      if(std::find(tagged_jet_indices.begin(), tagged_jet_indices.end(), jet_idx) != tagged_jet_indices.end()) {
+        propability_data = propability_data * efficiency * scale_factor;
+        propability_mc   = propability_mc   * efficiency;
+      }
+      // not tagged propability
+      else {
+        propability_data = propability_data * (1 - efficiency * scale_factor);
+        propability_mc   = propability_mc   * (1 - efficiency);
+      }
+    }
+  }
+
+  double tag_weight = propability_data / propability_mc;
+  return tag_weight;
+}
 
 
 // ----- Muon selection ----- //
@@ -586,7 +800,9 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(const std::string& 
                                                              const int least_jet_puId,
                                                              const float jet_pt_cut,
                                                              const float jet_eta_cut,
-                                                             const float deltaR_cut) {
+                                                             const float deltaR_cut,
+                                                             const bool fill_histograms,
+                                                             const bool do_muon_cleaning) {
   auto const* Jet_Id   (array_ptr<int>  ("Jet_jetId" , true));
   auto const* Jet_puId (array_ptr<int>  ("Jet_puId"  , true));
   auto const* Jet_pt   (array_ptr<float>("Jet_pt"    , true));
@@ -619,16 +835,18 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(const std::string& 
 
     // muon cleaning
     bool intersec_signal_muon = false;
-    float const leading_signal_muon_eta =     (muon_eta->At(leading_signal_muon_Idx));
-    float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
-    float const leading_signal_muon_phi =     (muon_phi->At(leading_signal_muon_Idx));
-    float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
-    float const leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi));
-    float const sub_leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi));
-    if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
-      intersec_signal_muon = true;
-    } else {
-      intersec_signal_muon = false;
+    if(do_muon_cleaning) {
+      float const leading_signal_muon_eta =     (muon_eta->At(leading_signal_muon_Idx));
+      float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
+      float const leading_signal_muon_phi =     (muon_phi->At(leading_signal_muon_Idx));
+      float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
+      float const leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi));
+      float const sub_leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi));
+      if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
+        intersec_signal_muon = true;
+      } else {
+        intersec_signal_muon = false;
+      }
     }
     
     bool intersec_muons = intersec_signal_muon;
@@ -648,14 +866,16 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(const std::string& 
     if(passed_5_cuts) vec_jet_passed_5_cuts.push_back(jet_Idx);
   }
 
-  // fill histograms for cut flow
-  std::string obj_obs = "jet_amount_per_event";
-  H1(prefix + "before_jet_cuts"         + "_" + obj_obs)->Fill(vec_jet_passed_0_cuts.size(), weight);
-  H1(prefix + "after_jet_Id_cut"   + "_" + obj_obs)->Fill(vec_jet_passed_1_cuts.size(), weight);
-  H1(prefix + "after_jet_puId_cut" + "_" + obj_obs)->Fill(vec_jet_passed_2_cuts.size(), weight);
-  H1(prefix + "after_jet_eta_cut"        + "_" + obj_obs)->Fill(vec_jet_passed_3_cuts.size(), weight);
-  H1(prefix + "after_jet_pt_cut"         + "_" + obj_obs)->Fill(vec_jet_passed_4_cuts.size(), weight);
-  H1(prefix + "after_jet_deltaRmuon_cut" + "_" + obj_obs)->Fill(vec_jet_passed_5_cuts.size(), weight);
+  if(fill_histograms == true){
+    // fill histograms for cut flow
+    std::string obj_obs = "jet_amount_per_event";
+    H1(prefix + "before_jet_cuts"         + "_" + obj_obs)->Fill(vec_jet_passed_0_cuts.size(), weight);
+    H1(prefix + "after_jet_Id_cut"   + "_" + obj_obs)->Fill(vec_jet_passed_1_cuts.size(), weight);
+    H1(prefix + "after_jet_puId_cut" + "_" + obj_obs)->Fill(vec_jet_passed_2_cuts.size(), weight);
+    H1(prefix + "after_jet_eta_cut"        + "_" + obj_obs)->Fill(vec_jet_passed_3_cuts.size(), weight);
+    H1(prefix + "after_jet_pt_cut"         + "_" + obj_obs)->Fill(vec_jet_passed_4_cuts.size(), weight);
+    H1(prefix + "after_jet_deltaRmuon_cut" + "_" + obj_obs)->Fill(vec_jet_passed_5_cuts.size(), weight);
+  }
   return vec_jet_passed_5_cuts;
 }
 
@@ -1103,7 +1323,9 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                                                  least_jet_puId,
                                                  jet_pt_cut,
                                                  jet_eta_cut,
-                                                 deltaR_cut); 
+                                                 deltaR_cut,
+                                                 true,
+                                                 true); 
 
     // ----- hadron flavour distribution plots ----- //
     if(is_MC_analysis) {
@@ -1156,15 +1378,27 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                                                          DeepFlav_CvsB_c_tag_cut);
         if(tag[1] == "c") good_c_tagged_jets.push_back(good_jet_Idx); // only DeepFalvour
       }
-      
+
       if(good_c_tagged_jets.size() > 0){
-        H1(bos_flav_ch + "c_tagged_jets" + "_" + "jet_amount_per_event")->Fill(good_c_tagged_jets.size(), weight);
-        Fill_muon_histograms(bos_flav_ch + "c_tagged_jets" + "_", Z_muon_pair[0], Z_muon_pair[1], weight, muon_Z_margin);
+
+
+        double c_tagging_weight = Get_tagging_weight(Good_Jets, good_c_tagged_jets,// DeepFlav_c_tag_reader_,
+                                                     th2_c_tagging_true_light_efficiency_mapping_DeepFlav_,
+                                                     th2_c_tagging_true_c_efficiency_mapping_DeepFlav_,
+                                                     th2_c_tagging_true_b_efficiency_mapping_DeepFlav_
+                                                     );
+        //std::cout << "c_tagging_weight: " << c_tagging_weight << std::endl;
+        //std::cout << "weight*c_tagging_weight: " << weight*c_tagging_weight << std::endl;
+        H1("C_Tagging_weight")->Fill(c_tagging_weight);
+        H1("All_weights")->Fill(weight*c_tagging_weight);
+
+        H1(bos_flav_ch + "c_tagged_jets" + "_" + "jet_amount_per_event")->Fill(good_c_tagged_jets.size(), weight*c_tagging_weight);
+        Fill_muon_histograms(bos_flav_ch + "c_tagged_jets" + "_", Z_muon_pair[0], Z_muon_pair[1], weight*c_tagging_weight, muon_Z_margin);
         // ----- fill c-tagged jet histograms ----- //
         Fill_Jet_histograms(is_MC_analysis, 
                             bos_flav_ch + "c_tagged_jets" + "_",
                             leading_jet_Idx,
-                            weight,
+                            weight*c_tagging_weight,
                             DeepCSV_b_tag_cut,
                             DeepCSV_CvsL_c_tag_cut,
                             DeepCSV_CvsB_c_tag_cut,
@@ -1177,7 +1411,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
         Fill_Jet_histograms(is_MC_analysis, 
                             bos_flav_ch + "leading_c_tagged_jet" + "_",
                             leading_jet_Idx,
-                            weight,
+                            weight*c_tagging_weight,
                             DeepCSV_b_tag_cut,
                             DeepCSV_CvsL_c_tag_cut,
                             DeepCSV_CvsB_c_tag_cut,

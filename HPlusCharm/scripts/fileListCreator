@@ -1,0 +1,100 @@
+#!/usr/bin/env python
+"""
+This script creates .txt files, each containing a list of paths to .root files. Example:
+
+> fileListCreator -i ${OUTDIR}/HPlus* -o edmFilelists -f GEN RECO MINIAOD NANOAOD --redirec root://t3se01.psi.ch/
+"""
+import argparse
+import os
+import glob
+
+from XPlusCharmAnalysis.Core.utils.common import *
+
+## main func
+def main():
+  ## args
+  parser = argparse.ArgumentParser(
+   prog='./'+os.path.basename(__file__),
+   formatter_class=argparse.RawDescriptionHelpFormatter,
+   description=__doc__)
+
+  parser.add_argument('-i', '--input-dirs', dest='input_dirs', nargs='+', default=[], required=True,
+                      help='list of paths to input directories')
+
+  parser.add_argument('-o', '--output-dir', dest='output_dir', action='store', default=None, required=True,
+                      help='path to output directory')
+
+  parser.add_argument('-f', '--file-names', dest='file_names', nargs='+', default=[], required=True,
+                      help='list of basenames (without extension) of the input files to be considered')
+
+  parser.add_argument('-r', '--redirector', dest='redirector', action='store', default='root://t3se01.psi.ch/',
+                      help='redirector preceding LFN of input files')
+
+  parser.add_argument('-d', '--dry-run', dest='dry_run', action='store_true', default=False,
+                      help='enable dry-run mode')
+
+  parser.add_argument('-v', '--verbosity', dest='verbosity', nargs='?', type=int, default=0, const=1,
+                      help='level of verbosity (default: 0)')
+
+  opts, opts_unknown = parser.parse_known_args()
+  ## ----
+
+  log_prx = os.path.basename(__file__)+' -- '
+
+  if len(opts_unknown) > 0:
+    KILL(log_prx+'unsupported command-line arguments: '+str(opts_unknown))
+
+  # input directories
+  INPUT_DIRS = []
+  for i_inp0 in opts.input_dirs:
+    inp_dirs = glob.glob(i_inp0)
+    for i_inp in inp_dirs:
+      if not os.path.isdir(i_inp):
+        if opts.verbosity > 0:
+          WARNING(log+'input argument is not a valid directory (will be ignored): '+i_inp)
+        continue
+      INPUT_DIRS += [os.path.abspath(i_inp)]
+  INPUT_DIRS = list(set(INPUT_DIRS))
+
+  if len(INPUT_DIRS) == 0:
+    KILL(log_prx+'found no valid input directories [-i]')
+
+  # output directory
+  OUTPUT_DIR = os.path.abspath(opts.output_dir)
+
+  # output files
+  for i_inp in INPUT_DIRS:
+    for i_fname in opts.file_names:
+      i_files = glob.glob(i_inp+'/*/'+i_fname+'.root')
+      if len(i_files) == 0:
+        WARNING('no valid files found (will be ignored): '+i_inp+'/*/'+i_fname+'.root')
+        continue
+
+      if opts.redirector is not None:
+        for fidx in range(len(i_files)):
+          store_idx = i_files[fidx].find('/store/')
+          if store_idx != -1:
+            i_files[fidx] = opts.redirector+i_files[fidx][store_idx:]
+
+      i_files = sorted(list(set(i_files)))
+
+      output_subdir = OUTPUT_DIR+'/'+os.path.basename(i_inp)
+      output_fname = output_subdir+'/'+i_fname+'.txt'
+      if os.path.exists(output_fname):
+        WARNING('target output file already exists (will be ignored): '+output_fname)
+        continue
+
+      if opts.verbosity > 10:
+        for ifile in i_files:
+          print colored_text('[input]', ['1', '92']), ifile
+
+      MKDIRP(output_subdir, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+      if not opts.dry_run:
+        with open(output_fname, 'w') as outfile:
+          for ifile in i_files: outfile.write(ifile+'\n')
+
+      print colored_text('[output]', ['1', '94']), os.path.relpath(output_fname)
+
+## main
+if __name__ == '__main__':
+  main()

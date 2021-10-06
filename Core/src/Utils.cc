@@ -31,7 +31,9 @@ std::vector<std::string> utils::stringTokens(const std::string& str, const std::
   return toks;
 }
 
-bool utils::stringStartsWith(const std::string& str, const std::string& substr) { return (str.find(substr) == 0); }
+bool utils::stringStartsWith(const std::string& str, const std::string& substr) {
+  return (str.find(substr) == 0);
+}
 
 bool utils::stringEndsWith(const std::string& str, const std::string& substr) {
   if (str.length() >= substr.length()) {
@@ -39,4 +41,14 @@ bool utils::stringEndsWith(const std::string& str, const std::string& substr) {
   }
 
   return false;
+}
+
+std::vector<float> utils::linvec(float const start, float const step, uint const nsteps) {
+
+  std::vector<float> ret(nsteps + 1);
+  for (uint idx = 0; idx <= nsteps; ++idx) {
+    ret.at(idx) = start + step * idx;
+  }
+
+  return ret;
 }

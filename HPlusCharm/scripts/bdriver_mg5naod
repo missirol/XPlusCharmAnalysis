@@ -596,6 +596,9 @@ if opts.lheSeed is not None:
          for _tmp in EXEFILE_LINES: f_exefile.write(_tmp+'\n')
        os.chmod(EXEFILE_ABSPATH, os.stat(EXEFILE_ABSPATH).st_mode | stat.S_IEXEC)
 
+     # create local directory for SLURM log files
+     MKDIRP('/work/'+os.environ['USER']+'/test/.slurm', verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+
      MKDIRP(os.path.dirname(OUTPUT_DIR_FINAL), verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
      EXE('mv '+OUTPUT_DIR+' '+OUTPUT_DIR_FINAL, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
      EXEFILE_ABSPATH = OUTPUT_DIR_FINAL+'/'+os.path.basename(EXEFILE_ABSPATH)

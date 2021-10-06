@@ -112,7 +112,9 @@ def monitor_HTCondor(options, log=''):
           if os.path.isfile(_tmp2):
             EXE('rm -f '+_tmp2, verbose=options.verbosity > 0, dry_run=options.dry_run)
       else:
-        resubmit_job = options.resubmit and ((options.max_jobs < 0) or ((len(running_exes) + counter_resubmitted) < options.max_jobs))
+        resubmit_job = options.resubmit
+        resubmit_job *= (options.max_jobs < 0 or (nRunningJobs + counter_resubmitted) < options.max_jobs)
+        resubmit_job *= (options.num_jobs < 0 or counter_resubmitted < options.num_jobs)
 
         if options.show_resubmitted:
           print colored_text('>> job '+('resubmitted' if resubmit_job else 'to be resubmitted')+' :', ['94']),
@@ -259,7 +261,9 @@ def monitor_slurm(options, log=''):
 
     tasksWillResubmit = []
     for _taskIdNum in tasksCanResubmit:
-      resubmit_job = options.resubmit and ((options.max_jobs < 0) or ((nRunningJobs + counter_resubmitted) < options.max_jobs))
+      resubmit_job = options.resubmit
+      resubmit_job *= (options.max_jobs < 0 or (nRunningJobs + counter_resubmitted) < options.max_jobs)
+      resubmit_job *= (options.num_jobs < 0 or counter_resubmitted < options.num_jobs)
 
       if options.show_resubmitted:
         print colored_text('>> job '+('resubmitted' if resubmit_job else 'to be resubmitted')+' :', ['94']),
@@ -334,8 +338,11 @@ if __name__ == '__main__':
    parser.add_argument('--jobflavour', dest='jobflavour', action='store', type=str, default=None, required=False,
                        help='argument of HTCondor parameter "+JobFlavour"')
 
+   parser.add_argument('-n', '--num-jobs', dest='num_jobs', action='store', type=int, default=-1,
+                       help='number of jobs to be submitted to the batch system (ignored if negative)')
+
    parser.add_argument('-m', '--max-jobs', dest='max_jobs', action='store', type=int, default=-1,
-                       help='maximum number of jobs that can submitted to the batch system')
+                       help='maximum number of jobs that can submitted to the batch system (ignored if negative)')
 
    parser.add_argument('--repeat', dest='repeat', nargs='?', type=int, const=-1, default=None,
                        help='number of times the monitoring is repeated (enables continuous monitoring; see -f for monitoring frequency); if value is not specified or negative, monitoring stops only when all jobs are completed')

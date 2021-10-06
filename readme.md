@@ -14,8 +14,8 @@ List of commands to set up a local CMSSW area
 (assuming the CMS software environment is already set up):
 ```shell
 # set up CMSSW local area
-scram project CMSSW_10_2_22
-cd CMSSW_10_2_22/src
+scram p CMSSW CMSSW_10_6_18
+cd CMSSW_10_6_18/src
 eval `scram runtime -sh`
 
 # download the CMSSW packages in this repository
@@ -29,30 +29,31 @@ scram b
 
 ### A Working Example
 
+[TO BE UPDATED]
+
 First set of instructions to execute an event loop on a NanoAOD file.
 ```
 # move to test/ directory of TestAnalysis
-cd ${CMSSW_BASE}/src/XPlusCharmAnalysis/TestAnalysis/test
+cd ${CMSSW_BASE}/src/XPlusCharmAnalysis/Core/test
 
 # set up additional environment variables
 source env.sh
 
-# create proxy of grid certificate (needed for remote data access)
+# if needed, create proxy of grid certificate (needed for remote data access)
 voms-proxy-init --voms cms --rfc --valid 168:00
 
-# download one NanoAOD file locally
+# download one NANOAOD file locally (requires grid proxy)
 xrdcp root://cms-xrd-global.cern.ch/$(dasgoclient --query="file dataset=/SingleMuon/Run2016D-Nano1June2019-v1/NANOAOD" -limit 1) nanoAOD_testFile.root
 
-# run AnalysisDriverTest01 on 10 events
-run.py -i nanoAOD_testFile.root -t Events -o tmp_out.root -p AnalysisDriverTest01 -v 100 -m 10
+# run AnalysisDriverBase on 10 events
+run.py -i nanoAOD_testFile.root -t Events -o tmp_out.root -p AnalysisDriverBase -v 100 -m 10
 ```
 
 ----------
 
 ### Proposing Updates
 
-To propose updates to this repository,
-fork it and prepare a
+To propose updates to this repository, fork it and prepare a
 [Pull Request (PR)](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/about-pull-requests)
 to the relevant branch.
 
@@ -85,9 +86,9 @@ afterwards, said changes can be inspected
 (for example, with `git diff`)
 and possibly committed.
 
-At present, the files `.clang-format` and `.clang-tidy` in this repository
+The files `.clang-format` and `.clang-tidy` in this repository
 (which define the format rules and code checks applied to the source code)
-correspond to the ones used in the central CMSSW repository
+were copied from the ones used in the central CMSSW repository
 [[.clang-format]](https://github.com/cms-sw/cmssw/blob/master/.clang-format)
 [[.clang-tidy]](https://github.com/cms-sw/cmssw/blob/master/.clang-tidy).
 

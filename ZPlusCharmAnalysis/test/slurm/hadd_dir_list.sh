@@ -11,6 +11,8 @@ python3 hadd_analysis.py /work/noehte_l/slurm_output/RUN2016E_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/RUN2016F_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/RUN2016G_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/RUN2016H_slurm_output
+python3 hadd_analysis.py /work/noehte_l/slurm_output/TTJets_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8_slurm_output
+python3 hadd_analysis.py /work/noehte_l/slurm_output/TTJets_TuneCP5_PSweights_13TeV-amcatnloFXFX-pythia8_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/TTJets_Dilept_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/WW_TuneCUETP8M1_13TeV-pythia8_slurm_output
 python3 hadd_analysis.py /work/noehte_l/slurm_output/WZ_TuneCUETP8M1_13TeV-pythia8_slurm_output

@@ -12,6 +12,6 @@ if [ -z "${ROOT_INCLUDE_PATH}" ]; then
   exit 1
 fi
 
-find ${CLANGTIDY_INPUT_DIR} -regex '.*\.\(cpp\|hpp\|cu\|c\|cc\|h\)' -exec clang-tidy -fix-errors {} -- -x c++ -std=c++2a -I${ROOT_INCLUDE_PATH//:/ -I} \;
+find ${CLANGTIDY_INPUT_DIR}/*/{interface/*.{h,hh},src/*.{cc,cu},plugins/*.{h,hh,cc,cu}} -exec clang-tidy -fix-errors {} -- -x c++ -std=c++2a -I${ROOT_INCLUDE_PATH//:/ -I} \; 2>/dev/null
 
 unset -v CLANGTIDY_INPUT_DIR

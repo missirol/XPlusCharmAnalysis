@@ -30,6 +30,9 @@ if __name__ == '__main__':
    parser.add_argument('-f', '--fragment', dest='fragment', action='store', default=None, required=True,
                        help='path to fragment (python file)')
 
+   parser.add_argument('-p', '--pileup-input', dest='pileup_input', action='store', default=None,
+                       help='Input string for cmd-line arg "--pileup_input" of cmsDriver.py')
+
    parser.add_argument('-w', '--wf-json', dest='wf_json', action='store', default=None, required=True,
                        help='path to .json file containing list of EDM workflows')
 
@@ -52,19 +55,19 @@ if __name__ == '__main__':
                        help='keyword to select batch system (default: "auto")"')
 
    parser.add_argument('--cpus', dest='cpus', action='store', default='1',
-                       help='argument of HTCondor parameter "RequestCpus"')
+                       help='number of CPUs per job (HTCondor: "RequestCpus"; SLURM: "--cpus-per-task"')
 
    parser.add_argument('--memory', dest='memory', action='store', default='1G',
-                       help='argument of HTCondor parameter "RequestMemory"')
+                       help='Max memory per job (HTCondor: "RequestMemory"; SLURM: "--mem")')
 
    parser.add_argument('--time', dest='time', action='store', default='01:00:00',
-                       help='argument of HTCondor parameter "+RequestRuntime"')
+                       help='Max runtime per job (HTCondor: "+RequestRuntime"; SLURM: "--time")')
 
    parser.add_argument('-q', '--queue', dest='queue', action='store', default='standard',
                        help='name of partition on the batch system (SLURM: "--partition")')
 
    parser.add_argument('--JobFlavour', dest='JobFlavour', action='store', default='longlunch',
-                       help='argument of HTCondor parameter "+JobFlavour" (by default, the parameter is not specified)')
+                       help='argument of HTCondor parameter "+JobFlavour" (default: longlunch)')
 
    parser.add_argument('--AccountingGroup', dest='AccountingGroup', action='store', default=None,
                        help='argument of HTCondor parameter "+AccountingGroup" (by default, the parameter is not specified)')
@@ -305,6 +308,7 @@ if __name__ == '__main__':
      ]
 
    ### steps
+   pileup_input = opts.pileup_input if opts.pileup_input is not None else ''
    gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
    fragment_abspath = os.path.abspath(opts.fragment)
    fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
@@ -339,16 +343,22 @@ if __name__ == '__main__':
          step_commands += [stepDict['cmssw_setup_commands'][_tmpSetupCmdIdx]]
 
      stepDict['cmsDriver'] = stepDict['cmsDriver']\
+       .replace('^^PILEUP_INPUT^^', pileup_input)\
        .replace('^^FRAGMENT_FILEPATH_REL_CMSSW^^', fragment_localCMSSWpath)\
        .replace('^^NUM_CPUS^^', '{:}'.format(opts.cpus))\
        .replace('^^NUM_EVENTS^^', '{:}'.format(opts.n_events))
 
      step_commands += ['scram b -j 4']
      step_commands += [stepDict['cmsDriver']+' --python_filename '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py']
+
+     #!! HACK (FIXME): manual edit to run NANOGEN from GEN as a separate step
+     if stepDict['step'] == 'NANOGEN':
+       step_commands += ['sed -i "s|customizeNanoGENFromMini|customizeNanoGEN|g" '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py']
+
      step_commands += ['edmConfigDump '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.py > '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
      step_commands += ['rm -f '+OUTPUT_DIR+'/'+stepDict['step']+'_cfg.pyc']
 
-     #!! HACK: manual removal of wrongly-expanded module in DIGI step
+     #!! HACK (FIXME): manual removal of wrongly-expanded module in DIGI step
      #!! (https://github.com/cms-sw/cmssw/issues/28172)
      if stepDict['step'] == 'DIGI':
        step_commands += ['sed -i "s|, process.None||g" '+OUTPUT_DIR+'/'+stepDict['step']+'_configDump.py']
@@ -381,6 +391,11 @@ opts.register('luminosityBlock', None,
               vpo.VarParsing.varType.int,
               'number assigned to luminosityBlock')
 
+opts.register('lheSeed', None,
+              vpo.VarParsing.multiplicity.singleton,
+              vpo.VarParsing.varType.int,
+              'Initial seed for RandomNumberGeneratorService.externalLHEProducer')
+
 opts.parseArguments()
 
 # max number of events to be processed
@@ -406,10 +421,19 @@ if opts.luminosityBlock is not None:
   if opts.luminosityBlock <= 0:
     raise RuntimeError('invalid value for luminosityBlock (must be positive): '+str(opts.luminosityBlock))
 
-  process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.luminosityBlock
   process.source.numberEventsInLuminosityBlock = opts.maxEvents
   process.source.firstLuminosityBlock = opts.luminosityBlock
   process.source.firstEvent = 1 + (opts.luminosityBlock - 1) * opts.maxEvents                                                      
+
+if opts.lheSeed is not None:
+  # set initial seed of LHE producer
+  if opts.lheSeed > 0:
+    process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = opts.lheSeed
+  else:
+    # https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuidePythonTips#Reset_the_random_seeds_every_tim
+    from IOMC.RandomEngine.RandomServiceHelper import RandomNumberServiceHelper
+    randSvc = RandomNumberServiceHelper(process.RandomNumberGeneratorService)
+    randSvc.populate()
 """
        configDump_file.write(custom_str.format(os.path.basename(__file__), str(datetime.datetime.now())))
 
@@ -463,8 +487,9 @@ if opts.luminosityBlock is not None:
 
            for stepDict in edmWFlows:
              stepCmds = ['### step: '+stepDict['step']]
-             for tmpStepComm in stepDict['comments']:
-               stepCmds += ['### '+tmpStepComm]
+             if 'comments' in stepDict:
+               for tmpStepComm in stepDict['comments']:
+                 stepCmds += ['### '+tmpStepComm]
 
              stepCmds += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
              stepCmds += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
@@ -510,7 +535,9 @@ if opts.luminosityBlock is not None:
      for stepDict in edmWFlows:
        EXEFILE_LINES += ['']
        EXEFILE_LINES += ['### step: '+stepDict['step']]
-       for tmpStepComm in stepDict['comments']: EXEFILE_LINES += ['### '+tmpStepComm]
+       if 'comments' in stepDict:
+         for tmpStepComm in stepDict['comments']:
+           EXEFILE_LINES += ['### '+tmpStepComm]
        EXEFILE_LINES += ['export SCRAM_ARCH='+stepDict['SCRAM_ARCH']]
        EXEFILE_LINES += ['cd '+baseDirForCMSSWAreas+'/'+stepDict['CMSSW_RELEASE']+'/src']
        EXEFILE_LINES += ['eval `scram runtime -sh`']

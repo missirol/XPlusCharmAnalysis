@@ -1,0 +1,108 @@
+[
+  {
+    "step": "GEN",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18wmLHEGEN-00353"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_9",
+    "cmssw_setup_commands": [
+      "mkdir -p Configuration/GenProductions/python",
+      "sed \"s|__GRIDPACK__|^^GRIDPACK_FILEPATH^^|g\" ^^FRAGMENT_FILEPATH^^ > ^^FRAGMENT_FILEPATH_REL_CMSSW^^"
+    ],
+    "cmsDriver": "cmsDriver.py ^^FRAGMENT_FILEPATH_REL_CMSSW^^ --fileout file:GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --no_exec -n ^^NUM_EVENTS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 0\\nprocess.source.numberEventsInLuminosityBlock = cms.untracked.uint32(^^NUM_EVENTS^^)\\nprocess.source.firstLuminosityBlock = cms.untracked.uint32(1)\\nprocess.source.firstEvent = cms.untracked.uint32(1)\\n\"",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../GEN_configDump.py maxEvents=${NUM_EVENTS} luminosityBlock=${NUM_LUMIBLOCK} lheSeed=-1"
+    ]
+  },
+  {
+    "step": "NANOGEN",
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_22",
+    "cmsDriver": "cmsDriver.py step0 --filein file:GEN.root --fileout file:NANOGEN.root --step NANOGEN --eventcontent NANOAODGEN --datatier NANOAODSIM --mc --conditions auto:mc --nThreads ^^NUM_CPUS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../NANOGEN_configDump.py maxEvents=${NUM_EVENTS}"
+    ]
+  },
+  {
+    "step": "SIM",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18SIM-00282"
+    ],
+      "SCRAM_ARCH": "slc7_amd64_gcc700",
+      "CMSSW_RELEASE": "CMSSW_10_6_4_patch1",
+      "cmsDriver": "cmsDriver.py step1 --filein file:GEN.root --fileout file:SIM.root --mc --eventcontent RAWSIM --runUnscheduled --datatier GEN-SIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --beamspot Realistic25ns13TeVEarly2018Collision --step SIM --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../SIM_configDump.py maxEvents=${NUM_EVENTS}",
+      "#rm -f GEN.root GEN_inLHE.root"
+    ]
+  },
+  {
+    "step": "DIGI",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18DIGIPremix-00281 [modified to use standard mixing instead of pre-mixing]"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_4_patch1",
+    "cmsDriver": "cmsDriver.py step1 --filein file:SIM.root --fileout file:DIGI.root --pileup_input \"^^PILEUP_INPUT^^\" --pileup 2018_25ns_UltraLegacy_PoissonOOTPU --era Run2_2018 --mc --eventcontent RAWSIM --runUnscheduled --datatier GEN-SIM-DIGI --conditions 106X_upgrade2018_realistic_v11_L1v1 --step DIGI,L1,DIGI2RAW --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../DIGI_configDump.py maxEvents=${NUM_EVENTS}",
+      "rm -f SIM.root"
+    ]
+  },
+  {
+    "step": "HLT",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18HLT-00281"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_2_16_UL",
+    "cmsDriver": "cmsDriver.py step1 --filein file:DIGI.root --fileout file:HLT.root --mc --eventcontent RAWSIM --datatier GEN-SIM-RAW --conditions 102X_upgrade2018_realistic_v15 --customise_commands \"process.source.bypassVersionCheck = cms.untracked.bool(True)\\n\" --step HLT:2018v32 --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../HLT_configDump.py maxEvents=${NUM_EVENTS}",
+      "rm -f DIGI.root"
+    ]
+  },
+  {
+    "step": "RECO",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18RECO-00281"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_4_patch1",
+    "cmsDriver": "cmsDriver.py step1 --filein file:HLT.root --fileout file:RECO.root --mc --eventcontent AODSIM --runUnscheduled --datatier AODSIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --step RAW2DIGI,L1Reco,RECO,RECOSIM,EI --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../RECO_configDump.py maxEvents=${NUM_EVENTS}",
+      "rm -f HLT.root"
+    ]
+  },
+  {
+    "step": "MINIAOD",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18MiniAOD-00281"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_4_patch1",
+    "cmsDriver": "cmsDriver.py step1 --filein file:RECO.root --fileout file:MINIAOD.root --mc --eventcontent MINIAODSIM --runUnscheduled --datatier MINIAODSIM --conditions 106X_upgrade2018_realistic_v11_L1v1 --step PAT --nThreads ^^NUM_CPUS^^ --geometry DB:Extended --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../MINIAOD_configDump.py maxEvents=${NUM_EVENTS}",
+      "#rm -f RECO.root"
+    ]
+  },
+  {
+    "step": "NANOAOD",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18NanoAOD-00292"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_18",
+    "cmssw_setup_commands": [
+      "git cms-merge-topic missirol:devel_nAOD_106X"
+    ],
+    "cmsDriver": "cmsDriver.py step1 --filein file:MINIAOD.root --fileout file:NANOAOD.root --step NANO --eventcontent NANOAODSIM --datatier NANOAODSIM --mc --conditions 106X_upgrade2018_realistic_v11_L1v1 --nThreads ^^NUM_CPUS^^ --era Run2_2018 --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../NANOAOD_configDump.py maxEvents=${NUM_EVENTS}",
+      "#rm -f MINIAOD.root"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+<use name="FWCore/Common"/>
+<use name="FWCore/Framework"/>
+<use name="FWCore/MessageLogger"/>
+<use name="FWCore/Utilities"/>
+<use name="CommonTools/Utils"/>
+<use name="DataFormats/Common"/>
+<use name="DataFormats/HepMCCandidate"/>
+<use name="DataFormats/TrackReco"/>
+<use name="DataFormats/VertexReco"/>
+<use name="DataFormats/JetReco"/>
+<use name="DataFormats/METReco"/>
+<use name="XPlusCharmAnalysis/Core"/>
+<use name="rootcore"/>
+<use name="rootmath"/>
+<export>
+  <lib name="1"/>
+</export>

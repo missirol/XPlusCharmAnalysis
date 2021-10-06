@@ -1,9 +1,0 @@
-import model loop_sm_MSbar_yb_yc-yc4FS
-
-define p = g u u~ d d~ s s~ c c~
-define j = g u u~ d d~ s s~ c c~
-
-generate p p > h c [QCD]
-add process p p > h c~ [QCD]
-
-output HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8 -nojpeg

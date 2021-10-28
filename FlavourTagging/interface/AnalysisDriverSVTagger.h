@@ -34,7 +34,12 @@ protected:
   struct SV {
   public:
     ROOT::Math::PtEtaPhiMVector p4;
-  };
+    float dxy;
+    float dxySig;
+    float pAngle;
+    int hadronFlavour; 
+    int ntracks;
+ };
 
   std::vector<float> linvec(float const, float const, uint const) const;
 
@@ -44,6 +49,7 @@ protected:
 
   void bookHistos_GenJets(std::string const&);
   void fillHistos_GenJets(std::string const&, std::vector<GenJet> const&, float const);
+  void fillHistos_GenJets(std::string const&, std::vector<GenJet> const&, std::vector<uint> const&, float const);
 
   void bookHistos_RecoJets(std::string const&);
   void fillHistos_RecoJets(std::string const&, std::vector<RecoJet> const&, float const);

@@ -87,16 +87,17 @@ void AnalysisDriverSVTagger::analyze() {
   fillHistos_SVs("AllGood", goodSVs, weight);
 
   std::vector<uint> goodSVIdxs_NotMatchedToGenJet, goodSVIdxs_MatchedToGenJetL, goodSVIdxs_MatchedToGenJetC,
-    goodSVIdxs_MatchedToGenJetB,goodGenJetgj_i_MatchedToSV,goodGenJetgj_i_MatchedToSV_L,goodGenJetgj_i_MatchedToSV_C,goodGenJetgj_i_MatchedToSV_B;
+    goodSVIdxs_MatchedToGenJetB,goodGenJetIdg_MatchedToSV,goodGenJetIdg_MatchedToSV_L,goodGenJetIdg_MatchedToSV_C,goodGenJetIdg_MatchedToSV_B;
+
   goodSVIdxs_NotMatchedToGenJet.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetL.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetC.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetB.reserve(goodSVs.size());
   
-  goodGenJetgj_i_MatchedToSV.reserve(goodGenJets.size()); 
-  goodGenJetgj_i_MatchedToSV_L.reserve(goodGenJets.size());
-  goodGenJetgj_i_MatchedToSV_C.reserve(goodGenJets.size());
-  goodGenJetgj_i_MatchedToSV_B.reserve(goodGenJets.size());
+  goodGenJetIdg_MatchedToSV.reserve(goodGenJets.size()); 
+  goodGenJetIdg_MatchedToSV_L.reserve(goodGenJets.size());
+  goodGenJetIdg_MatchedToSV_C.reserve(goodGenJets.size());
+  goodGenJetIdg_MatchedToSV_B.reserve(goodGenJets.size());
 
   for (uint sv_idx = 0; sv_idx < goodSVs.size(); ++sv_idx) {
     auto const& sv = goodSVs.at(sv_idx);
@@ -120,42 +121,72 @@ void AnalysisDriverSVTagger::analyze() {
       if (gj_i == 0 or dr < minDeltaR) {
         minDeltaR = dr;
 
-        if (minDeltaR < 0.4) {
+        if (minDeltaR < 0.4)
           matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
-
-          if (matchedGenJet_hadronFlavour == 5){
-	    goodGenJetgj_i_MatchedToSV_B.emplace_back(gj_i);}
-	  else if (matchedGenJet_hadronFlavour == 4){
-	    goodGenJetgj_i_MatchedToSV_C.emplace_back(gj_i);}
-	  else if (matchedGenJet_hadronFlavour == 0){
-	    goodGenJetgj_i_MatchedToSV_L.emplace_back(gj_i);}
-	  else{
-	    goodGenJetgj_i_MatchedToSV.emplace_back(gj_i);}
-	}
       }
     }
+ 
+    if (matchedGenJet_hadronFlavour == 5)
+      goodSVIdxs_MatchedToGenJetB.emplace_back(sv_idx);
+    else if (matchedGenJet_hadronFlavour == 4)
+      goodSVIdxs_MatchedToGenJetC.emplace_back(sv_idx);
+    else if (matchedGenJet_hadronFlavour == 0)
+      goodSVIdxs_MatchedToGenJetL.emplace_back(sv_idx);
+    else
+      goodSVIdxs_NotMatchedToGenJet.emplace_back(sv_idx);
 
-     fillHistos_GenJets("MatchedToSV", goodGenJets, goodGenJetgj_i_MatchedToSV, weight);                                                                                                               
-     fillHistos_GenJets("MatchedToSV_L", goodGenJets, goodGenJetgj_i_MatchedToSV_L, weight);                                                                                                           
-     fillHistos_GenJets("MatchedToSV_C", goodGenJets, goodGenJetgj_i_MatchedToSV_C, weight);                                                              
-     fillHistos_GenJets("MatchedToSV_B", goodGenJets, goodGenJetgj_i_MatchedToSV_B, weight);   
+  }
     
+  for (uint gjet_idg = 0; gjet_idg < goodGenJets.size(); ++gjet_idg) {
+      auto const& gjet = goodGenJets.at(gjet_idg);
 
+      int GenJet_hadronFlavour = -99999;
+      float minDeltaR = 0.;
+      for (uint gk_l = 0; gk_l < goodSVs.size(); ++gk_l) {
+	
+        auto const& svm = goodSVs.at(gk_l);
 
-    if (matchedGenJet_hadronFlavour == 5){
-      goodSVIdxs_MatchedToGenJetB.emplace_back(sv_idx);}
-    else if (matchedGenJet_hadronFlavour == 4){
-      goodSVIdxs_MatchedToGenJetC.emplace_back(sv_idx);}
-    else if (matchedGenJet_hadronFlavour == 0){
-      goodSVIdxs_MatchedToGenJetL.emplace_back(sv_idx);}
-    else{
-      goodSVIdxs_NotMatchedToGenJet.emplace_back(sv_idx);}  
+	bool hasOverlapWithRecoJet1 = false;
+	for (auto const& rjet : goodRecoJets) {
+	  if (ROOT::Math::VectorUtil::DeltaR(svm.p4, rjet.p4) < 0.4) {
+	    hasOverlapWithRecoJet1 = true;
+	    break;
+	  }
+	}
+
+	if (hasOverlapWithRecoJet1)
+	  continue;
+
+	auto const dr = ROOT::Math::VectorUtil::DeltaR(svm.p4, gjet.p4);
+
+	if (gk_l == 0 or dr < minDeltaR) {
+	  minDeltaR = dr;
+
+	  if (minDeltaR < 0.4)
+	    GenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
+	}
+      }
+
+    if (GenJet_hadronFlavour == 5)
+      goodGenJetIdg_MatchedToSV_B.emplace_back(gjet_idg);
+    else if (GenJet_hadronFlavour == 4)
+      goodGenJetIdg_MatchedToSV_C.emplace_back(gjet_idg);
+    else if (GenJet_hadronFlavour == 0)
+      goodGenJetIdg_MatchedToSV_L.emplace_back(gjet_idg);
+    else
+      goodGenJetIdg_MatchedToSV.emplace_back(gjet_idg);
   }
 
   fillHistos_SVs("NotMatchedToRecoJet_NotMatchedToGenJet", goodSVs, goodSVIdxs_NotMatchedToGenJet, weight);
   fillHistos_SVs("NotMatchedToRecoJet_MatchedToGenJetL", goodSVs, goodSVIdxs_MatchedToGenJetL, weight);
   fillHistos_SVs("NotMatchedToRecoJet_MatchedToGenJetC", goodSVs, goodSVIdxs_MatchedToGenJetC, weight);
   fillHistos_SVs("NotMatchedToRecoJet_MatchedToGenJetB", goodSVs, goodSVIdxs_MatchedToGenJetB, weight);
+
+  fillHistos_GenJets("MatchedToSV", goodGenJets, goodGenJetIdg_MatchedToSV, weight);
+  fillHistos_GenJets("MatchedToSV_L", goodGenJets, goodGenJetIdg_MatchedToSV_L, weight);
+  fillHistos_GenJets("MatchedToSV_C", goodGenJets, goodGenJetIdg_MatchedToSV_C, weight);
+  fillHistos_GenJets("MatchedToSV_B", goodGenJets, goodGenJetIdg_MatchedToSV_B, weight);
+
 }
 
   
@@ -190,10 +221,12 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
 
 void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
                                             std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
-  					    std::vector<uint> const& gj_i,
-						float const weight) {
+  					    std::vector<uint> const& idgs,
+					    float const weight) {
 
-  for (auto const& gjet : genjets){
+  for (uint idg = 0; idg < idgs.size(); ++idg) {
+    assert(idgs.at(idg) < genjets.size());
+    auto const& gjet = genjets.at(idgs.at(idg));
      H1(h_prefix + "_GenJet_pt")->Fill(gjet.p4.pt(), weight);
      H1(h_prefix + "_GenJet_eta")->Fill(gjet.p4.eta(), weight);
      H1(h_prefix + "_GenJet_phi")->Fill(gjet.p4.phi(), weight);

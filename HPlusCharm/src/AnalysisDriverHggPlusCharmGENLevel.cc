@@ -1,16 +1,13 @@
-    
-#include <XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevel.h>
-#include <XPlusCharmAnalysis/Core/interface/Utils.h>
 #include <iostream>
 #include <sstream>
 #include <algorithm>
 #include <numeric>
 #include <cmath>
-#include<TApplication.h>
-#include<TStyle.h>
-#include<TCanvas.h>
 
 #include <Math/GenVector/VectorUtil.h>
+
+#include "XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevel.h"
+#include "XPlusCharmAnalysis/Core/interface/Utils.h"
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const std::string& tfile,
                     const std::string& ttree,
@@ -39,8 +36,8 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
     addTH1D("eventsProcessed", {0, 1});
     addTH1D("hasGoodDiphotonKinOnlyGEN", {0, 1});
     addTH1D("hasCjet", {0, 1});
-  
-    addTH1D("eventsProcessedWeighted",                 utils::linvec(0, 1, 7));
+
+    addTH1D("eventsProcessedWeighted", utils::linvec(0, 1, 7));
 
     // weighted histograms
     int n_pdf_var = 100;
@@ -539,8 +536,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
         }
         
     }  
+
     phIdx.clear();
     cjIdx.clear();
 }
-
-

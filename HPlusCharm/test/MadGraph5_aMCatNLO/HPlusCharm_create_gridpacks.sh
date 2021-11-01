@@ -14,6 +14,8 @@ SAMPLENAMES=(
   HPlusBottom_5FS_M125_13TeV_amcatnlo_pythia8
 
   HPlusCharm_4FS_NoGenCuts_M125_13TeV_amcatnlo_pythia8
+
+  HPlusCharm_4FS_DynScaleEtOver4_M125_13TeV_amcatnloFXFX_pythia8
 )
 
 if [ ! -z "${CMSSW_BASE}" ]; then

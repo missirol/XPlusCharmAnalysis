@@ -44,6 +44,7 @@ protected:
 
   void bookHistos_GenJets(std::string const&);
   void fillHistos_GenJets(std::string const&, std::vector<GenJet> const&, float const);
+  void fillHistos_GenJets(std::string const&, std::vector<GenJet> const&, std::vector<uint> const&, float const);
 
   void bookHistos_RecoJets(std::string const&);
   void fillHistos_RecoJets(std::string const&, std::vector<RecoJet> const&, float const);

@@ -1,5 +1,15 @@
 Description of private MC production campaigns
 
+* `prod_211028.sh`:
+
+  - additional H+c NLO sample in 4FS, with FXFX-merging and dynamic scale (-1 = dynamical_scale_choice; 0.5 = mur_over_ref)
+
+    - other settings otherwise similar to previous production
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211028
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_210924.sh`:
 
   - H+c NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c):

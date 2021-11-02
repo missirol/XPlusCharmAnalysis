@@ -18,8 +18,7 @@ def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[]):
      h0_bc = h0.GetBinContent(binIdx)
      max_syst_diff = -1.
      for systKey in systHistos:
-       syst_diff = abs(h0_bc - systHistos[systPostfix].GetBinContent(binIdx))
-       if syst_diff > max_syst_diff: max_syst_diff = syst_diff
+       max_syst_diff = max(max_syst_diff, abs(h0_bc - systHistos[systKey].GetBinContent(binIdx)))
      h0.SetBinError(binIdx, max_syst_diff)
 
    return h0
@@ -30,11 +29,13 @@ def get_GENHistos(tfilepath, xsecTimesLumi):
 
    sampleHistos = {}
 
+   sampleHistos['GoodDiphoton_norm'] = get_histo_withTheoryUnc(tfile, 'H_gg_eta', [-1])
    sampleHistos['GoodDiphoton_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'H_gg_pt', [10])
    sampleHistos['GoodDiphoton_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'H_gg_eta', [5])
    sampleHistos['GoodDiphoton_nGenJets'] = get_histo_withTheoryUnc(tfile, 'nGENj', [])
    sampleHistos['GoodDiphoton_nCharmGenJets'] = get_histo_withTheoryUnc(tfile, 'nCj', [])
 
+   sampleHistos['GoodDiphotonPlusCharm_norm'] = get_histo_withTheoryUnc(tfile, 'H_c_eta', [-1])
    sampleHistos['GoodDiphotonPlusCharm_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'H_c_pt', [10])
    sampleHistos['GoodDiphotonPlusCharm_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'H_c_eta', [5])
    sampleHistos['GoodDiphotonPlusCharm_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'hst_CJ_pt', [10])
@@ -44,13 +45,13 @@ def get_GENHistos(tfilepath, xsecTimesLumi):
    h_normFactors = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
 
    # 1-bin histogram with yields before cuts
-   sampleHistos['NoCuts'] = get_histo_from_rootfile(tfile, 'eventsProcessed')
-   sampleHistos['NoCuts'].Reset()
-   sampleHistos['NoCuts'].SetBinContent(1, h_normFactors.GetBinContent(1))
+   sampleHistos['NoCuts_norm'] = get_histo_from_rootfile(tfile, 'eventsProcessed')
+   sampleHistos['NoCuts_norm'].Reset()
+   sampleHistos['NoCuts_norm'].SetBinContent(1, h_normFactors.GetBinContent(1))
    norm_err = -1.
    for binIdx in range(2, h_normFactors.GetNbinsX()+1):
-     norm_err = max(norm_err, abs(sampleHistos['NoCuts'].GetBinContent(1) - h_normFactors.GetBinContent(binIdx)))
-   sampleHistos['NoCuts'].SetBinError(1, norm_err)
+     norm_err = max(norm_err, abs(sampleHistos['NoCuts_norm'].GetBinContent(1) - h_normFactors.GetBinContent(binIdx)))
+   sampleHistos['NoCuts_norm'].SetBinError(1, norm_err)
 
    # conversion factor: MC-events -> expected events in Data
    yieldFactor = xsecTimesLumi / h_normFactors.GetBinContent(1)
@@ -121,20 +122,20 @@ if __name__ == '__main__':
 #     '4FS_ScaleDynam_FXFX',
      '4FS_ScaleDynam_FXFX_v2',
    ]:
-     NoCuts_err = ctypes.c_double(0.)
-     NoCuts_val = histos[mcLabel]['NoCuts'].IntegralAndError(0, -1, NoCuts_err)
+     NoCuts_val = histos[mcLabel]['NoCuts_norm'].GetBinContent(1)
+     NoCuts_err = histos[mcLabel]['NoCuts_norm'].GetBinError(1)
 
-     GoodDiphoton_err = ctypes.c_double(0.)
-     GoodDiphoton_val = histos[mcLabel]['GoodDiphoton_HiggsEta'].IntegralAndError(0, -1, GoodDiphoton_err)
+     GoodDiphoton_val = histos[mcLabel]['GoodDiphoton_norm'].GetBinContent(1)
+     GoodDiphoton_err = histos[mcLabel]['GoodDiphoton_norm'].GetBinError(1)
 
-     GoodDiphotonPlusCharm_err = ctypes.c_double(0.)
-     GoodDiphotonPlusCharm_val = histos[mcLabel]['GoodDiphotonPlusCharm_HiggsEta'].IntegralAndError(0, -1, GoodDiphotonPlusCharm_err)
+     GoodDiphotonPlusCharm_val = histos[mcLabel]['GoodDiphotonPlusCharm_norm'].GetBinContent(1)
+     GoodDiphotonPlusCharm_err = histos[mcLabel]['GoodDiphotonPlusCharm_norm'].GetBinError(1)
 
      print ' {:25} | {: >6.1f} +/- {: >6.1f} | {: >6.2f} +/- {: >6.2f} | {: >6.2f} +/- {: >6.2f}'.format(
        legendDict[mcLabel],
-       NoCuts_val, NoCuts_err.value,
-       GoodDiphoton_val, GoodDiphoton_err.value,
-       GoodDiphotonPlusCharm_val, GoodDiphotonPlusCharm_err.value,
+       NoCuts_val, NoCuts_err,
+       GoodDiphoton_val, GoodDiphoton_err,
+       GoodDiphotonPlusCharm_val, GoodDiphotonPlusCharm_err,
      )
    print '-'*90
 
@@ -157,15 +158,15 @@ if __name__ == '__main__':
        histos[mcLabel][histoKey].SetStats(0)
 
    plotKeyDict = {
-     'GoodDiphoton_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 1600]),
-     'GoodDiphoton_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 550]),
-     'GoodDiphoton_nGenJets': (';Number of GEN Jets;Events', [0, 0.001, 10, 2500]),
-     'GoodDiphoton_nCharmGenJets': (';Number of GEN Charm Jets;Events', [0, 0.001, 10, 6500]),
+     'GoodDiphoton_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 3.5]),
+     'GoodDiphoton_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 1.5]),
+     'GoodDiphoton_nGenJets': (';Number of GEN Jets;Events', [0, 0.001, 10, 7]),
+     'GoodDiphoton_nCharmGenJets': (';Number of GEN Charm Jets;Events', [0, 0.001, 10, 15]),
 
-     'GoodDiphotonPlusCharm_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 150]),
-     'GoodDiphotonPlusCharm_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 150]),
-     'GoodDiphotonPlusCharm_CharmGenJetPt': (';Charm GenJet p_{T} [GeV];Events', [0, 0.001, 200, 250]),
-     'GoodDiphotonPlusCharm_CharmGenJetEta': (';Charm GenJet #eta;Events', [-6, 0.001, 6, 150]),
+     'GoodDiphotonPlusCharm_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 0.4]),
+     'GoodDiphotonPlusCharm_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 0.4]),
+     'GoodDiphotonPlusCharm_CharmGenJetPt': (';Charm GenJet p_{T} [GeV];Events', [0, 0.001, 200, 0.6]),
+     'GoodDiphotonPlusCharm_CharmGenJetEta': (';Charm GenJet #eta;Events', [-6, 0.001, 6, 0.4]),
    }
 
    plotTypeDict = {
@@ -239,7 +240,7 @@ if __name__ == '__main__':
 
          canvas.SetLogx(0)
          canvas.SetLogy(1)
-         h0.GetYaxis().SetRangeUser(0.5, 5.*plotRanges[3])
+         h0.GetYaxis().SetRangeUser(0.01, 5.*plotRanges[3])
          for _tmpExt in EXTS:
            canvas.SaveAs(OUT_DIR+'/'+plotKey+'_'+plotType+'_logY.'+_tmpExt)
 

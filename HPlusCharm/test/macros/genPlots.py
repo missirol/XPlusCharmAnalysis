@@ -23,7 +23,7 @@ def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[]):
 
    return h0
 
-def get_GENHistos(tfilepath, xsecTimesLumi):
+def get_GENHistos(tfilepath, xsecTimesLumi, normToOne=False):
 
    tfile = ROOT.TFile.Open(tfilepath)
 
@@ -60,6 +60,10 @@ def get_GENHistos(tfilepath, xsecTimesLumi):
    for _tmp in sampleHistos:
      sampleHistos[_tmp].Scale(yieldFactor)
 
+   if normToOne:
+     for _tmp in sampleHistos:
+       sampleHistos[_tmp].Scale(1./sampleHistos[_tmp].Integral(0,-1))
+
    # close input file
    tfile.Close()
 
@@ -82,6 +86,8 @@ if __name__ == '__main__':
 
    LUMI = 1e5 # 100/fb
 
+   NORM_TO_ONE = True
+
    histos = {}
    for (mcLabel, mcXSec) in [
      ('3FS_ScaleDynam'        , 5.054e-02), # +- 3.279e-04 pb
@@ -92,7 +98,7 @@ if __name__ == '__main__':
      ('4FS_ScaleFixed_FXFX'   , 8.797e-02), # +- 2.732e-04 pb
      ('4FS_ScaleFixed'        , 7.988e-02), # +- 1.066e-04 pb
    ]:
-     histos[mcLabel] = get_GENHistos(INPUT_DIR+'/hc_'+mcLabel+'_hggPlusCharmGENLevel.root', mcXSec * BR * LUMI)
+     histos[mcLabel] = get_GENHistos(INPUT_DIR+'/hc_'+mcLabel+'_hggPlusCharmGENLevel.root', mcXSec * BR * LUMI, normToOne=NORM_TO_ONE)
 
    OUT_DIR = 'tmptmptmp'
    MKDIRP(OUT_DIR)
@@ -157,17 +163,29 @@ if __name__ == '__main__':
        histos[mcLabel][histoKey].SetFillColor(color2)
        histos[mcLabel][histoKey].SetStats(0)
 
-   plotKeyDict = {
-     'GoodDiphoton_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 3.5]),
-     'GoodDiphoton_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 1.5]),
-     'GoodDiphoton_nGenJets': (';Number of GEN Jets;Events', [0, 0.001, 10, 7]),
-     'GoodDiphoton_nCharmGenJets': (';Number of GEN Charm Jets;Events', [0, 0.001, 10, 15]),
+   titleY = 'Fraction of Events' if NORM_TO_ONE else 'Events'
 
-     'GoodDiphotonPlusCharm_HiggsPt': (';GEN Higgs p_{T} [GeV];Events', [0, 0.001, 200, 0.4]),
-     'GoodDiphotonPlusCharm_HiggsEta': (';GEN Higgs #eta;Events', [-6, 0.001, 6, 0.4]),
-     'GoodDiphotonPlusCharm_CharmGenJetPt': (';Charm GenJet p_{T} [GeV];Events', [0, 0.001, 200, 0.6]),
-     'GoodDiphotonPlusCharm_CharmGenJetEta': (';Charm GenJet #eta;Events', [-6, 0.001, 6, 0.4]),
+   plotKeyDict = {
+     'GoodDiphoton_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 3.5]],
+     'GoodDiphoton_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 1.5]],
+     'GoodDiphoton_nGenJets': [';Number of GEN Jets;'+titleY, [0, 0.001, 10, 7]],
+     'GoodDiphoton_nCharmGenJets': [';Number of GEN Charm Jets;'+titleY, [0, 0.001, 10, 15]],
+
+     'GoodDiphotonPlusCharm_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.4]],
+     'GoodDiphotonPlusCharm_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 0.4]],
+     'GoodDiphotonPlusCharm_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.6]],
+     'GoodDiphotonPlusCharm_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001, 6, 0.4]],
    }
+
+   if NORM_TO_ONE:
+     plotKeyDict['GoodDiphoton_HiggsPt'][1] = [0, 0.001, 200, 0.25]
+     plotKeyDict['GoodDiphoton_HiggsEta'][1] = [-6, 0.001, 6, 0.15]
+     plotKeyDict['GoodDiphoton_nGenJets'][1] = [0, 0.001, 10, 0.5]
+     plotKeyDict['GoodDiphoton_nCharmGenJets'][1] = [0, 0.001, 10, 1.3]
+     plotKeyDict['GoodDiphotonPlusCharm_HiggsPt'][1] = [0, 0.001, 200, 0.15]
+     plotKeyDict['GoodDiphotonPlusCharm_HiggsEta'][1] = [-6, 0.001, 6, 0.2]
+     plotKeyDict['GoodDiphotonPlusCharm_CharmGenJetPt'][1] = [0, 0.001, 200, 0.4]
+     plotKeyDict['GoodDiphotonPlusCharm_CharmGenJetEta'][1] = [-6, 0.001, 6, 0.2]
 
    plotTypeDict = {
      '3FS': ['3FS_ScaleDynam', '3FS_ScaleFixed'],
@@ -228,7 +246,7 @@ if __name__ == '__main__':
          label1.SetTextAlign(12)
          label1.Draw('same')
 
-         label2 = get_pavetext(0.6, 0.91, 0.95, 0.99, 0.05, str(int(LUMI/1e3))+' fb^{-1} (13 TeV)')
+         label2 = get_pavetext(0.6, 0.91, 0.95, 0.99, 0.05, str(int(LUMI/1e3))+' fb^{-1} (13 TeV)' if not NORM_TO_ONE else '')
          label2.SetFillColor(0)
          label2.SetTextAlign(32)
          label2.Draw('same')

@@ -7,14 +7,15 @@ UFO_FILEPATH="${INI_DIR}"/loop_sm_MSbar_yb_yc.tar.gz
 GENPROD_DIR="${INI_DIR}"/genproductions
 
 SAMPLENAMES=(
-  HPlusCharm_3FS_M125_13TeV_amcatnlo_pythia8
-  HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8
+#  HPlusCharm_3FS_M125_13TeV_amcatnlo_pythia8
+#  HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8
+#
+#  HPlusBottom_4FS_M125_13TeV_amcatnlo_pythia8
+#  HPlusBottom_5FS_M125_13TeV_amcatnlo_pythia8
+#
+#  HPlusCharm_4FS_NoGenCuts_M125_13TeV_amcatnlo_pythia8
 
-  HPlusBottom_4FS_M125_13TeV_amcatnlo_pythia8
-  HPlusBottom_5FS_M125_13TeV_amcatnlo_pythia8
-
-  HPlusCharm_4FS_NoGenCuts_M125_13TeV_amcatnlo_pythia8
-
+  HPlusCharm_3FS_DynScaleEtOver4_M125_13TeV_amcatnlo_pythia8
   HPlusCharm_4FS_DynScaleEtOver4_M125_13TeV_amcatnloFXFX_pythia8
 )
 

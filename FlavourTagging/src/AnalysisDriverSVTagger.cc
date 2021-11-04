@@ -230,7 +230,7 @@ void AnalysisDriverSVTagger::fillHistos_RecoJets(std::string const& h_prefix,
 }
 
 void AnalysisDriverSVTagger::bookHistos_SVs(std::string const& h_prefix) {
-  addTH1D(h_prefix + "_SV_n", linvec(-10, 1, 20));
+  addTH1D(h_prefix + "_SV_n", linvec(0,0.1,50));
   addTH1D(h_prefix + "_SV_pt", linvec(0, 5, 48));
   addTH1D(h_prefix + "_SV_pt_num", linvec(0, 5, 48));
   addTH1D(h_prefix + "_SV_eta", linvec(-3, 0.1, 60));
@@ -240,8 +240,8 @@ void AnalysisDriverSVTagger::bookHistos_SVs(std::string const& h_prefix) {
   addTH1D(h_prefix + "_SV_mass", linvec(0,0.1,65));
   addTH1D(h_prefix + "_SV_mass_num", linvec(0, 5, 30));
   addTH1D(h_prefix + "_SV_dxy", linvec(0,0.1 ,50));
-  addTH1D(h_prefix + "_SV_dxySig", linvec(0,1,30));
-  addTH1D(h_prefix + "_SV_pAngle", linvec(-10,0.10,1000));
+  addTH1D(h_prefix + "_SV_dxySig", linvec(0,1,100));
+  addTH1D(h_prefix + "_SV_pAngle", linvec(-1,0.002,2000));
   addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20));
 }
 
@@ -256,7 +256,7 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_mass")->Fill(sv.p4.mass(), weight); 
     H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight); 
     H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
-    H1(h_prefix + "_SV_pAngle")->Fill(sv.pAngle, weight);
+    H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
     H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
   }   
 }
@@ -275,10 +275,10 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_mass")->Fill(sv.p4.mass(), weight);
     H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight);
     H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
-    H1(h_prefix + "_SV_pAngle")->Fill(sv.pAngle, weight);
+    H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
     H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
 
-    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dxySig>4)&&(sv.pAngle>0.98)&&(sv.ntracks>=3)){
+    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dxySig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ntracks>=3)){
 	H1(h_prefix + "_SV_pt_num")->Fill(sv.p4.pt(), weight);
 	H1(h_prefix + "_SV_eta_num")->Fill(sv.p4.eta(), weight);
 	H1(h_prefix + "_SV_phi_num")->Fill(sv.p4.phi(), weight);
@@ -358,7 +358,6 @@ std::vector<AnalysisDriverSVTagger::SV> AnalysisDriverSVTagger::getSVs(float con
   auto const* SV_dxySig = array_ptr<float>("SV_dxySig", true);
   auto const* SV_pAngle = array_ptr<float>("SV_pAngle", true);
   auto const* SV_ntracks = array_ptr<unsigned char>("SV_ntracks", true);
- 
 
   std::vector<SV> recoSVs;
   recoSVs.reserve(nSV);

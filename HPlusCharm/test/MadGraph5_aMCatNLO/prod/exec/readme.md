@@ -1,5 +1,13 @@
 Description of private MC production campaigns
 
+* `prod_211105.sh`:
+
+  - H+c MC samples for 3FS and 4FS-FXFX with fixed mu_R/F (=(mh+2mc)/4) and PS-ref scale fixed manually to (mh+2mc)/4
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211105
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_211103.sh`:
 
   - H+c MC samples for 3FS and 4FS-FXFX using `shower_scale_factor = 0.5` and mu_R/F=H_T/4 (-1 = dynamical_scale_choice; 0.5 = mur_over_ref)

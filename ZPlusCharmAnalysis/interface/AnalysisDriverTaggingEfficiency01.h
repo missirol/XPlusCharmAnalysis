@@ -30,6 +30,7 @@ protected:
   // ### paper requirements ###
   bool is_MC_analysis_;
   bool with_pileup_reweighting_;
+  bool with_c_tag_weights_;
   float muon_iso_tightness_;
   float muon_pt_leading_;
   float muon_pt_subleading_;
@@ -53,6 +54,7 @@ protected:
   float DeepFlav_b_tag_cut_;
   float DeepFlav_CvsL_c_tag_cut_;
   float DeepFlav_CvsB_c_tag_cut_;
+  size_t c_tag_working_point_;
 
   void Fill_tagging_efficiency_histo(const std::string& histo_key,
                                      const size_t jet_index,

@@ -56,6 +56,7 @@ protected:
   // ### paper requirements ###
   bool is_MC_analysis_;
   bool with_pileup_reweighting_;
+  bool with_c_tag_weights_;
   float muon_iso_tightness_;
   float muon_pt_leading_;
   float muon_pt_subleading_;
@@ -71,6 +72,7 @@ protected:
   float jet_pt_cut_;
   float jet_eta_cut_;
   float deltaR_cut_;
+  float jet_SV_deltaR_cut_;
   float genjet_pt_cut_;
   float genjet_eta_cut_;
   float DeepCSV_b_tag_cut_;
@@ -79,6 +81,7 @@ protected:
   float DeepFlav_b_tag_cut_;
   float DeepFlav_CvsL_c_tag_cut_;
   float DeepFlav_CvsB_c_tag_cut_;
+  size_t c_tag_working_point_;
 
   void printMuons(const std::string&, const float muonPtMin = -1.);
 
@@ -148,6 +151,7 @@ protected:
   std::string Get_true_hadron_flavour(const size_t jet_Idx);
 
   size_t Get_leading_jet(const std::vector<size_t>& Jet_indices);
+  std::vector<size_t> Match_SV_to_jet(const size_t jet_Idx, const float jet_SV_deltaR_cut);
 
   void fill_discriminator_histograms(const std::string& prefix,
                                      const float CSV_CvsB,
@@ -160,6 +164,7 @@ protected:
                            const std::string& prefix, 
                            const std::vector<size_t>& Jet_indices,
                            const double weight,
+                           const float jet_SV_deltaR_cut,
                            const float DeepCSV_b_tag_cut,
                            const float DeepCSV_CvsL_c_tag_cut,
                            const float DeepCSV_CvsB_c_tag_cut,
@@ -186,6 +191,7 @@ protected:
                       const float jet_pt_cut,
                       const float jet_eta_cut,
                       const float deltaR_cut,
+                      const float jet_SV_deltaR_cut,
                       const float genjet_pt_cut,
                       const float genjet_eta_cut,
                       const float DeepCSV_b_tag_cut,

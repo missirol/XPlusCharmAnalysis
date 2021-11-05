@@ -50,40 +50,76 @@ void AnalysisDriverZPlusCharm01::init() {
   addTH1D("eventsProcessed", {0, 1});
   addTH1D("eventsProcessed_genweighted", {0, 1});
   //
-  muonPt_min_ = 20.;
+  //muonPt_min_ = 20.;
+
+
+  // add histograms to store the config
+  addTH1D("config_is_MC_analysis"         , {0,1});
+  addTH1D("config_with_pileup_reweighting", {0,1});
+  addTH1D("config_with_c_tag_weights"     , {0,1});
+  addTH1D("config_muon_iso_tightness"     , {0,1});
+  addTH1D("config_muon_pt_leading"        , {0,1});
+  addTH1D("config_muon_pt_subleading"     , {0,1});
+  addTH1D("config_muon_eta"               , {0,1});
+  addTH1D("config_muon_Z_margin"          , {0,1});
+  addTH1D("config_elec_iso_tightness"     , {0,1});
+  addTH1D("config_elec_pt_leading"        , {0,1});
+  addTH1D("config_elec_pt_subleading"     , {0,1});
+  addTH1D("config_elec_eta"               , {0,1});
+  addTH1D("config_elec_Z_margin"          , {0,1});
+  addTH1D("config_least_jet_Id"           , {0,1});
+  addTH1D("config_least_jet_puId"         , {0,1});
+  addTH1D("config_jet_pt_cut"             , {0,1});
+  addTH1D("config_jet_eta_cut"            , {0,1});
+  addTH1D("config_deltaR_cut"             , {0,1});
+  addTH1D("config_jet_SV_deltaR_cut"      , {0,1});
+  addTH1D("config_genjet_pt_cut"          , {0,1});
+  addTH1D("config_genjet_eta_cut"         , {0,1});
+  addTH1D("config_DeepCSV_b_tag_cut"      , {0,1});
+  addTH1D("config_DeepCSV_CvsL_c_tag_cut" , {0,1});
+  addTH1D("config_DeepCSV_CvsB_c_tag_cut" , {0,1});
+  addTH1D("config_DeepFlav_b_tag_cut"     , {0,1});
+  addTH1D("config_DeepFlav_CvsL_c_tag_cut", {0,1});
+  addTH1D("config_DeepFlav_CvsB_c_tag_cut", {0,1});
+  addTH1D("config_c_tag_working_point"    , {0,1}); // 0: loose, 1: medium, 2: tight, 3: reshaping
+
   // ----- read the config file and set constants ----- //
   std::map<std::string, std::string> config_map = read_config();
 
   // ----- paper requirements ----- //
   std::istringstream(config_map["is_MC_analysis_"]) >> std::boolalpha >> is_MC_analysis_;
   std::istringstream(config_map["with_pileup_reweighting_"]) >> std::boolalpha >> with_pileup_reweighting_;
-  muon_iso_tightness_ = std::stof(config_map["muon_iso_tightness_"]);
-  muon_pt_leading_ = std::stof(config_map["muon_pt_leading_"]);
-  muon_pt_subleading_ = std::stof(config_map["muon_pt_subleading_"]);
-  muon_eta_ = std::stof(config_map["muon_eta_"]);
-  muon_Z_margin_ = std::stof(config_map["muon_Z_margin_"]);
-  elec_iso_tightness_ = std::stof(config_map["elec_iso_tightness_"]);
-  elec_pt_leading_ = std::stof(config_map["elec_pt_leading_"]);
-  elec_pt_subleading_ = std::stof(config_map["elec_pt_subleading_"]);
-  elec_eta_ = std::stof(config_map["elec_eta_"]);
-  elec_Z_margin_ = std::stof(config_map["elec_Z_margin_"]);
-  least_jet_Id_ = std::stoi(config_map["least_jet_Id_"]); // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
-  least_jet_puId_ = std::stoi(config_map["least_jet_puId_"]); // 0=nothing, 4=loose, 6=medium, 7=tight
-  jet_pt_cut_ = std::stof(config_map["jet_pt_cut_"]); // in Z+c papar at 30GeV
-  jet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
-  deltaR_cut_ = std::stof(config_map["deltaR_cut_"]);
-  genjet_pt_cut_ = std::stof(config_map["genjet_pt_cut_"]);
-  genjet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
+  std::istringstream(config_map["with_c_tag_weights_"]) >> std::boolalpha >> with_c_tag_weights_;
+  muon_iso_tightness_      = std::stof(config_map["muon_iso_tightness_"     ]);
+  muon_pt_leading_         = std::stof(config_map["muon_pt_leading_"        ]);
+  muon_pt_subleading_      = std::stof(config_map["muon_pt_subleading_"     ]);
+  muon_eta_                = std::stof(config_map["muon_eta_"               ]);
+  muon_Z_margin_           = std::stof(config_map["muon_Z_margin_"          ]);
+  elec_iso_tightness_      = std::stof(config_map["elec_iso_tightness_"     ]);
+  elec_pt_leading_         = std::stof(config_map["elec_pt_leading_"        ]);
+  elec_pt_subleading_      = std::stof(config_map["elec_pt_subleading_"     ]);
+  elec_eta_                = std::stof(config_map["elec_eta_"               ]);
+  elec_Z_margin_           = std::stof(config_map["elec_Z_margin_"          ]);
+  least_jet_Id_            = std::stoi(config_map["least_jet_Id_"           ]); // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
+  least_jet_puId_          = std::stoi(config_map["least_jet_puId_"         ]); // 0=nothing, 4=loose, 6=medium, 7=tight
+  jet_pt_cut_              = std::stof(config_map["jet_pt_cut_"             ]); // in Z+c papar at 30GeV
+  jet_eta_cut_             = std::stof(config_map["jet_eta_cut_"            ]);
+  deltaR_cut_              = std::stof(config_map["deltaR_cut_"             ]);
+  jet_SV_deltaR_cut_       = std::stof(config_map["jet_SV_deltaR_cut_"      ]);
+  genjet_pt_cut_           = std::stof(config_map["genjet_pt_cut_"          ]);
+  genjet_eta_cut_          = std::stof(config_map["jet_eta_cut_"            ]);
   DeepCSV_b_tag_cut_       = std::stof(config_map["DeepCSV_b_tag_cut_"      ]);
   DeepCSV_CvsL_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsL_c_tag_cut_" ]);
   DeepCSV_CvsB_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsB_c_tag_cut_" ]);
   DeepFlav_b_tag_cut_      = std::stof(config_map["DeepFlav_b_tag_cut_"     ]);
   DeepFlav_CvsL_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsL_c_tag_cut_"]);
   DeepFlav_CvsB_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsB_c_tag_cut_"]);
+  c_tag_working_point_     = std::stof(config_map["c_tag_working_point_"    ]); // 0: loose, 1: medium, 2: tight, 3: reshaping
       
   oss << "------ paper analysis requirements applied: ------" << std::endl;
   oss << "is_MC_analysis_          = " << std::boolalpha << is_MC_analysis_ << std::endl;
   oss << "with_pileup_reweighting_ = " << std::boolalpha << with_pileup_reweighting_ << std::endl;
+  oss << "with_c_tag_weights_      = " << std::boolalpha << with_c_tag_weights_ << std::endl;
   oss << "muon_iso_tightness_      = " << muon_iso_tightness_      << std::endl;
   oss << "muon_pt_leading_         = " << muon_pt_leading_         << std::endl;
   oss << "muon_pt_subleading_      = " << muon_pt_subleading_      << std::endl;
@@ -99,6 +135,7 @@ void AnalysisDriverZPlusCharm01::init() {
   oss << "jet_pt_cut_              = " << jet_pt_cut_              << std::endl;
   oss << "jet_eta_cut_             = " << jet_eta_cut_             << std::endl;
   oss << "deltaR_cut_              = " << deltaR_cut_              << std::endl;
+  oss << "jet_SV_deltaR_cut        = " << jet_SV_deltaR_cut_       << std::endl;
   oss << "genjet_pt_cut_           = " << genjet_pt_cut_           << std::endl;
   oss << "genjet_eta_cut_          = " << genjet_eta_cut_          << std::endl;
   oss << "DeepCSV_b_tag_cut_       = " << DeepCSV_b_tag_cut_       << std::endl; 
@@ -107,7 +144,38 @@ void AnalysisDriverZPlusCharm01::init() {
   oss << "DeepFlav_b_tag_cut_      = " << DeepFlav_b_tag_cut_      << std::endl; 
   oss << "DeepFlav_CvsL_c_tag_cut_ = " << DeepFlav_CvsL_c_tag_cut_ << std::endl; 
   oss << "DeepFlav_CvsB_c_tag_cut_ = " << DeepFlav_CvsB_c_tag_cut_ << std::endl; 
+  oss << "c_tag_working_point_     = " << c_tag_working_point_     << std::endl; // 0: loose, 1: medium, 2: tight, 3: reshaping
   oss << "--------------------------------------------------" << std::endl;
+
+  // fill config histograms 
+  H1("config_is_MC_analysis"         )->Fill(0.5, int(is_MC_analysis_         ));
+  H1("config_with_pileup_reweighting")->Fill(0.5, int(with_pileup_reweighting_));
+  H1("config_with_c_tag_weights"     )->Fill(0.5, int(with_c_tag_weights_     ));
+  H1("config_muon_iso_tightness"     )->Fill(0.5, muon_iso_tightness_          );
+  H1("config_muon_pt_leading"        )->Fill(0.5, muon_pt_leading_             );
+  H1("config_muon_pt_subleading"     )->Fill(0.5, muon_pt_subleading_          );
+  H1("config_muon_eta"               )->Fill(0.5, muon_eta_                    );
+  H1("config_muon_Z_margin"          )->Fill(0.5, muon_Z_margin_               );
+  H1("config_elec_iso_tightness"     )->Fill(0.5, elec_iso_tightness_          );
+  H1("config_elec_pt_leading"        )->Fill(0.5, elec_pt_leading_             );
+  H1("config_elec_pt_subleading"     )->Fill(0.5, elec_pt_subleading_          );
+  H1("config_elec_eta"               )->Fill(0.5, elec_eta_                    );
+  H1("config_elec_Z_margin"          )->Fill(0.5, elec_Z_margin_               );
+  H1("config_least_jet_Id"           )->Fill(0.5, least_jet_Id_                );
+  H1("config_least_jet_puId"         )->Fill(0.5, least_jet_puId_              );
+  H1("config_jet_pt_cut"             )->Fill(0.5, jet_pt_cut_                  );
+  H1("config_jet_eta_cut"            )->Fill(0.5, jet_eta_cut_                 );
+  H1("config_deltaR_cut"             )->Fill(0.5, deltaR_cut_                  );
+  H1("config_jet_SV_deltaR_cut"      )->Fill(0.5, jet_SV_deltaR_cut_           );
+  H1("config_genjet_pt_cut"          )->Fill(0.5, genjet_pt_cut_               );
+  H1("config_genjet_eta_cut"         )->Fill(0.5, genjet_eta_cut_              );
+  H1("config_DeepCSV_b_tag_cut"      )->Fill(0.5, DeepCSV_b_tag_cut_           );
+  H1("config_DeepCSV_CvsL_c_tag_cut" )->Fill(0.5, DeepCSV_CvsL_c_tag_cut_      );
+  H1("config_DeepCSV_CvsB_c_tag_cut" )->Fill(0.5, DeepCSV_CvsB_c_tag_cut_      );
+  H1("config_DeepFlav_b_tag_cut"     )->Fill(0.5, DeepFlav_b_tag_cut_          );
+  H1("config_DeepFlav_CvsL_c_tag_cut")->Fill(0.5, DeepFlav_CvsL_c_tag_cut_     );
+  H1("config_DeepFlav_CvsB_c_tag_cut")->Fill(0.5, DeepFlav_CvsB_c_tag_cut_     );
+  H1("config_c_tag_working_point"    )->Fill(0.5, c_tag_working_point_         ); // 0: loose, 1: medium, 2: tight, 3: reshaping
 
   
   // ----- Weights ------ //
@@ -192,8 +260,15 @@ void AnalysisDriverZPlusCharm01::init() {
     BTagCalibration DeepCSV_calib("DeepCSVc_2016LegacySF_V1", "DeepCSVc_2016LegacySF_V1.csv");
     BTagCalibration DeepFlav_calib("DeepJetc_2016LegacySF_V1", "DeepJetc_2016LegacySF_V1.csv");
 
+    //BTagEntry::OperatingPoint working_point;
+    auto working_point = BTagEntry::OP_TIGHT;
+    if(c_tag_working_point_ == 0) working_point = BTagEntry::OP_LOOSE;
+    else if(c_tag_working_point_ == 1) working_point = BTagEntry::OP_MEDIUM;
+    else if(c_tag_working_point_ == 2) working_point = BTagEntry::OP_TIGHT;
+    else if(c_tag_working_point_ == 3) working_point = BTagEntry::OP_RESHAPING;
+
     DeepCSV_true_c_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -204,7 +279,7 @@ void AnalysisDriverZPlusCharm01::init() {
 
 
     DeepFlav_true_c_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -215,7 +290,7 @@ void AnalysisDriverZPlusCharm01::init() {
 
 
     DeepCSV_true_b_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -224,7 +299,7 @@ void AnalysisDriverZPlusCharm01::init() {
                                 "TnP");              // measurement type
 
     DeepFlav_true_b_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -234,7 +309,7 @@ void AnalysisDriverZPlusCharm01::init() {
 
 
     DeepCSV_true_light_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -243,7 +318,7 @@ void AnalysisDriverZPlusCharm01::init() {
                                 "incl");              // measurement type
 
     DeepFlav_true_light_c_tag_reader_.reset(
-      new BTagCalibrationReader(BTagEntry::OP_TIGHT,  // operating point
+      new BTagCalibrationReader(working_point,  // operating point
                                 "central",            // central sys type
                                 {"up", "down"})       // other sys types
     );
@@ -259,7 +334,11 @@ void AnalysisDriverZPlusCharm01::init() {
 
   // ----- c-tagging ----- //
   addTH1D("Scale_Factors", linspace(0, 2, 101));
+  addTH2D("Scale_Factors_vs_pt" , linspace(0, 2, 101), linspace(0, 500, 101));
+  addTH2D("Scale_Factors_vs_eta", linspace(0, 2, 101), linspace(-1*jet_eta_cut_, jet_eta_cut_, 101));
   addTH1D("C_Tagging_weight", linspace(0, 2, 101));
+  addTH2D("C_Tagging_weight_vs_amount_of_c_tagged_jets", linspace(0, 2, 101), linspace(0, 21, 22));
+  addTH1D("Is_leading_jet_c_tagged", linspace(0,2,3));
   
   addTH1D("All_weights", linspace(-1000000000, 1000000000, 1001));
 
@@ -357,6 +436,8 @@ void AnalysisDriverZPlusCharm01::init() {
           // ----- jet kinematics ----- //
           init_mass_kin_histos(prefix + "jet");
 
+          init_mass_kin_histos(prefix + "SV");
+
           // ----- with true flavour ----- //
           std::vector<std::string> true_flavs = {"true_b",
                                                  "true_c",
@@ -374,6 +455,9 @@ void AnalysisDriverZPlusCharm01::init() {
 
             // ----- jet kinematics ----- //
             init_mass_kin_histos(prefix + true_flav + "_jet");
+
+            init_mass_kin_histos(prefix + true_flav + "_SV");
+
           }
 
           // ----- with tags ----- //
@@ -396,6 +480,9 @@ void AnalysisDriverZPlusCharm01::init() {
 
             // ----- jet kinematics ----- //
             init_mass_kin_histos(prefix + tag + "_jet");
+
+            init_mass_kin_histos(prefix + tag + "_SV");
+
           }
 
           // ----- with true flavour and tags ----- //
@@ -412,6 +499,9 @@ void AnalysisDriverZPlusCharm01::init() {
 
               // ----- jet kinematics ----- //
               init_mass_kin_histos(prefix + true_flav + "_" + tag + "_jet");
+
+              init_mass_kin_histos(prefix + true_flav + "_" + tag + "_SV");
+
             }
           }
         } // endfor(const auto& add_info : add_infos)
@@ -475,6 +565,7 @@ void AnalysisDriverZPlusCharm01::analyze() {
                    jet_pt_cut_,
                    jet_eta_cut_,
                    deltaR_cut_,
+                   jet_SV_deltaR_cut_,
                    genjet_pt_cut_,
                    genjet_eta_cut_,
                    DeepCSV_b_tag_cut_,
@@ -634,6 +725,8 @@ double AnalysisDriverZPlusCharm01::Get_tagging_weight(const std::vector<size_t>&
       }
 
       H1("Scale_Factors")->Fill(scale_factor);
+      H2("Scale_Factors_vs_pt" )->Fill(scale_factor, Jet_pt ->At(jet_idx));
+      H2("Scale_Factors_vs_eta")->Fill(scale_factor, Jet_eta->At(jet_idx));
 
       // tagged propability
       if(std::find(tagged_jet_indices.begin(), tagged_jet_indices.end(), jet_idx) != tagged_jet_indices.end()) {
@@ -836,11 +929,11 @@ std::vector<size_t> AnalysisDriverZPlusCharm01::Jet_cut_flow(const std::string& 
     // muon cleaning
     bool intersec_signal_muon = false;
     if(do_muon_cleaning) {
-      float const leading_signal_muon_eta =     (muon_eta->At(leading_signal_muon_Idx));
+      float const     leading_signal_muon_eta = (muon_eta->At(    leading_signal_muon_Idx));
       float const sub_leading_signal_muon_eta = (muon_eta->At(sub_leading_signal_muon_Idx));    
-      float const leading_signal_muon_phi =     (muon_phi->At(leading_signal_muon_Idx));
+      float const     leading_signal_muon_phi = (muon_phi->At(    leading_signal_muon_Idx));
       float const sub_leading_signal_muon_phi = (muon_phi->At(sub_leading_signal_muon_Idx));    
-      float const leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, leading_signal_muon_eta, leading_signal_muon_phi));
+      float const     leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi,     leading_signal_muon_eta,     leading_signal_muon_phi));
       float const sub_leading_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, sub_leading_signal_muon_eta, sub_leading_signal_muon_phi));
       if(leading_deltaR < deltaR_cut || sub_leading_deltaR < deltaR_cut) {
         intersec_signal_muon = true;
@@ -1079,6 +1172,43 @@ size_t AnalysisDriverZPlusCharm01::Get_leading_jet(const std::vector<size_t>& Je
 }
 
 
+std::vector<size_t> AnalysisDriverZPlusCharm01::Match_SV_to_jet(const size_t jet_Idx, const float jet_SV_deltaR_cut) {
+  auto const* Jet_eta(array_ptr<float>("Jet_eta", true)); 
+  auto const* Jet_phi(array_ptr<float>("Jet_phi", true)); 
+  
+  auto const* SV_eta (array_ptr<float>("SV_eta" , true)); 
+  auto const* SV_phi (array_ptr<float>("SV_phi" , true)); 
+
+  auto const nSV(*value_ptr<uint>("nSV", true));
+
+  float const jet_eta = Jet_eta->At(jet_Idx);
+  float const jet_phi = Jet_phi->At(jet_Idx);
+
+  std::vector<std::pair<size_t,float>> matching_SVs;
+  for(size_t SV_Idx = 0; SV_Idx < nSV; ++SV_Idx) {
+    float const jet_SV_deltaR = sqrt(utils::deltaR2(jet_eta, jet_phi, SV_eta->At(SV_Idx), SV_phi->At(SV_Idx)));
+    if(jet_SV_deltaR < jet_SV_deltaR_cut) {
+        std::pair<size_t,float> tmp_pair(SV_Idx,jet_SV_deltaR);
+        matching_SVs.push_back(tmp_pair);
+    }
+  }
+
+  std::vector<size_t> only_SV_indices;
+
+  if(matching_SVs.empty()) {
+    return only_SV_indices;
+  } else {
+    std::sort(matching_SVs.begin(), // sort secondary vertices for deltaR to the jet, small to large deltaR
+              matching_SVs.end(),
+              []( std::pair<size_t,float> a, std::pair<size_t,float> b) {return std::get<1>(a) < std::get<1>(b);}
+    );
+
+    for(const auto& matching_SV: matching_SVs) {
+      only_SV_indices.push_back(std::get<0>(matching_SV));
+    }
+    return only_SV_indices;
+  }
+}
 
 // ----- Discriminator Histograms ----- //
 void AnalysisDriverZPlusCharm01::fill_discriminator_histograms(const std::string& prefix,
@@ -1101,26 +1231,49 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
                                                      const std::string& prefix,
                                                      const std::vector<size_t>& Jet_indices,
                                                      const double weight,
+                                                     const float jet_SV_deltaR_cut,
                                                      const float DeepCSV_b_tag_cut,
                                                      const float DeepCSV_CvsL_c_tag_cut,
                                                      const float DeepCSV_CvsB_c_tag_cut,
                                                      const float DeepFlav_b_tag_cut,
                                                      const float DeepFlav_CvsL_c_tag_cut,
                                                      const float DeepFlav_CvsB_c_tag_cut) {
-  auto const* Jet_mass    (array_ptr<float>("Jet_mass" , true)); 
-  auto const* Jet_pt      (array_ptr<float>("Jet_pt"   , true)); 
-  auto const* Jet_eta     (array_ptr<float>("Jet_eta"  , true)); 
-  auto const* Jet_phi     (array_ptr<float>("Jet_phi"  , true)); 
+  auto const* Jet_mass(array_ptr<float>("Jet_mass", true)); 
+  auto const* Jet_pt  (array_ptr<float>("Jet_pt"  , true)); 
+  auto const* Jet_eta (array_ptr<float>("Jet_eta" , true)); 
+  auto const* Jet_phi (array_ptr<float>("Jet_phi" , true)); 
+  
+  auto const* SV_mass(array_ptr<float>("SV_mass", true)); 
+  auto const* SV_pt  (array_ptr<float>("SV_pt"  , true)); 
+  auto const* SV_eta (array_ptr<float>("SV_eta" , true)); 
+  auto const* SV_phi (array_ptr<float>("SV_phi" , true)); 
 
-  auto const* Jet_btagDeepB     (array_ptr<float>("Jet_btagDeepB"     , true)); 
-  auto const* Jet_btagDeepC     (array_ptr<float>("Jet_btagDeepC"     , true)); 
-  auto const* Jet_btagDeepFlavB (array_ptr<float>("Jet_btagDeepFlavB" , true)); 
-  auto const* Jet_btagDeepFlavC (array_ptr<float>("Jet_btagDeepFlavC" , true)); 
+  auto const* Jet_btagDeepB    (array_ptr<float>("Jet_btagDeepB"    , true)); 
+  auto const* Jet_btagDeepC    (array_ptr<float>("Jet_btagDeepC"    , true)); 
+  auto const* Jet_btagDeepFlavB(array_ptr<float>("Jet_btagDeepFlavB", true)); 
+  auto const* Jet_btagDeepFlavC(array_ptr<float>("Jet_btagDeepFlavC", true)); 
 
+  
   for( const auto& jet_Idx: Jet_indices) {
+      float sv_mass = -1.0; // put these values out of range if there is no secondary vertex
+      float sv_pt   = -1.0; // put these values out of range if there is no secondary vertex
+      float sv_eta  = -6.0; // put these values out of range if there is no secondary vertex
+      float sv_phi  = -6.0; // put these values out of range if there is no secondary vertex
+    if(!Match_SV_to_jet(jet_Idx, jet_SV_deltaR_cut).empty()) { // set values if there is a matching SV
+      size_t SV_Idx = Match_SV_to_jet(jet_Idx, jet_SV_deltaR_cut)[0]; 
+      sv_mass = SV_mass->At(SV_Idx);
+      sv_pt   = SV_pt  ->At(SV_Idx);
+      sv_eta  = SV_eta ->At(SV_Idx);
+      sv_phi  = SV_phi ->At(SV_Idx);
+    }
+
     fill_mass_kin_histos(prefix + "jet", 
                          weight,
                          Jet_mass->At(jet_Idx), Jet_pt->At(jet_Idx), Jet_eta->At(jet_Idx), Jet_phi ->At(jet_Idx));
+
+    fill_mass_kin_histos(prefix + "SV", 
+                         weight,
+                         sv_mass, sv_pt, sv_eta,sv_phi);
 
     // ----- discriminators ----- //
     double btagDeep_CvsB = DeepCSV_CvsB(Jet_btagDeepC->At(jet_Idx), Jet_btagDeepB->At(jet_Idx));
@@ -1149,12 +1302,26 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
                          Jet_eta ->At(jet_Idx), 
                          Jet_phi ->At(jet_Idx));
 
+    fill_mass_kin_histos(prefix + "DeepCSV_tag_" + jet_tags[0] + "_" + "SV", 
+                         weight,
+                         sv_mass, 
+                         sv_pt  , 
+                         sv_eta , 
+                         sv_phi );
+
     fill_mass_kin_histos(prefix + "DeepFlav_tag_" + jet_tags[1] + "_" + "jet", 
                          weight,
                          Jet_mass->At(jet_Idx), 
                          Jet_pt  ->At(jet_Idx), 
                          Jet_eta ->At(jet_Idx), 
                          Jet_phi ->At(jet_Idx));
+
+    fill_mass_kin_histos(prefix + "DeepFlav_tag_" + jet_tags[1] + "_" + "SV", 
+                         weight,
+                         sv_mass, 
+                         sv_pt  , 
+                         sv_eta , 
+                         sv_phi );
 
     // ----- MC jet hadron flavour ----- //        
     if(is_MC_analysis) {
@@ -1172,6 +1339,13 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
                            Jet_eta ->At(jet_Idx), 
                            Jet_phi ->At(jet_Idx));
 
+      fill_mass_kin_histos(prefix + true_hadr_flav + "_" + "SV", 
+                           weight,
+                           sv_mass, 
+                           sv_pt  , 
+                           sv_eta , 
+                           sv_phi );
+
       // ----- fill histos for hadron flavour and tagging ----- //
       fill_discriminator_histograms(prefix + true_hadr_flav + "_" + "DeepCSV_tag" + "_" + jet_tags[0] + "_" + "jet", 
                                     btagDeep_CvsB, btagDeep_CvsL, 
@@ -1185,6 +1359,13 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
                            Jet_eta ->At(jet_Idx), 
                            Jet_phi ->At(jet_Idx));
 
+      fill_mass_kin_histos(prefix + true_hadr_flav + "_" + "DeepCSV_tag" + "_"  + jet_tags[0] + "_" + "SV", 
+                           weight,
+                           sv_mass, 
+                           sv_pt  , 
+                           sv_eta , 
+                           sv_phi );
+
       fill_discriminator_histograms(prefix + true_hadr_flav + "_" + "DeepFlav_tag" + "_" + jet_tags[1] + "_" + "jet", 
                                     btagDeep_CvsB, btagDeep_CvsL, 
                                     btagDeepFlav_CvsB, btagDeepFlav_CvsL,
@@ -1196,6 +1377,13 @@ void AnalysisDriverZPlusCharm01::Fill_Jet_histograms(const bool is_MC_analysis,
                            Jet_pt  ->At(jet_Idx), 
                            Jet_eta ->At(jet_Idx), 
                            Jet_phi ->At(jet_Idx));
+
+      fill_mass_kin_histos(prefix + true_hadr_flav + "_" + "DeepFlav_tag" + "_"  + jet_tags[1] + "_" + "SV", 
+                           weight,
+                           sv_mass, 
+                           sv_pt  , 
+                           sv_eta , 
+                           sv_phi );
     }
   }
 }
@@ -1225,6 +1413,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                                           const float jet_pt_cut,
                                           const float jet_eta_cut,
                                           const float deltaR_cut,
+                                          const float jet_SV_deltaR_cut,
                                           const float genjet_pt_cut,
                                           const float genjet_eta_cut,
                                           const float DeepCSV_b_tag_cut,
@@ -1346,6 +1535,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                           bos_flav_ch + "after_jet_cuts" + "_",
                           Good_Jets,
                           weight,
+                          jet_SV_deltaR_cut,
                           DeepCSV_b_tag_cut,
                           DeepCSV_CvsL_c_tag_cut,
                           DeepCSV_CvsB_c_tag_cut,
@@ -1359,6 +1549,7 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                           bos_flav_ch + "leading_jet" + "_",
                           leading_jet_Idx,
                           weight,
+                          jet_SV_deltaR_cut,
                           DeepCSV_b_tag_cut,
                           DeepCSV_CvsL_c_tag_cut,
                           DeepCSV_CvsB_c_tag_cut,
@@ -1382,14 +1573,18 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
       if(good_c_tagged_jets.size() > 0){
 
 
-        double c_tagging_weight = Get_tagging_weight(Good_Jets, good_c_tagged_jets,// DeepFlav_c_tag_reader_,
-                                                     th2_c_tagging_true_light_efficiency_mapping_DeepFlav_,
-                                                     th2_c_tagging_true_c_efficiency_mapping_DeepFlav_,
-                                                     th2_c_tagging_true_b_efficiency_mapping_DeepFlav_
-                                                     );
+        double c_tagging_weight = 1;
+        if(with_c_tag_weights_ == true){
+          c_tagging_weight = Get_tagging_weight(Good_Jets, good_c_tagged_jets,// DeepFlav_c_tag_reader_,
+                                                th2_c_tagging_true_light_efficiency_mapping_DeepFlav_,
+                                                th2_c_tagging_true_c_efficiency_mapping_DeepFlav_,
+                                                th2_c_tagging_true_b_efficiency_mapping_DeepFlav_
+                                                );
+        }
         //std::cout << "c_tagging_weight: " << c_tagging_weight << std::endl;
         //std::cout << "weight*c_tagging_weight: " << weight*c_tagging_weight << std::endl;
         H1("C_Tagging_weight")->Fill(c_tagging_weight);
+        H2("C_Tagging_weight_vs_amount_of_c_tagged_jets")->Fill(c_tagging_weight, good_c_tagged_jets.size());
         H1("All_weights")->Fill(weight*c_tagging_weight);
 
         H1(bos_flav_ch + "c_tagged_jets" + "_" + "jet_amount_per_event")->Fill(good_c_tagged_jets.size(), weight*c_tagging_weight);
@@ -1397,8 +1592,9 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
         // ----- fill c-tagged jet histograms ----- //
         Fill_Jet_histograms(is_MC_analysis, 
                             bos_flav_ch + "c_tagged_jets" + "_",
-                            leading_jet_Idx,
+                            good_c_tagged_jets,
                             weight*c_tagging_weight,
+                            jet_SV_deltaR_cut,
                             DeepCSV_b_tag_cut,
                             DeepCSV_CvsL_c_tag_cut,
                             DeepCSV_CvsB_c_tag_cut,
@@ -1406,12 +1602,19 @@ void AnalysisDriverZPlusCharm01::paper_analysis(const bool  is_MC_analysis,
                             DeepFlav_CvsL_c_tag_cut,
                             DeepFlav_CvsB_c_tag_cut);
         
-        // ----- fill leading c-tagged jet histograms //
+        // ----- fill leading c-tagged jet histograms ----- //
         std::vector<size_t> leading_c_tagged_jet_Idx = {Get_leading_jet(good_c_tagged_jets)};
+        if(leading_jet_Idx == leading_c_tagged_jet_Idx) {
+          H1("Is_leading_jet_c_tagged")->Fill(1.5, weight*c_tagging_weight);
+        } else {
+          H1("Is_leading_jet_c_tagged")->Fill(0.5, weight*c_tagging_weight);
+        }
+
         Fill_Jet_histograms(is_MC_analysis, 
                             bos_flav_ch + "leading_c_tagged_jet" + "_",
-                            leading_jet_Idx,
+                            leading_c_tagged_jet_Idx,
                             weight*c_tagging_weight,
+                            jet_SV_deltaR_cut,
                             DeepCSV_b_tag_cut,
                             DeepCSV_CvsL_c_tag_cut,
                             DeepCSV_CvsB_c_tag_cut,

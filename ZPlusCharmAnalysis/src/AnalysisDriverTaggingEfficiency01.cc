@@ -43,40 +43,74 @@ void AnalysisDriverTaggingEfficiency01::init() {
   addTH1D("eventsProcessed", {0, 1});
   addTH1D("eventsProcessed_genweighted", {0, 1});
   //
-  muonPt_min_ = 20.;
+  //muonPt_min_ = 20.;
+
+
+  // add histograms to store the config
+  addTH1D("config_is_MC_analysis"         , {0,1});
+  addTH1D("config_with_pileup_reweighting", {0,1});
+  addTH1D("config_with_c_tag_weights"     , {0,1});
+  addTH1D("config_muon_iso_tightness"     , {0,1});
+  addTH1D("config_muon_pt_leading"        , {0,1});
+  addTH1D("config_muon_pt_subleading"     , {0,1});
+  addTH1D("config_muon_eta"               , {0,1});
+  addTH1D("config_muon_Z_margin"          , {0,1});
+  addTH1D("config_elec_iso_tightness"     , {0,1});
+  addTH1D("config_elec_pt_leading"        , {0,1});
+  addTH1D("config_elec_pt_subleading"     , {0,1});
+  addTH1D("config_elec_eta"               , {0,1});
+  addTH1D("config_elec_Z_margin"          , {0,1});
+  addTH1D("config_least_jet_Id"           , {0,1});
+  addTH1D("config_least_jet_puId"         , {0,1});
+  addTH1D("config_jet_pt_cut"             , {0,1});
+  addTH1D("config_jet_eta_cut"            , {0,1});
+  addTH1D("config_deltaR_cut"             , {0,1});
+  addTH1D("config_genjet_pt_cut"          , {0,1});
+  addTH1D("config_genjet_eta_cut"         , {0,1});
+  addTH1D("config_DeepCSV_b_tag_cut"      , {0,1});
+  addTH1D("config_DeepCSV_CvsL_c_tag_cut" , {0,1});
+  addTH1D("config_DeepCSV_CvsB_c_tag_cut" , {0,1});
+  addTH1D("config_DeepFlav_b_tag_cut"     , {0,1});
+  addTH1D("config_DeepFlav_CvsL_c_tag_cut", {0,1});
+  addTH1D("config_DeepFlav_CvsB_c_tag_cut", {0,1});
+  addTH1D("config_c_tag_working_point"    , {0,1}); // 0: loose, 1: medium, 2: tight, 3: reshaping
+
   // ----- read the config file and set constants ----- //
   std::map<std::string, std::string> config_map = AnalysisDriverZPlusCharm01::read_config();
 
   // ----- paper requirements ----- //
   std::istringstream(config_map["is_MC_analysis_"]) >> std::boolalpha >> is_MC_analysis_;
   std::istringstream(config_map["with_pileup_reweighting_"]) >> std::boolalpha >> with_pileup_reweighting_;
-  muon_iso_tightness_ = std::stof(config_map["muon_iso_tightness_"]);
-  muon_pt_leading_ = std::stof(config_map["muon_pt_leading_"]);
-  muon_pt_subleading_ = std::stof(config_map["muon_pt_subleading_"]);
-  muon_eta_ = std::stof(config_map["muon_eta_"]);
-  muon_Z_margin_ = std::stof(config_map["muon_Z_margin_"]);
-  elec_iso_tightness_ = std::stof(config_map["elec_iso_tightness_"]);
-  elec_pt_leading_ = std::stof(config_map["elec_pt_leading_"]);
-  elec_pt_subleading_ = std::stof(config_map["elec_pt_subleading_"]);
-  elec_eta_ = std::stof(config_map["elec_eta_"]);
-  elec_Z_margin_ = std::stof(config_map["elec_Z_margin_"]);
-  least_jet_Id_ = std::stoi(config_map["least_jet_Id_"]); // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
-  least_jet_puId_ = std::stoi(config_map["least_jet_puId_"]); // 0=nothing, 4=loose, 6=medium, 7=tight
-  jet_pt_cut_ = std::stof(config_map["jet_pt_cut_"]); // in Z+c papar at 30GeV
-  jet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
-  deltaR_cut_ = std::stof(config_map["deltaR_cut_"]);
-  genjet_pt_cut_ = std::stof(config_map["genjet_pt_cut_"]);
-  genjet_eta_cut_ = std::stof(config_map["jet_eta_cut_"]);
+  std::istringstream(config_map["with_c_tag_weights_"]) >> std::boolalpha >> with_c_tag_weights_;
+  muon_iso_tightness_      = std::stof(config_map["muon_iso_tightness_"     ]);
+  muon_pt_leading_         = std::stof(config_map["muon_pt_leading_"        ]);
+  muon_pt_subleading_      = std::stof(config_map["muon_pt_subleading_"     ]);
+  muon_eta_                = std::stof(config_map["muon_eta_"               ]);
+  muon_Z_margin_           = std::stof(config_map["muon_Z_margin_"          ]);
+  elec_iso_tightness_      = std::stof(config_map["elec_iso_tightness_"     ]);
+  elec_pt_leading_         = std::stof(config_map["elec_pt_leading_"        ]);
+  elec_pt_subleading_      = std::stof(config_map["elec_pt_subleading_"     ]);
+  elec_eta_                = std::stof(config_map["elec_eta_"               ]);
+  elec_Z_margin_           = std::stof(config_map["elec_Z_margin_"          ]);
+  least_jet_Id_            = std::stoi(config_map["least_jet_Id_"           ]); // https://twiki.cern.ch/twiki/bin/view/CMS/JetID
+  least_jet_puId_          = std::stoi(config_map["least_jet_puId_"         ]); // 0=nothing, 4=loose, 6=medium, 7=tight
+  jet_pt_cut_              = std::stof(config_map["jet_pt_cut_"             ]); // in Z+c papar at 30GeV
+  jet_eta_cut_             = std::stof(config_map["jet_eta_cut_"            ]);
+  deltaR_cut_              = std::stof(config_map["deltaR_cut_"             ]);
+  genjet_pt_cut_           = std::stof(config_map["genjet_pt_cut_"          ]);
+  genjet_eta_cut_          = std::stof(config_map["jet_eta_cut_"            ]);
   DeepCSV_b_tag_cut_       = std::stof(config_map["DeepCSV_b_tag_cut_"      ]);
   DeepCSV_CvsL_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsL_c_tag_cut_" ]);
   DeepCSV_CvsB_c_tag_cut_  = std::stof(config_map["DeepCSV_CvsB_c_tag_cut_" ]);
   DeepFlav_b_tag_cut_      = std::stof(config_map["DeepFlav_b_tag_cut_"     ]);
   DeepFlav_CvsL_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsL_c_tag_cut_"]);
   DeepFlav_CvsB_c_tag_cut_ = std::stof(config_map["DeepFlav_CvsB_c_tag_cut_"]);
+  c_tag_working_point_     = std::stof(config_map["c_tag_working_point_"    ]); // 0: loose, 1: medium, 2: tight, 3: reshaping
       
   oss << "------ paper analysis requirements applied: ------" << std::endl;
   oss << "is_MC_analysis_          = " << std::boolalpha << is_MC_analysis_ << std::endl;
   oss << "with_pileup_reweighting_ = " << std::boolalpha << with_pileup_reweighting_ << std::endl;
+  oss << "with_c_tag_weights_      = " << std::boolalpha << with_c_tag_weights_ << std::endl;
   oss << "muon_iso_tightness_      = " << muon_iso_tightness_      << std::endl;
   oss << "muon_pt_leading_         = " << muon_pt_leading_         << std::endl;
   oss << "muon_pt_subleading_      = " << muon_pt_subleading_      << std::endl;
@@ -100,7 +134,37 @@ void AnalysisDriverTaggingEfficiency01::init() {
   oss << "DeepFlav_b_tag_cut_      = " << DeepFlav_b_tag_cut_      << std::endl; 
   oss << "DeepFlav_CvsL_c_tag_cut_ = " << DeepFlav_CvsL_c_tag_cut_ << std::endl; 
   oss << "DeepFlav_CvsB_c_tag_cut_ = " << DeepFlav_CvsB_c_tag_cut_ << std::endl; 
+  oss << "c_tag_working_point_     = " << c_tag_working_point_     << std::endl; // 0: loose, 1: medium, 2: tight, 3: reshaping
   oss << "--------------------------------------------------" << std::endl;
+
+  // fill config histograms 
+  H1("config_is_MC_analysis"         )->Fill(0.5, int(is_MC_analysis_         ));
+  H1("config_with_pileup_reweighting")->Fill(0.5, int(with_pileup_reweighting_));
+  H1("config_with_c_tag_weights"     )->Fill(0.5, int(with_c_tag_weights_     ));
+  H1("config_muon_iso_tightness"     )->Fill(0.5, muon_iso_tightness_          );
+  H1("config_muon_pt_leading"        )->Fill(0.5, muon_pt_leading_             );
+  H1("config_muon_pt_subleading"     )->Fill(0.5, muon_pt_subleading_          );
+  H1("config_muon_eta"               )->Fill(0.5, muon_eta_                    );
+  H1("config_muon_Z_margin"          )->Fill(0.5, muon_Z_margin_               );
+  H1("config_elec_iso_tightness"     )->Fill(0.5, elec_iso_tightness_          );
+  H1("config_elec_pt_leading"        )->Fill(0.5, elec_pt_leading_             );
+  H1("config_elec_pt_subleading"     )->Fill(0.5, elec_pt_subleading_          );
+  H1("config_elec_eta"               )->Fill(0.5, elec_eta_                    );
+  H1("config_elec_Z_margin"          )->Fill(0.5, elec_Z_margin_               );
+  H1("config_least_jet_Id"           )->Fill(0.5, least_jet_Id_                );
+  H1("config_least_jet_puId"         )->Fill(0.5, least_jet_puId_              );
+  H1("config_jet_pt_cut"             )->Fill(0.5, jet_pt_cut_                  );
+  H1("config_jet_eta_cut"            )->Fill(0.5, jet_eta_cut_                 );
+  H1("config_deltaR_cut"             )->Fill(0.5, deltaR_cut_                  );
+  H1("config_genjet_pt_cut"          )->Fill(0.5, genjet_pt_cut_               );
+  H1("config_genjet_eta_cut"         )->Fill(0.5, genjet_eta_cut_              );
+  H1("config_DeepCSV_b_tag_cut"      )->Fill(0.5, DeepCSV_b_tag_cut_           );
+  H1("config_DeepCSV_CvsL_c_tag_cut" )->Fill(0.5, DeepCSV_CvsL_c_tag_cut_      );
+  H1("config_DeepCSV_CvsB_c_tag_cut" )->Fill(0.5, DeepCSV_CvsB_c_tag_cut_      );
+  H1("config_DeepFlav_b_tag_cut"     )->Fill(0.5, DeepFlav_b_tag_cut_          );
+  H1("config_DeepFlav_CvsL_c_tag_cut")->Fill(0.5, DeepFlav_CvsL_c_tag_cut_     );
+  H1("config_DeepFlav_CvsB_c_tag_cut")->Fill(0.5, DeepFlav_CvsB_c_tag_cut_     );
+  H1("config_c_tag_working_point"    )->Fill(0.5, c_tag_working_point_         ); // 0: loose, 1: medium, 2: tight, 3: reshaping
 
   
   // ----- Weights ------ //

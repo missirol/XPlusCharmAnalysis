@@ -1,5 +1,40 @@
 Description of private MC production campaigns
 
+* `prod_211105.sh`:
+
+  - H+c MC samples for 3FS and 4FS-FXFX with fixed mu_R/F (=(mh+2mc)/4) and PS-ref scale fixed manually to (mh+2mc)/4
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211105
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
+* `prod_211103.sh`:
+
+  - H+c MC samples for 3FS and 4FS-FXFX using `shower_scale_factor = 0.5` and mu_R/F=H_T/4 (-1 = dynamical_scale_choice; 0.5 = mur_over_ref)
+    (same as `hc_prod_211102`, but with `shower_scale_factor = 0.5`)
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211103
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
+* `prod_211102.sh`:
+
+  - H+c MC samples for 3FS and 4FS-FXFX using `shower_scale_factor = 0.25` and mu_R/F=H_T/4 (-1 = dynamical_scale_choice; 0.5 = mur_over_ref)
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211102
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
+* `prod_211028.sh`:
+
+  - additional H+c NLO sample in 4FS, with FXFX-merging and dynamic scale (-1 = dynamical_scale_choice; 0.5 = mur_over_ref)
+
+    - other settings otherwise similar to previous production
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211028
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_210924.sh`:
 
   - H+c NLO samples with `MG5_aMCatNLO` in both flavour schemes (3FS and 4FS for H+c):

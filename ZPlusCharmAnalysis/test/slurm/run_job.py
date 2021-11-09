@@ -33,6 +33,10 @@ if(__name__ == '__main__'):
 
     ## necessary files in the directory from where you run the script
     pileup_histo = os.path.join(file_dir, 'pileup_hist_2016.root')
+    tagging_efficiency_mapping = os.path.join(file_dir, 'c_tagging_efficiency_mapping.root')
+    CSV_c_scale_factors = os.path.join(file_dir, 'DeepCSVc_2016LegacySF_V1.csv')
+    Jet_c_scale_factors = os.path.join(file_dir, 'DeepJetc_2016LegacySF_V1.csv')
+
     golden_json = os.path.join(cwd, 'Cert_271036-284044_13TeV_Legacy2016_Collisions16_JSON.txt') # '/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions16/13TeV/Legacy_2016/Cert_271036-284044_13TeV_Legacy2016_Collisions16_JSON.txt'
     #pileup_txt_2016_ultralegacy = os.path.join(cwd, 'pileup_latest.txt') # "/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions16/13TeV/PileUp/UltraLegacy/pileup_latest.txt"
 
@@ -81,6 +85,11 @@ if(__name__ == '__main__'):
     run_cmd('cp {0} {1}'.format(pileup_histo, out_dir))
     
     run_cmd('cp {0} {1}'.format(golden_json, os.path.join(out_dir,input_file_list[nanoAOD_file_idx][-41:-5]+"_Golden.json")))
+
+    ## copy c-tagging stuff
+    run_cmd('cp {0} {1}'.format(tagging_efficiency_mapping, out_dir))
+    run_cmd('cp {0} {1}'.format(CSV_c_scale_factors, out_dir))
+    run_cmd('cp {0} {1}'.format(Jet_c_scale_factors, out_dir))
 
     ## run the analysis
     ### copy comfig

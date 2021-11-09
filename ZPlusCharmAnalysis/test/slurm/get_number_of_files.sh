@@ -101,9 +101,21 @@ dasgoclient --query="dataset=/ZZ_TuneCUETP8M1_13TeV-pythia8/RunIISummer16NanoAOD
 
 
 
+echo tt_inclusive
+echo number of files:
+dasgoclient --query="file dataset=/TTJets_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM" | wc -l
+echo number of events:
+dasgoclient --query="dataset=/TTJets_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM | grep dataset.nevents"
+
+echo tt_inclusive_PSweights
+echo number of files:
+dasgoclient --query="file dataset=/TTJets_TuneCP5_PSweights_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM" | wc -l
+echo number of events:
+dasgoclient --query="dataset=/TTJets_TuneCP5_PSweights_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM | grep dataset.nevents"
 
 
 echo tt_dilept
 echo number of files:
 dasgoclient --query="file dataset=/TTJets_Dilept_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM" | wc -l
 echo number of events:
+dasgoclient --query="dataset=/TTJets_Dilept_TuneCUETP8M2T4_13TeV-amcatnloFXFX-pythia8/RunIISummer16NanoAODv7-PUMoriond17_Nano02Apr2020_102X_mcRun2_asymptotic_v8-v1/NANOAODSIM | grep dataset.nevents"

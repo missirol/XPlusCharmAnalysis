@@ -145,7 +145,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::analyze() {
   bool hasGenJetC_pt25{false};
   for(auto const& gj : genJets_pt25){
     if(std::abs(gj.hadronFlavour) == 4){
-      hasGenJetC_pt10 = true;
+      hasGenJetC_pt25 = true;
       break;
     }
   }

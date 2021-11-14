@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 import os
 import ROOT
-import ctypes
 
 from XPlusCharmAnalysis.Core.utils.common import *
 from XPlusCharmAnalysis.Core.utils.analysis.th1 import *
@@ -86,7 +85,7 @@ if __name__ == '__main__':
 #   INPUT_DIR = './output_211105'
    INPUT_DIR = './output_211113'
 
-   OUTPUT_DIR = 'tmptmptmp'
+   OUTPUT_DIR = INPUT_DIR+'_plots'
 
    BR = 0.00227 # BR: HiggsToGammaGamma
 

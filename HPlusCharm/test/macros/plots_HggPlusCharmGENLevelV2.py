@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import argparse
 import os
 import ROOT
 
@@ -74,43 +75,101 @@ def get_GENHistos(tfilepath, xsecTimesLumi, normToOne=False):
 ## main
 ##
 if __name__ == '__main__':
+   ### args
+   parser = argparse.ArgumentParser(
+    prog='./'+os.path.basename(__file__),
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    description=__doc__)
 
-   EXTS = [
-     'pdf',
-     'png',
-     'root',
-   ]
+   parser.add_argument('-i', '--input-dirs', dest='input_dirs', nargs='+', default=[], required=True,
+                       help='list of paths to input directories')
 
-#   INPUT_DIR = './output_upTo211105'
-#   INPUT_DIR = './output_211105'
-   INPUT_DIR = './output_211113'
+   parser.add_argument('-o', '--output-dir', dest='output_dir', action='store', default=None, required=True,
+                       help='path to output directory')
 
-   OUTPUT_DIR = INPUT_DIR+'_plots'
+   parser.add_argument('-e', '--exts', dest='exts', nargs='+', default=['pdf', 'png', 'root'],
+                       help='list of extensions for output file(s)')
 
-   BR = 0.00227 # BR: HiggsToGammaGamma
+   parser.add_argument('-d', '--dry-run', dest='dry_run', action='store_true', default=False,
+                       help='enable dry-run mode')
 
+   parser.add_argument('-v', '--verbosity', dest='verbosity', nargs='?', type=int, default=0, const=1,
+                       help='level of verbosity (default: 0)')
+
+   opts, opts_unknown = parser.parse_known_args()
+   ### ----
+
+   log_prx = os.path.basename(__file__)+' -- '
+
+   if len(opts_unknown) > 0:
+     KILL(log_prx+'unsupported command-line arguments: '+str(opts_unknown))
+
+   # input directories
+   INPUT_DIRS = []
+   for i_opt in opts.input_dirs:
+     if not os.path.isdir(i_opt):
+       if opts.verbosity > 0:
+         WARNING(log+'input argument is not a valid directory (will be ignored): '+i_opt)
+       continue
+     INPUT_DIRS += [os.path.abspath(i_opt)]
+   INPUT_DIRS = list(set(INPUT_DIRS))
+
+   if len(INPUT_DIRS) == 0:
+     KILL(log_prx+'found no valid input directories [-i]: '+str(INPUT_DIRS))
+   elif len(INPUT_DIRS) != 1:
+     KILL(log_prx+'found more than 1 valid input directory (not supported) [-i]: '+str(INPUT_DIRS))
+
+   INPUT_DIR = INPUT_DIRS[0]
+
+   # output directory
+   if os.path.exists(opts.output_dir):
+     KILL(log_prx+'target output directory already exists [-o]: '+str(opts.output_dir))
+
+   OUTPUT_DIR = opts.output_dir
+
+   # extensions of output files
+   EXTS = list(set(opts.exts))
+
+   # BR: HiggsToGammaGamma
+   BR = 0.00227
+
+   # Integrated Luminosity
    LUMI = 1e5 # 100/fb
 
+   # Normalise all histograms to unit integral
    NORM_TO_ONE = False
 
+   mcLabels = [
+     '3FS_ScaleDynam',
+     '3FS_ScaleDynam_PSScale0p50',
+     '3FS_ScaleDynam_PSScale0p25',
+
+     '3FS_ScaleFixed',
+     '3FS_ScaleFixed_PSScaleFixed',
+
+     '4FS_ScaleDynam',
+     '4FS_ScaleDynam_FXFX',
+     '4FS_ScaleDynam_FXFX_PSScale0p50',
+     '4FS_ScaleDynam_FXFX_PSScale0p25',
+
+     '4FS_ScaleFixed',
+     '4FS_ScaleFixed_FXFX',
+     '4FS_ScaleFixed_FXFX_PSScaleFixed',
+   ]
+
    histos = {}
-   for (mcLabel, mcXSec) in [
-     ('3FS_ScaleDynam'                  , 5.054e-02),# +- 3.279e-04 pb
-     ('3FS_ScaleDynam_PSScale0p50'      , 4.987e-02),# +- 3.747e-04 pb
-     ('3FS_ScaleDynam_PSScale0p25'      , 5.085e-02),# +- 4.305e-04 pb
+   for mcLabel in mcLabels:
+     mcXSec = None
+     xsecLogFilePath = os.path.join(INPUT_DIR, 'hc_'+mcLabel+'_genXSecAn.txt')
+     with open(xsecLogFilePath, 'r') as xsecLogFile:
+       for logFileLine in xsecLogFile.readlines():
+         if 'After matching: total cross section =' in logFileLine:
+           mcXSec = float(logFileLine[len('After matching: total cross section ='):].split()[0])
+           break
 
-     ('3FS_ScaleFixed'                  , 5.540e-02),# +- 4.400e-04 pb
-     ('3FS_ScaleFixed_PSScaleFixed'     , 5.593e-02),# +- 3.495e-04 pb
+     if mcXSec == None:
+       KILL(log_prx+'failed to find cross-section value in .txt file: '+xsecLogFilePath)
 
-     ('4FS_ScaleDynam'                  , 7.781e-02),# +- 1.056e-04 pb
-     ('4FS_ScaleDynam_FXFX'             , 8.807e-02),# +- 3.713e-04 pb
-     ('4FS_ScaleDynam_FXFX_PSScale0p50' , 9.068e-02),# +- 3.530e-04 pb
-     ('4FS_ScaleDynam_FXFX_PSScale0p25' , 9.100e-02),# +- 3.450e-04 pb
-
-     ('4FS_ScaleFixed'                  , 7.988e-02),# +- 1.066e-04 pb
-     ('4FS_ScaleFixed_FXFX'             , 8.797e-02),# +- 2.732e-04 pb
-     ('4FS_ScaleFixed_FXFX_PSScaleFixed', 9.155e-02),# +- 2.846e-04 pb
-   ]:
      histos[mcLabel] = get_GENHistos(os.path.join(INPUT_DIR, 'hc_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, normToOne=NORM_TO_ONE)
 
    legendDict = {
@@ -134,23 +193,7 @@ if __name__ == '__main__':
    print '-'*150
    print ' {:45} | {:17} | {:17} | {:17} | {:17}'.format('Event Yields (100/fb)', 'No GEN Cuts', '2 Photons ("H(gg)")', 'H(gg) + 1 C-Jet (10 GeV)', 'H(gg) + 1 C-Jet (25 GeV)')
    print '-'*150
-   for mcLabel in [
-     '3FS_ScaleDynam',
-     '3FS_ScaleDynam_PSScale0p50',
-     '3FS_ScaleDynam_PSScale0p25',
-
-     '3FS_ScaleFixed',
-     '3FS_ScaleFixed_PSScaleFixed',
-
-     '4FS_ScaleDynam',
-     '4FS_ScaleDynam_FXFX',
-     '4FS_ScaleDynam_FXFX_PSScale0p50',
-     '4FS_ScaleDynam_FXFX_PSScale0p25',
-
-     '4FS_ScaleFixed',
-     '4FS_ScaleFixed_FXFX',
-     '4FS_ScaleFixed_FXFX_PSScaleFixed',
-   ]:
+   for mcLabel in mcLabels:
      NoCuts_val = histos[mcLabel]['NoCuts_norm'].GetBinContent(1)
      NoCuts_err = histos[mcLabel]['NoCuts_norm'].GetBinError(1)
 

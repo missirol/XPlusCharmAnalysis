@@ -54,17 +54,17 @@ protected:
 
 template<typename VARTYPE>
 void AnalysisDriverHggPlusCharmGENLevelV2::FillH1(std::string const& h_name, VARTYPE const var, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
-  H1(h_name)->Fill(var, weights.nominal);
+  H1("Nominal/"+h_name)->Fill(var, weights.nominal);
 
   if(includeScaleVars){
     for(uint idx=0; idx<9; ++idx){
-      H1(h_name+"_LHEScale"+std::to_string(idx))->Fill(var, weights.LHEScale.at(idx));
+      H1("LHEScale"+std::to_string(idx)+"/"+h_name)->Fill(var, weights.LHEScale.at(idx));
     }
   }
 
   if(includePDFVars){
     for(uint idx=0; idx<101; ++idx){
-      H1(h_name+"_LHEPdf"+std::to_string(idx))->Fill(var, weights.LHEPdf.at(idx));
+      H1("LHEPdf"+std::to_string(idx)+"/"+h_name)->Fill(var, weights.LHEPdf.at(idx));
     }
   }
 }

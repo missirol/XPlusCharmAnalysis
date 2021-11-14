@@ -145,7 +145,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::analyze() {
   bool hasGenJetC_pt25{false};
   for(auto const& gj : genJets_pt25){
     if(std::abs(gj.hadronFlavour) == 4){
-      hasGenJetC_pt10 = true;
+      hasGenJetC_pt25 = true;
       break;
     }
   }
@@ -193,62 +193,65 @@ std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> AnalysisDriverHggPlusC
 
 void AnalysisDriverHggPlusCharmGENLevelV2::bookGENHistos(std::string const& h_prefix, bool const includeScaleVars, bool const includePDFVars) {
 
-  std::vector<std::string> systVars({""});
+  std::vector<std::string> dirNames({"Nominal"});
 
   if(includeScaleVars){
-    systVars.reserve(systVars.size() + 9);
+    dirNames.reserve(dirNames.size() + 9);
     for(uint idx=0; idx<9; ++idx){
-      systVars.emplace_back("_LHEScale"+std::to_string(idx));
+      dirNames.emplace_back("LHEScale"+std::to_string(idx));
     }
   }
 
   if(includePDFVars){
-    systVars.reserve(systVars.size() + 101);
+    dirNames.reserve(dirNames.size() + 101);
     for(uint idx=0; idx<101; ++idx){
-      systVars.emplace_back("_LHEPdf"+std::to_string(idx));
+      dirNames.emplace_back("LHEPdf"+std::to_string(idx));
     }
   }
 
-  for(auto const& systVar : systVars){
-    addTH1D(h_prefix + "_GenHiggs_pt"+systVar, utils::linvec(0, 5, 48));
-    addTH1D(h_prefix + "_GenHiggs_eta"+systVar, utils::linvec(-3, 0.1, 60));
-    addTH1D(h_prefix + "_GenHiggs_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
-    addTH1D(h_prefix + "_GenHiggs_mass"+systVar, utils::linvec(100, 0.5, 100));
+  for(auto const& dirName : dirNames){
+    addTH1D(dirName + "/" + h_prefix + "_Yield", {0, 1});
 
-    addTH1D(h_prefix + "_GenHiggsDaughter0_pt"+systVar, utils::linvec(0, 5, 48));
-    addTH1D(h_prefix + "_GenHiggsDaughter0_eta"+systVar, utils::linvec(-3, 0.1, 60));
-    addTH1D(h_prefix + "_GenHiggsDaughter0_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_phi", utils::linvec(-3.15, 0.1, 63));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_mass", utils::linvec(100, 0.5, 100));
 
-    addTH1D(h_prefix + "_GenHiggsDaughter1_pt"+systVar, utils::linvec(0, 5, 48));
-    addTH1D(h_prefix + "_GenHiggsDaughter1_eta"+systVar, utils::linvec(-3, 0.1, 60));
-    addTH1D(h_prefix + "_GenHiggsDaughter1_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_phi", utils::linvec(-3.15, 0.1, 63));
 
-    addTH1D(h_prefix + "_GenHiggsDaughtersDeltaR"+systVar, utils::linvec(0, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_phi", utils::linvec(-3.15, 0.1, 63));
+
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughtersDeltaR", utils::linvec(0, 0.1, 60));
 
     for(auto const& jetFlav : {"", "B", "C", "L"}){
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_n"+systVar, utils::linvec(0, 1, 20));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_pt"+systVar, utils::linvec(0, 5, 48));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_eta"+systVar, utils::linvec(-3, 0.1, 60));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_mass"+systVar, utils::linvec(0, 5, 30));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"_hadronFlavour"+systVar, utils::linvec(0, 1, 7));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_n", utils::linvec(0, 1, 20));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_hadronFlavour", utils::linvec(0, 1, 7));
 
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"0_pt"+systVar, utils::linvec(0, 5, 48));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"0_eta"+systVar, utils::linvec(-3, 0.1, 60));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"0_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"0_mass"+systVar, utils::linvec(0, 5, 30));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"0_hadronFlavour"+systVar, utils::linvec(0, 1, 7));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_hadronFlavour", utils::linvec(0, 1, 7));
 
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"1_pt"+systVar, utils::linvec(0, 5, 48));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"1_eta"+systVar, utils::linvec(-3, 0.1, 60));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"1_phi"+systVar, utils::linvec(-3.15, 0.1, 63));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"1_mass"+systVar, utils::linvec(0, 5, 30));
-      addTH1D(h_prefix + "_GenJet"+jetFlav+"1_hadronFlavour"+systVar, utils::linvec(0, 1, 7));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_hadronFlavour", utils::linvec(0, 1, 7));
     }
   }
 }
 
 void AnalysisDriverHggPlusCharmGENLevelV2::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevelV2::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> const& genJets, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  FillH1(h_prefix + "_Yield", 0.5, weights, includeScaleVars, includePDFVars);
 
   FillH1(h_prefix + "_GenHiggs_pt", genHiggs.p4.pt(), weights, includeScaleVars, includePDFVars);
   FillH1(h_prefix + "_GenHiggs_eta", genHiggs.p4.eta(), weights, includeScaleVars, includePDFVars);

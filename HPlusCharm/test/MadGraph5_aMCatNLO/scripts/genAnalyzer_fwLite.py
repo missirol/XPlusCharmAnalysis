@@ -124,7 +124,9 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbosity=0):
       print '-'*50
 
     event.getByLabel('genParticles', handles['recoGenParticles'])
-    genParticles = handles['recoGenParticles'].product()
+    genParticles = None
+    if handles['recoGenParticles'].isValid():
+      genParticles = handles['recoGenParticles'].product()
 
     event.getByLabel('generator', handles['GenEventInfoProduct'])
     generator = handles['GenEventInfoProduct'].product()
@@ -182,7 +184,8 @@ def analyse_event(event, handles, th1s={}, th2s={}, verbosity=0):
       'charm_isHardProcess_pt': [],
     }
 
-    for genp_i in genParticles:
+    if genParticles is not None:
+     for genp_i in genParticles:
       absPdgId = abs(genp_i.pdgId())
 
       if verbosity > 2:

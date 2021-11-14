@@ -16,5 +16,29 @@ Steps to analyse a NANOAOD file:
 
 To use `GenXSecAnalyzer` to determine the cross section of a process from the EDM files of its MC sample:
 ```
-cmsRun macros/genXSecAnalyser_cfg.py inputFiles=file:${INPUT_DIR}/job_*/GEN.root
+cmsRun macros/genXSecAnalyser_cfg.py inputFiles="file:${GEN_INPUTDIR}/job_*/GEN.root"
 ```
+
+---
+
+Notes on running analysis of H+c MC samples in `GEN` and `nGEN` format:
+
+1. Run `GenXSecAnalyzer` on `GEN` files, and `AnalysisDriverHggPlusCharmGENLevelV2` on `nGEN` files:
+   ```
+   INPDIR=tmp
+   OUTDIR=tmp_plots
+
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/hPlusCharm_HToGG_analysis.sh "${INPDIR}"
+   ```
+   To check the cross-section values in the `.txt` outputs from `genXSecAnalyser_cfg.py`:
+   ```
+   grep -i 'After matching' "${INPDIR}"/*.txt | sort -u | sed "s|${INPDIR}/hc_||" | sed 's|_genXSecAn.txt:After matching: total cross section =||'
+   ```
+   This step produces `.txt` files with the outputs of `genXSecAnalyser_cfg.py` which include the cross-section values,
+   and `.root` files with histograms (outputs of a basic GEN-level analysis done with `AnalysisDriverHggPlusCharmGENLevelV2`).
+   It currently runs locally (not on the batch system), and takes a few hours to complete for O(10) MC samples.
+
+1. Produce comparison plots:
+   ```
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/plots_HggPlusCharmGENLevelV2.py -i "${INPDIR}" -o "${OUTDIR}"
+   ```

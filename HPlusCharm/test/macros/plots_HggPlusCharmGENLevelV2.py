@@ -220,13 +220,13 @@ if __name__ == '__main__':
    plotKeyDict = {
      'GoodDiphoton_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 3.5]],
      'GoodDiphoton_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 1.5]],
-     'GoodDiphoton_nGenJets': [';Number of GEN Jets;'+titleY, [0, 0.001, 10, 7]],
+     'GoodDiphoton_nGenJets': [';Number of GEN Jets;'+titleY, [0, 0.001, 10, 8]],
      'GoodDiphoton_nCharmGenJets': [';Number of GEN Charm Jets;'+titleY, [0, 0.001, 10, 15]],
 
-     'GoodDiphotonPlusCharmPt10_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.4]],
-     'GoodDiphotonPlusCharmPt10_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 0.4]],
-     'GoodDiphotonPlusCharmPt10_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.6]],
-     'GoodDiphotonPlusCharmPt10_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001, 6, 0.4]],
+     'GoodDiphotonPlusCharmPt10_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 1.0]],
+     'GoodDiphotonPlusCharmPt10_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 1.0]],
+     'GoodDiphotonPlusCharmPt10_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001, 200, 1.5]],
+     'GoodDiphotonPlusCharmPt10_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001, 6, 1.0]],
 
      'GoodDiphotonPlusCharmPt25_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.4]],
      'GoodDiphotonPlusCharmPt25_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 0.4]],

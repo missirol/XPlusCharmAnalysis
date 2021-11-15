@@ -213,7 +213,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::bookGENHistos(std::string const& h_pr
     addTH1D(dirName + "/" + h_prefix + "_Yield", {0, 1});
 
     addTH1D(dirName + "/" + h_prefix + "_GenHiggs_pt", utils::linvec(0, 5, 48));
-    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_eta", utils::linvec(-6, 0.1, 120));
     addTH1D(dirName + "/" + h_prefix + "_GenHiggs_phi", utils::linvec(-3.15, 0.1, 63));
     addTH1D(dirName + "/" + h_prefix + "_GenHiggs_mass", utils::linvec(100, 0.5, 100));
 

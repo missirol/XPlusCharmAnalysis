@@ -225,7 +225,7 @@ if __name__ == '__main__':
 
      'GoodDiphotonPlusCharmPt10_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 1.0]],
      'GoodDiphotonPlusCharmPt10_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001, 6, 1.0]],
-     'GoodDiphotonPlusCharmPt10_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001, 200, 1.5]],
+     'GoodDiphotonPlusCharmPt10_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001, 200, 1.8]],
      'GoodDiphotonPlusCharmPt10_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001, 6, 1.0]],
 
      'GoodDiphotonPlusCharmPt25_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001, 200, 0.4]],

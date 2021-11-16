@@ -43,14 +43,14 @@ def get_GENHistos(tfilepath, xsecTimesLumi, normToOne=False):
    sampleHistos['GoodDiphotonPlusCharmPt10_norm'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_Yield')
    sampleHistos['GoodDiphotonPlusCharmPt10_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenHiggs_pt', [])
    sampleHistos['GoodDiphotonPlusCharmPt10_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC_eta', [5])
+   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC0_pt', [])
+   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC0_eta', [5])
 
    sampleHistos['GoodDiphotonPlusCharmPt25_norm'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_Yield')
    sampleHistos['GoodDiphotonPlusCharmPt25_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenHiggs_pt', [])
    sampleHistos['GoodDiphotonPlusCharmPt25_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC_eta', [5])
+   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC0_pt', [])
+   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC0_eta', [5])
 
    # sum-of-weights (assuming input file accounts for the full MC sample)
    h_normFactors = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')

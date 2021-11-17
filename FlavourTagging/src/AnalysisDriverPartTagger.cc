@@ -74,30 +74,34 @@ void AnalysisDriverPartTagger::analyze() {
     int goodGenPart_idx = -1;
     float minDeltaR = 0.;
     int GenPart_Flav=-9999;
+    bool B_meson=false;
+    bool D_meson=false;
 
     for (uint gj_i = 0; gj_i < goodGenParts.size(); ++gj_i) {
       auto const& gpart = goodGenParts.at(gj_i);
-
-      if(std::abs(gpart.pdgId) ==511 || std::abs(gpart.pdgId) ==521 ||std::abs(gpart.pdgId) ==513 ||std::abs(gpart.pdgId) ==523 ||std::abs(gpart.pdgId) ==515 ||std::abs(gpart.pdgId) ==525 ||std::abs(gpart.pdgId) ==531 ||std::abs(gpart.pdgId) ==533 ||std::abs(gpart.pdgId) ==535||std::abs(gpart.pdgId) ==541||std::abs(gpart.pdgId) ==543||std::abs(gpart.pdgId) ==545){
-	GenPart_Flav=5;
-      }
-      else if (std::abs(gpart.pdgId) ==411 || std::abs(gpart.pdgId) ==421 ||std::abs(gpart.pdgId) ==413 ||std::abs(gpart.pdgId) ==423 ||std::abs(gpart.pdgId) ==415 ||std::abs(gpart.pdgId) ==425 ||std::abs(gpart.pdgId) ==431 ||std::abs(gpart.pdgId) ==433 ||std::abs(gpart.pdgId) ==435){
-	GenPart_Flav=4;
-      }
-      else if (std::abs(gpart.pdgId) ==1 || std::abs(gpart.pdgId) ==2 ||std::abs(gpart.pdgId) ==3 ||std::abs(gpart.pdgId) ==21){
-	GenPart_Flav=0;
-      }
       auto const dr = ROOT::Math::VectorUtil::DeltaR(sv.p4, gpart.p4);
 
       if (gj_i == 0 or dr < minDeltaR) {
         minDeltaR = dr;
 
-        if (minDeltaR < 0.4){    
-          goodGenPart_idx = gj_i;
-       }
+        if (minDeltaR < 0.4){
+          goodGenPart_idx = gj_i;    
+          if(std::abs(gpart.pdgId) ==511 || std::abs(gpart.pdgId) ==521 ||std::abs(gpart.pdgId) ==513 ||std::abs(gpart.pdgId) ==523 ||std::abs(gpart.pdgId) ==515 ||std::abs(gpart.pdgId) ==525 ||std::abs(gpart.pdgId) ==531 ||std::abs(gpart.pdgId) ==533 ||std::abs(gpart.pdgId) ==535||std::abs(gpart.pdgId) ==541||std::abs(gpart.pdgId) ==543||std::abs(gpart.pdgId) ==545){
+	    B_meson=true;
+	  }
+          else if (std::abs(gpart.pdgId) ==411 || std::abs(gpart.pdgId) ==421 ||std::abs(gpart.pdgId) ==413 ||std::abs(gpart.pdgId) ==423 ||std::abs(gpart.pdgId) ==415 ||std::abs(gpart.pdgId) ==425 ||std::abs(gpart.pdgId) ==431 ||std::abs(gpart.pdgId) ==433 ||std::abs(gpart.pdgId) ==435){
+	    D_meson=true;
+	  }
+	}
+      }
     }
-  }
- 
+    if(B_meson==true){
+      GenPart_Flav=5;}
+    else if(D_meson==true){
+      GenPart_Flav=4;}
+    else {
+      GenPart_Flav=0;}
+
     if (GenPart_Flav == 5){
       goodSVIdxs_MatchedToGenPartB.emplace_back(sv_idx);
       goodGenPartIdxs_MatchedToSV_B.emplace_back(uint(goodGenPart_idx));
@@ -121,9 +125,9 @@ void AnalysisDriverPartTagger::analyze() {
   fillHistos_SVs("MatchedToGenPartC", goodSVs, goodSVIdxs_MatchedToGenPartC, weight);
   fillHistos_SVs("MatchedToGenPartB", goodSVs, goodSVIdxs_MatchedToGenPartB, weight);
 
-  // fillHistos_GenParts("MatchedToSV_L", goodGenParts, goodGenPartIdxs_MatchedToSV_L, weight);
-  //  fillHistos_GenParts("MatchedToSV_C", goodGenParts, goodGenPartIdxs_MatchedToSV_C, weight);
-  // fillHistos_GenParts("MatchedToSV_B", goodGenParts, goodGenPartIdxs_MatchedToSV_B, weight);
+  //fillHistos_GenParts("MatchedToSV_L", goodGenParts, goodGenPartIdxs_MatchedToSV_L, weight);
+  //fillHistos_GenParts("MatchedToSV_C", goodGenParts, goodGenPartIdxs_MatchedToSV_C, weight);
+  //fillHistos_GenParts("MatchedToSV_B", goodGenParts, goodGenPartIdxs_MatchedToSV_B, weight);
 
 }
 
@@ -241,6 +245,7 @@ std::vector<AnalysisDriverPartTagger::GenPart> AnalysisDriverPartTagger::getGenP
   auto const* GenPart_eta = array_ptr<float>("GenPart_eta", true);
   auto const* GenPart_phi = array_ptr<float>("GenPart_phi", true);
   auto const* GenPart_mass = array_ptr<float>("GenPart_mass", true);
+  auto const* GenPart_pdgId = array_ptr<int>("GenPart_pdgId", true);
 
   std::vector<GenPart> genParts;
   genParts.reserve(nGenPart);
@@ -249,6 +254,8 @@ std::vector<AnalysisDriverPartTagger::GenPart> AnalysisDriverPartTagger::getGenP
       genParts.emplace_back();
       genParts.back().p4 = ROOT::Math::PtEtaPhiMVector(
 						      GenPart_pt->At(genPartIdx), GenPart_eta->At(genPartIdx), GenPart_phi->At(genPartIdx), GenPart_mass->At(genPartIdx));
+      genParts.back().pdgId = GenPart_pdgId->At(genPartIdx);   
+
     }
   }
 

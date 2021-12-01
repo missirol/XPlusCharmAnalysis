@@ -22,7 +22,6 @@ checkConfig_grep(){
 ###
 checkConfig_grep     "     = shower_scale_factor" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep      " = dynamical_scale_choice" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
-checkConfig_grep   "\-1 = dynamical_scale_choice" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep             " = fixed_ren_scale" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep             " = fixed_fac_scale" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep               " = mur_ref_fixed" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
@@ -31,6 +30,9 @@ checkConfig_grep               " = muf_ref_fixed" 1 "${BASE_DIR}"/cards/HPlusCha
 checkConfig_grep           "32.0 = muf_ref_fixed" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep                " = mur_over_ref" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
 checkConfig_grep                " = muf_over_ref" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*/*_run_card.dat
+
+checkConfig_grep   "\-1 = dynamical_scale_choice" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*_MuRFScaleDyn*/*_run_card.dat
+checkConfig_grep     "0 = dynamical_scale_choice" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*_MuRFScaleFixed*/*_run_card.dat
 
 checkConfig_grep "0.25     = shower_scale_factor" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*_PSScaleDynX0p25_*/*_run_card.dat
 checkConfig_grep "0.5      = shower_scale_factor" 1 "${BASE_DIR}"/cards/HPlusCharmGENVal_*_PSScaleDynX0p50_*/*_run_card.dat

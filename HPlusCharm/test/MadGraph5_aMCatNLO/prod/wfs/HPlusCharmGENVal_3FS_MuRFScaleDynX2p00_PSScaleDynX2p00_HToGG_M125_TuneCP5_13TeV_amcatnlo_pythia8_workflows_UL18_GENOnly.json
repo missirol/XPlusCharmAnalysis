@@ -1,0 +1,27 @@
+[
+  {
+    "step": "GEN",
+    "comments": [
+      "ref: https://cms-pdmv.cern.ch/mcm/public/restapi/requests/get_setup/HIG-RunIISummer19UL18wmLHEGEN-00353"
+    ],
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_9",
+    "cmssw_setup_commands": [
+      "mkdir -p Configuration/GenProductions/python",
+      "sed \"s|__GRIDPACK__|^^GRIDPACK_FILEPATH^^|g\" ^^FRAGMENT_FILEPATH^^ > ^^FRAGMENT_FILEPATH_REL_CMSSW^^"
+    ],
+    "cmsDriver": "cmsDriver.py ^^FRAGMENT_FILEPATH_REL_CMSSW^^ --fileout file:GEN.root --mc --eventcontent RAWSIM,LHE --datatier GEN,LHE --conditions 106X_upgrade2018_realistic_v4 --beamspot Realistic25ns13TeVEarly2018Collision --step LHE,GEN --geometry DB:Extended --era Run2_2018 --no_exec -n ^^NUM_EVENTS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.RandomNumberGeneratorService.externalLHEProducer.initialSeed = 0\\nprocess.source.numberEventsInLuminosityBlock = cms.untracked.uint32(^^NUM_EVENTS^^)\\nprocess.source.firstLuminosityBlock = cms.untracked.uint32(1)\\nprocess.source.firstEvent = cms.untracked.uint32(1)\\n\"",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../GEN_configDump.py maxEvents=${NUM_EVENTS} luminosityBlock=${NUM_LUMIBLOCK} lheSeed=-1"
+    ]
+  },
+  {
+    "step": "NANOGEN",
+    "SCRAM_ARCH": "slc7_amd64_gcc700",
+    "CMSSW_RELEASE": "CMSSW_10_6_22",
+    "cmsDriver": "cmsDriver.py step0 --filein file:GEN.root --fileout file:NANOGEN.root --step NANOGEN --eventcontent NANOAODGEN --datatier NANOAODSIM --mc --conditions auto:mc --nThreads ^^NUM_CPUS^^ --customise Configuration/DataProcessing/Utils.addMonitoring --customise_commands \"process.add_(cms.Service('InitRootHandlers', EnableIMT = cms.untracked.bool(False)))\\n\\nprocess.genWeightsTable.preferredPDFs = cms.VPSet(cms.PSet(name = cms.string('NNPDF31_nnlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321900)), cms.PSet(name = cms.string('NNPDF31_nlo_pch_as_0118_nf_3'), lhaid = cms.uint32(321300)))\\n\" --no_exec -n ^^NUM_EVENTS^^",
+    "job_commands": [
+      "cmsRun ${OUTPUT_DIR}/../NANOGEN_configDump.py maxEvents=${NUM_EVENTS}"
+    ]
+  }
+]

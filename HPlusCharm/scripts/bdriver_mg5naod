@@ -309,9 +309,13 @@ if __name__ == '__main__':
 
    ### steps
    pileup_input = opts.pileup_input if opts.pileup_input is not None else ''
-   gridpack_abspath = os.path.abspath(opts.gridpack) if opts.gridpack is not None else None
    fragment_abspath = os.path.abspath(opts.fragment)
    fragment_localCMSSWpath = 'Configuration/GenProductions/python/'+os.path.basename(opts.fragment)
+
+   gridpack_abspath = None
+   if opts.gridpack != None:
+     EXE('cp '+opts.gridpack+' '+OUTPUT_DIR, verbose=(opts.verbosity > 0), dry_run=opts.dry_run)
+     gridpack_abspath = os.path.join(OUTPUT_DIR_FINAL, os.path.basename(opts.gridpack))
 
    ### create output directory and configuration files
    ### (creates corresponding CMSSW areas, if not already available)

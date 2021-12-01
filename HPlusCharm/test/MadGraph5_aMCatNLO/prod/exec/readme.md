@@ -1,5 +1,16 @@
 Description of private MC production campaigns
 
+* `prod_211130.sh`:
+
+  - `HPlusCharmGENVal` samples: 3FS and 4FS H+c NLO samples in GEN-only format to be used to study FS uncertainties,
+    and find the best choice of renormalisation/factorisation/parton-shower scales in the H+c simulation.
+    For 4FS, the default PDF set is changed to `NNPDF31_nnlo_pch_as_0118_nf_4` to be consistent
+    with the PDF set used in the 3FS samples, i.e. `NNPDF31_nnlo_pch_as_0118_nf_3`.
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211130
+    - missirol/genproductions@f4cac7a51 (for gridpacks)
+
 * `prod_211105.sh`:
 
   - H+c MC samples for 3FS and 4FS-FXFX with fixed mu_R/F (=(mh+2mc)/4) and PS-ref scale fixed manually to (mh+2mc)/4

@@ -86,7 +86,7 @@
   True = fixed_fac_scale ! if .true. use fixed fac scale
  32.0 = mur_ref_fixed ! fixed ren reference scale 
  32.0 = muf_ref_fixed ! fixed fact reference scale
-   -1 = dynamical_scale_choice ! Choose one (or more) of the predefined
+    0 = dynamical_scale_choice ! Choose one (or more) of the predefined
            ! dynamical choices. Can be a list; scale choices beyond the
            ! first are included via reweighting
   1.0 = mur_over_ref ! ratio of current muR over reference muR

@@ -28,7 +28,6 @@ void AnalysisDriverSVTagger::init() {
   addTH1D("eventsProcessed", {0, 1});
 
   bookHistos_GenJets("AllGood");
-
   bookHistos_RecoJets("AllGood");
   bookHistos_GenJets("NoOverlapWithGoodRecoJet");
 
@@ -70,8 +69,8 @@ void AnalysisDriverSVTagger::analyze() {
     bool overlaps = false;
     for (auto const& recojet : goodRecoJets) {
       if (ROOT::Math::VectorUtil::DeltaR(genjet.p4, recojet.p4) < minDeltaR_GenJet_RecoJet) {
-        overlaps = true;
-        break;
+	overlaps = true;
+	break;
       }
     }
     if (overlaps)
@@ -83,7 +82,7 @@ void AnalysisDriverSVTagger::analyze() {
 
   // SVs
 
-  auto const goodSVs = getSVs(-1., 3.0, true);
+  auto const goodSVs = getSVs(-1., 2.5, true);
 
   fillHistos_SVs("AllGood", goodSVs, weight);
 
@@ -107,17 +106,17 @@ void AnalysisDriverSVTagger::analyze() {
     bool hasOverlapWithRecoJet = false;
     for (auto const& rjet : goodRecoJets) {
       if (ROOT::Math::VectorUtil::DeltaR(sv.p4, rjet.p4) < 0.4) {
-        hasOverlapWithRecoJet = true;
-        break;
+	hasOverlapWithRecoJet = true;
+	break;
       }
     }
     if (hasOverlapWithRecoJet)
       continue;
 
     int goodGenJet_idx = -1;
-
     int matchedGenJet_hadronFlavour = -99999;
     float minDeltaR = 0.;
+
     for (uint gj_i = 0; gj_i < goodGenJets.size(); ++gj_i) {
       auto const& gjet = goodGenJets.at(gj_i);
       auto const dr = ROOT::Math::VectorUtil::DeltaR(sv.p4, gjet.p4);
@@ -125,7 +124,7 @@ void AnalysisDriverSVTagger::analyze() {
       if (gj_i == 0 or dr < minDeltaR) {
         minDeltaR = dr;
 
-        if (minDeltaR < 0.4){
+        if (minDeltaR < 0.8){
           matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
           goodGenJet_idx = gj_i;
 	}
@@ -194,9 +193,9 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
 }
 
 void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
-                                            std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
-  					    std::vector<uint> const& idxs,
-					    float const weight) {
+						std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
+						std::vector<uint> const& idxs,
+						float const weight) {
   H1(h_prefix + "_GenJet_n")->Fill(idxs.size(), weight);
   for (uint idx = 0; idx < idxs.size(); ++idx) {
      assert(idxs.at(idx) < genjets.size());
@@ -242,8 +241,12 @@ void AnalysisDriverSVTagger::bookHistos_SVs(std::string const& h_prefix) {
   addTH1D(h_prefix + "_SV_dxy", linvec(0,0.1 ,50));
   addTH1D(h_prefix + "_SV_dxySig", linvec(0,1,100));
   addTH1D(h_prefix + "_SV_pAngle", linvec(-1,0.002,2000));
-  addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20));
+  //addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20)); 
+  //addTH1D(h_prefix + "_SV_ntracks_num", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_ndof", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_ndof_num", linvec(0,1,20));
 }
+
 
 void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
                                             std::vector<AnalysisDriverSVTagger::SV> const& svs,
@@ -257,8 +260,9 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight); 
     H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
     H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
-    H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
-  }   
+    // H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight);   
+ }   
 }
 
 void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
@@ -276,13 +280,16 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight);
     H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
     H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
-    H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    //H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight);
 
-    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dxySig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ntracks>=3)){
+    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dxySig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ndof>=1)){
 	H1(h_prefix + "_SV_pt_num")->Fill(sv.p4.pt(), weight);
 	H1(h_prefix + "_SV_eta_num")->Fill(sv.p4.eta(), weight);
 	H1(h_prefix + "_SV_phi_num")->Fill(sv.p4.phi(), weight);
 	H1(h_prefix + "_SV_mass_num")->Fill(sv.p4.mass(), weight);
+        H1(h_prefix + "_SV_ndof_num")->Fill(sv.ndof, weight);
+        //H1(h_prefix + "_SV_ntracks_num")->Fill(sv.ntracks, weight);
     }
   }
 }
@@ -303,14 +310,14 @@ std::vector<AnalysisDriverSVTagger::GenJet> AnalysisDriverSVTagger::getGenJets(f
     if (GenJet_pt->At(genJetIdx) > minPt and std::abs(GenJet_eta->At(genJetIdx)) < maxAbsEta) {
       genJets.emplace_back();
       genJets.back().p4 = ROOT::Math::PtEtaPhiMVector(
-          GenJet_pt->At(genJetIdx), GenJet_eta->At(genJetIdx), GenJet_phi->At(genJetIdx), GenJet_mass->At(genJetIdx));
+						      GenJet_pt->At(genJetIdx), GenJet_eta->At(genJetIdx), GenJet_phi->At(genJetIdx), GenJet_mass->At(genJetIdx));
       genJets.back().hadronFlavour = GenJet_hadronFlavour->At(genJetIdx);
     }
   }
 
   if (sort)
     std::sort(
-        genJets.begin(), genJets.end(), [](GenJet const lhs, GenJet const rhs) { return lhs.p4.pt() > rhs.p4.pt(); });
+	      genJets.begin(), genJets.end(), [](GenJet const lhs, GenJet const rhs) { return lhs.p4.pt() > rhs.p4.pt(); });
 
   return genJets;
 }
@@ -340,7 +347,7 @@ std::vector<AnalysisDriverSVTagger::RecoJet> AnalysisDriverSVTagger::getRecoJets
 
   if (sort)
     std::sort(recoJets.begin(), recoJets.end(), [](RecoJet const lhs, RecoJet const rhs) {
-      return lhs.p4.pt() > rhs.p4.pt();
+	return lhs.p4.pt() > rhs.p4.pt();
     });
 
   return recoJets;
@@ -357,7 +364,8 @@ std::vector<AnalysisDriverSVTagger::SV> AnalysisDriverSVTagger::getSVs(float con
   auto const* SV_dxy = array_ptr<float>("SV_dxy", true);  
   auto const* SV_dxySig = array_ptr<float>("SV_dxySig", true);
   auto const* SV_pAngle = array_ptr<float>("SV_pAngle", true);
-  auto const* SV_ntracks = array_ptr<unsigned char>("SV_ntracks", true);
+  //auto const* SV_ntracks = array_ptr<unsigned char>("SV_ntracks", true);
+  auto const* SV_ndof = array_ptr<float>("SV_ndof", true);
 
   std::vector<SV> recoSVs;
   recoSVs.reserve(nSV);
@@ -366,11 +374,12 @@ std::vector<AnalysisDriverSVTagger::SV> AnalysisDriverSVTagger::getSVs(float con
       recoSVs.emplace_back();
 
       recoSVs.back().p4 = ROOT::Math::PtEtaPhiMVector(
-          SV_pt->At(recoSVIdx), SV_eta->At(recoSVIdx), SV_phi->At(recoSVIdx), SV_mass->At(recoSVIdx));
+						      SV_pt->At(recoSVIdx), SV_eta->At(recoSVIdx), SV_phi->At(recoSVIdx), SV_mass->At(recoSVIdx));
       recoSVs.back().dxy = SV_dxy->At(recoSVIdx);
       recoSVs.back().dxySig = SV_dxySig->At(recoSVIdx);
       recoSVs.back().pAngle = SV_pAngle->At(recoSVIdx);
-      recoSVs.back().ntracks = SV_ntracks->At(recoSVIdx);  
+      //recoSVs.back().ntracks = SV_ntracks->At(recoSVIdx);  
+      recoSVs.back().ndof = SV_ndof->At(recoSVIdx);
     }
   }
 

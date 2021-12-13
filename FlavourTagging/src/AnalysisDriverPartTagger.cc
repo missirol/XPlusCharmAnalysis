@@ -51,7 +51,7 @@ void AnalysisDriverPartTagger::analyze() {
   auto const goodRecoJets = getRecoJets(20., 2.5, true);
   fillHistos_RecoJets("AllGood", goodRecoJets, weight);
   
-  auto const goodSVs = getSVs(-1., 2.5, true);
+  auto const goodSVs = getSVs(-1.,3.0, true);
   fillHistos_SVs("AllGood", goodSVs, weight);
  
   std::vector<uint> goodSVIdxs_NotMatchedToGenPart, goodSVIdxs_MatchedToGenPartL, goodSVIdxs_MatchedToGenPartC,
@@ -91,7 +91,7 @@ void AnalysisDriverPartTagger::analyze() {
       auto const& gpart = goodGenParts.at(gj_i);
       auto const dr = ROOT::Math::VectorUtil::DeltaR(sv.p4, gpart.p4);
 
-      if (dr < 0.8){
+      if (dr < 0.4){
 
 	if(std::abs(gpart.pdgId) ==511 || std::abs(gpart.pdgId) ==521 ||std::abs(gpart.pdgId) ==513 ||std::abs(gpart.pdgId) ==523 ||std::abs(gpart.pdgId) ==515 ||std::abs(gpart.pdgId) ==525 ||std::abs(gpart.pdgId) ==531 ||std::abs(gpart.pdgId) ==533 ||std::abs(gpart.pdgId) ==535||std::abs(gpart.pdgId) ==541||std::abs(gpart.pdgId) ==543||std::abs(gpart.pdgId) ==545){
 	  B_meson=true;
@@ -99,20 +99,25 @@ void AnalysisDriverPartTagger::analyze() {
 	else if (std::abs(gpart.pdgId) ==411 || std::abs(gpart.pdgId) ==421 ||std::abs(gpart.pdgId) ==413 ||std::abs(gpart.pdgId) ==423 ||std::abs(gpart.pdgId) ==415 ||std::abs(gpart.pdgId) ==425 ||std::abs(gpart.pdgId) ==431 ||std::abs(gpart.pdgId) ==433 ||std::abs(gpart.pdgId) ==435){
 	  D_meson=true;
 	}
-        else {
-          light=true;
-	}
+	//	else {
+	//	  light=true;
+	//	}
 	goodGenPart_idx = gj_i;
-      }      
+      }
+      if (dr > 0.8){
+	if(std::abs(gpart.pdgId) ==511 || std::abs(gpart.pdgId) ==521 ||std::abs(gpart.pdgId) ==513 ||std::abs(gpart.pdgId) ==523 ||std::abs(gpart.pdgId) ==515 ||std::abs(gpart.pdgId) ==525 ||std::abs(gpart.pdgId)==531 ||std::abs(gpart.pdgId) ==533 ||std::abs(gpart.pdgId) ==535||std::abs(gpart.pdgId) ==541||std::abs(gpart.pdgId) ==543||std::abs(gpart.pdgId) ==545||std::abs(gpart.pdgId) ==411 ||std::abs(gpart.pdgId) ==421 ||std::abs(gpart.pdgId) ==413 ||std::abs(gpart.pdgId) ==423 ||std::abs(gpart.pdgId) ==415 ||std::abs(gpart.pdgId) ==425||std::abs(gpart.pdgId) ==431 ||std::abs(gpart.pdgId) ==433 ||std::abs(gpart.pdgId) ==435){
+	  light=true;
+	  goodGenPart_idx = gj_i;
+	}
+      }
     }
-
     if(B_meson==true){
       GenPart_Flav=5;}
     else if(D_meson==true){
       GenPart_Flav=4;}
     else if(light==true){
       GenPart_Flav=0;}
-
+    
     if (GenPart_Flav == 5){
       goodSVIdxs_MatchedToGenPartB.emplace_back(sv_idx);
       goodGenPartIdxs_MatchedToSVB.emplace_back(uint(goodGenPart_idx));
@@ -175,10 +180,10 @@ void AnalysisDriverPartTagger::fillHistos_RecoJets(std::string const& h_prefix,
 
 void AnalysisDriverPartTagger::bookHistos_SVs(std::string const& h_prefix) {
   addTH1D(h_prefix + "_SV_n", linvec(0,0.1,50));
-  addTH1D(h_prefix + "_SV_pt", linvec(0, 5, 48));
-  addTH1D(h_prefix + "_SV_pt_num", linvec(0, 5,48));
-  addTH1D(h_prefix + "_SV_eta", linvec(-3, 0.1, 60));
-  addTH1D(h_prefix + "_SV_eta_num", linvec(-3, 0.1, 60));
+  addTH1D(h_prefix + "_SV_pt", linvec(0, 5,5));
+  addTH1D(h_prefix + "_SV_pt_num", linvec(0, 5,5));
+  addTH1D(h_prefix + "_SV_eta", linvec(-3.0, 0.1, 60));
+  addTH1D(h_prefix + "_SV_eta_num", linvec(-3.0, 0.1, 60));
   addTH1D(h_prefix + "_SV_phi", linvec(-3.15, 0.1, 63));
   addTH1D(h_prefix + "_SV_phi_num", linvec(-3.15, 0.1, 63));
   addTH1D(h_prefix + "_SV_mass", linvec(0,0.1,65));
@@ -186,9 +191,12 @@ void AnalysisDriverPartTagger::bookHistos_SVs(std::string const& h_prefix) {
   addTH1D(h_prefix + "_SV_dxy", linvec(0,0.1 ,50));
   addTH1D(h_prefix + "_SV_dxySig", linvec(0,1,100));
   addTH1D(h_prefix + "_SV_pAngle", linvec(-1,0.002,2000));
-  //addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20));
+  //  addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20));
   addTH1D(h_prefix + "_SV_ndof", linvec(0,1,20));
   addTH1D(h_prefix + "_SV_ndof_num", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_dlenSig", linvec(0,1,100));
+  addTH1D(h_prefix + "_SV_dlenSig_num", linvec(0,1,100));
+
 }
 
 
@@ -206,6 +214,7 @@ void AnalysisDriverPartTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
     // H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
     H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight);  
+    H1(h_prefix + "_SV_dlenSig")->Fill(sv.dlenSig, weight);
   }
 }
 
@@ -224,15 +233,16 @@ void AnalysisDriverPartTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight);
     H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
     H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
-    //H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    // H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
     H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight); 
-  
-    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dxySig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ndof>=1)){
+    H1(h_prefix + "_SV_dlenSig")->Fill(sv.dlenSig, weight);
+    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dlenSig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ndof>=1)){
       H1(h_prefix + "_SV_pt_num")->Fill(sv.p4.pt(), weight);
       H1(h_prefix + "_SV_eta_num")->Fill(sv.p4.eta(), weight);
       H1(h_prefix + "_SV_phi_num")->Fill(sv.p4.phi(), weight);
       H1(h_prefix + "_SV_mass_num")->Fill(sv.p4.mass(), weight);
       H1(h_prefix + "_SV_ndof_num")->Fill(sv.ndof, weight);   
+      H1(h_prefix + "_SV_dlenSig_num")->Fill(sv.dlenSig, weight);
     }
   }
 }
@@ -345,7 +355,7 @@ std::vector<AnalysisDriverPartTagger::SV> AnalysisDriverPartTagger::getSVs(float
   auto const* SV_pAngle = array_ptr<float>("SV_pAngle", true);
   //auto const* SV_ntracks = array_ptr<unsigned char>("SV_ntracks", true);
   auto const* SV_ndof = array_ptr<float>("SV_ndof", true);
-
+  auto const* SV_dlenSig = array_ptr<float>("SV_dlenSig", true);
   std::vector<SV> recoSVs;
   recoSVs.reserve(nSV);
   for (uint recoSVIdx = 0; recoSVIdx < nSV; ++recoSVIdx) {
@@ -357,8 +367,9 @@ std::vector<AnalysisDriverPartTagger::SV> AnalysisDriverPartTagger::getSVs(float
       recoSVs.back().dxy = SV_dxy->At(recoSVIdx);
       recoSVs.back().dxySig = SV_dxySig->At(recoSVIdx);
       recoSVs.back().pAngle = SV_pAngle->At(recoSVIdx);
-      // recoSVs.back().ntracks = SV_ntracks->At(recoSVIdx);
+      //recoSVs.back().ntracks = SV_ntracks->At(recoSVIdx);
       recoSVs.back().ndof = SV_ndof->At(recoSVIdx);
+      recoSVs.back().dlenSig = SV_dlenSig->At(recoSVIdx);
     }
   }
 

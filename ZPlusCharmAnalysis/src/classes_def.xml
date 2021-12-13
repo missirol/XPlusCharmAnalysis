@@ -1,4 +1,5 @@
 <lcgdict>
   <class name="AnalysisDriverZPlusCharm01"/>
   <class name="AnalysisDriverJets01"/>
+  <class name="AnalysisDriverTaggingEfficiency01"/>
 </lcgdict>

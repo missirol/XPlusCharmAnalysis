@@ -125,7 +125,7 @@ scram b
 cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 scp ${USER_CERN}@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/HPlusCharm_4FS_M125_13TeV_amcatnlo_pythia8_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
 voms-proxy-init --voms cms --rfc --valid 168:00
-OUTDIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test2/phys/xpluscharm/prod/$(date +%y%m%d)
+OUTDIR=/pnfs/psi.ch/cms/trivcat/store/user/${USER}/test/phys/xpluscharm/prod/$(date +%y%m%d)
 bdriver_mg5naod \
 -d ../../../../../../cmssw_areas \
 -w prod/wfs/HPlusCharm_4FS_HToGG_M125_workflows_UL18.json \

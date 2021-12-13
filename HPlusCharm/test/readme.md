@@ -11,3 +11,34 @@ Steps to analyse a NANOAOD file:
     ```
     xpcRun -o tmp.root -p AnalysisDriverHggPlusCharm -n 10000 -i root://cms-xrd-global.cern.ch//store/mc/RunIISummer19UL18NanoAODv2/GluGluHToGG_M125_TuneCP5_13TeV-amcatnloFXFX-pythia8_storeWeights/NANOAODSIM/106X_upgrade2018_realistic_v15_L1v1-v1/50000/BB278A38-E6E6-5E4E-8698-98DFBF71F24C.root
     ```
+
+---
+
+To use `GenXSecAnalyzer` to determine the cross section of a process from the EDM files of its MC sample:
+```
+cmsRun macros/genXSecAnalyser_cfg.py inputFiles="file:${GEN_INPUTDIR}/job_*/GEN.root"
+```
+
+---
+
+Notes on running analysis of H+c MC samples in `GEN` and `nGEN` format:
+
+1. Run `GenXSecAnalyzer` on `GEN` files, and `AnalysisDriverHggPlusCharmGENLevelV2` on `nGEN` files:
+   ```
+   INPDIR=tmp
+   OUTDIR=tmp_plots
+
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/hPlusCharm_HToGG_analysis.sh "${INPDIR}"
+   ```
+   To check the cross-section values in the `.txt` outputs from `genXSecAnalyser_cfg.py`:
+   ```
+   grep -i 'After matching' "${INPDIR}"/*.txt | sort -u | sed "s|${INPDIR}/hc_||" | sed 's|_genXSecAn.txt:After matching: total cross section =||'
+   ```
+   This step produces `.txt` files with the outputs of `genXSecAnalyser_cfg.py` which include the cross-section values,
+   and `.root` files with histograms (outputs of a basic GEN-level analysis done with `AnalysisDriverHggPlusCharmGENLevelV2`).
+   It currently runs locally (not on the batch system), and takes a few hours to complete for O(10) MC samples.
+
+1. Produce comparison plots:
+   ```
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/plots_HggPlusCharmGENLevelV2.py -i "${INPDIR}" -o "${OUTDIR}"
+   ```

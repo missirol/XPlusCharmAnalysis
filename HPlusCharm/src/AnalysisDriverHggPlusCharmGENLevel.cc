@@ -6,20 +6,20 @@
 
 #include <Math/GenVector/VectorUtil.h>
 
-#include "XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevelV2.h"
+#include "XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevel.h"
 #include "XPlusCharmAnalysis/Core/interface/Utils.h"
 
-AnalysisDriverHggPlusCharmGENLevelV2::AnalysisDriverHggPlusCharmGENLevelV2(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode) : AnalysisDriverHggPlusCharmGENLevelV2(outputFilePath, outputFileMode) {
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode) : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
 
   includeScaleVars_ = true;
   includePDFVars_ = true;
 }
 
-AnalysisDriverHggPlusCharmGENLevelV2::AnalysisDriverHggPlusCharmGENLevelV2(const std::string& outputFilePath, const std::string& outputFileMode)
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath, const std::string& outputFileMode)
   : AnalysisDriverBase(outputFilePath, outputFileMode) {}
 
-void AnalysisDriverHggPlusCharmGENLevelV2::init() {
+void AnalysisDriverHggPlusCharmGENLevel::init() {
 
   // event-counter histograms (unweighted and weighted)
   addTH1D("eventsProcessed", {0, 1});
@@ -35,7 +35,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::init() {
 }
 
 // event analysis: function executed inside the event loop
-void AnalysisDriverHggPlusCharmGENLevelV2::analyze() {
+void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   H1("eventsProcessed")->Fill(0.5);
 
   auto const Generator_weight = *value_ptr<float>("Generator_weight", true);
@@ -153,7 +153,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::analyze() {
   FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
 }
 
-std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> AnalysisDriverHggPlusCharmGENLevelV2::getGenJets(float const minPt, float const maxAbsEta, std::vector<ROOT::Math::PtEtaPhiMVector> const& p4Vetos, float const minOverlapDeltaR, bool const sortByPt) {
+std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> AnalysisDriverHggPlusCharmGENLevel::getGenJets(float const minPt, float const maxAbsEta, std::vector<ROOT::Math::PtEtaPhiMVector> const& p4Vetos, float const minOverlapDeltaR, bool const sortByPt) {
   auto const nGenJet = *value_ptr<uint>("nGenJet", true);
   auto const* GenJet_pt = array_ptr<float>("GenJet_pt", true);
   auto const* GenJet_eta = array_ptr<float>("GenJet_eta", true);
@@ -191,7 +191,7 @@ std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> AnalysisDriverHggPlusC
   return genJets;
 }
 
-void AnalysisDriverHggPlusCharmGENLevelV2::bookGENHistos(std::string const& h_prefix, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_prefix, bool const includeScaleVars, bool const includePDFVars) {
 
   std::vector<std::string> dirNames({"Nominal"});
 
@@ -250,7 +250,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::bookGENHistos(std::string const& h_pr
   }
 }
 
-void AnalysisDriverHggPlusCharmGENLevelV2::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevelV2::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> const& genJets, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevel::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genJets, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   FillH1(h_prefix + "_Yield", 0.5, weights, includeScaleVars, includePDFVars);
 
   FillH1(h_prefix + "_GenHiggs_pt", genHiggs.p4.pt(), weights, includeScaleVars, includePDFVars);
@@ -297,7 +297,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::FillGENHistos(std::string const& h_pr
   FillHistos_GenJets(h_prefix+"_GenJetB", genJets, GenJetIdxs_B, weights, includeScaleVars, includePDFVars);
 }
 
-void AnalysisDriverHggPlusCharmGENLevelV2::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> const& genjets, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genjets, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   FillH1(h_prefix + "_n", genjets.size(), weights, includeScaleVars, includePDFVars);
   int idx = -1;
   for (auto const& genjet : genjets) {
@@ -320,7 +320,7 @@ void AnalysisDriverHggPlusCharmGENLevelV2::FillHistos_GenJets(std::string const&
   }
 }
 
-void AnalysisDriverHggPlusCharmGENLevelV2::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevelV2::GenJet> const& genjets, std::vector<size_t> const& idxs, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genjets, std::vector<size_t> const& idxs, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   FillH1(h_prefix + "_n", idxs.size(), weights, includeScaleVars, includePDFVars);
   for (size_t idx = 0; idx < idxs.size(); ++idx) {
     assert(idxs.at(idx) < genjets.size());

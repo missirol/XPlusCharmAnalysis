@@ -1,14 +1,14 @@
-#ifndef XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevelV2_h
-#define XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevelV2_h
+#ifndef XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevel_h
+#define XPlusCharmAnalysis_HPlusCharm_AnalysisDriverHggPlusCharmGENLevel_h
 
 #include <XPlusCharmAnalysis/Core/interface/AnalysisDriverBase.h>
 #include <Math/Vector4D.h>
 #include <vector>
 
-class AnalysisDriverHggPlusCharmGENLevelV2 : public AnalysisDriverBase {
+class AnalysisDriverHggPlusCharmGENLevel : public AnalysisDriverBase {
 public:
-  explicit AnalysisDriverHggPlusCharmGENLevelV2(const std::string& outputFilePath = "", const std::string& outputFileMode = "recreate");
-  explicit AnalysisDriverHggPlusCharmGENLevelV2(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode = "recreate");
+  explicit AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath = "", const std::string& outputFileMode = "recreate");
+  explicit AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode = "recreate");
 
   void init() override;
   void analyze() override;
@@ -53,7 +53,7 @@ protected:
 };
 
 template<typename VARTYPE>
-void AnalysisDriverHggPlusCharmGENLevelV2::FillH1(std::string const& h_name, VARTYPE const var, AnalysisDriverHggPlusCharmGENLevelV2::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillH1(std::string const& h_name, VARTYPE const var, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   H1("Nominal/"+h_name)->Fill(var, weights.nominal);
 
   if(includeScaleVars){

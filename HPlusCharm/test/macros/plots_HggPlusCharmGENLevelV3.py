@@ -3,14 +3,15 @@ import argparse
 import os
 import ROOT
 import re
-import numpy as np
+from math import sqrt
 
 from XPlusCharmAnalysis.Core.utils.common import *
 from XPlusCharmAnalysis.Core.utils.analysis.th1 import *
 from XPlusCharmAnalysis.Core.utils.analysis.plot import *
 
-def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[]):
+def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[], scale_only = True):
    h0 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
+   h1 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
 
    systHistos = {}
    for LHEScaleIdx in range(9):
@@ -18,122 +19,59 @@ def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[]):
      systDirName = 'LHEScale'+str(LHEScaleIdx)
      systHistos[systDirName] = get_histo_from_rootfile(theTFile, systDirName+'/'+theHistoKey, theBinEdges)
 
+   nreplicas = 101
+   systHistos_pdf = {}
+   for LHEPdfIdx in range(nreplicas):
+     systDirName = 'LHEPdf'+str(LHEPdfIdx)
+     systHistos_pdf[systDirName] = get_histo_from_rootfile(theTFile, systDirName+'/'+theHistoKey, theBinEdges)
+
    for binIdx in range(2+h0.GetNbinsX()):
      h0_bc = h0.GetBinContent(binIdx)
      max_syst_diff = -1.
      for systKey in systHistos:
        max_syst_diff = max(max_syst_diff, abs(h0_bc - systHistos[systKey].GetBinContent(binIdx)))
-     h0.SetBinError(binIdx, max_syst_diff)
-
+     
+     Sum = 0
+     for systKey in systHistos_pdf: 
+       Sum = Sum + pow((systHistos_pdf[systKey].GetBinContent(binIdx) - h0_bc), 2)
+     h0.SetBinError(binIdx, max_syst_diff) if scale_only else h0.SetBinError(binIdx, sqrt(pow((max_syst_diff), 2) + Sum/(nreplicas-1))) 
    return h0
 
-def get_GENHistos(tfilepath, xsecTimesLumi, scale_option='',normToOne=False):
+def get_GENHistos(tfilepath, xsecTimesLumi, scale_option='', book_dict={}, normToOne=False, scale_only = True):
 
    tfile = ROOT.TFile.Open(tfilepath)
 
-   sampleHistos = {}
+   sampleHistos      = {}
+   sampleHistos_stat = {}
 
-   # 1-bin histogram with yields before cuts
-   sampleHistos['NoCuts_norm'] = get_histo_withTheoryUnc(tfile, 'NoCuts_Yield')
-   sampleHistos['NoCuts_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenHiggs_pt', [])
-   sampleHistos['NoCuts_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenHiggs_eta', [5])
-   sampleHistos['NoCuts_nGenJets'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenJet_n', [])
-   sampleHistos['NoCuts_nCharmGenJets'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenJetC_n', [])
-
-   
-   sampleHistos['GoodDiphoton_norm'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_Yield')
-   sampleHistos['GoodDiphoton_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenHiggs_pt', [])
-   sampleHistos['GoodDiphoton_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphoton_nGenJets'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenJet_n', [])
-   sampleHistos['GoodDiphoton_nCharmGenJets'] = get_histo_withTheoryUnc(tfile, 'AfterGenHggPhotonPtEtaCut_GenJetC_n', [])
-
-   sampleHistos['GoodDiphotonPlusCharmPt10_norm'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_Yield')
-   sampleHistos['GoodDiphotonPlusCharmPt10_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenHiggs_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt10_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC0_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt10_GenJetC0_eta', [5])
-
-   sampleHistos['GoodDiphotonPlusCharmPt25_norm'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_Yield')
-   sampleHistos['GoodDiphotonPlusCharmPt25_HiggsPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenHiggs_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt25_HiggsEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetPt'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC0_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetEta'] = get_histo_withTheoryUnc(tfile, 'HasGenHggAndCharmGenJetPt25_GenJetC0_eta', [5])
+   for histo_cut in book_dict:
+      for row in book_dict[histo_cut]:
+         sampleHistos      [histo_cut+'_'+row[0]] = get_histo_withTheoryUnc(tfile, row[1], row[2], scale_only)
+         sampleHistos_stat [histo_cut+'_'+row[0]] = get_histo_from_rootfile(tfile, 'Nominal/'+row[1], row[2])
 
    # sum-of-weights (assuming input file accounts for the full MC sample)
    h_normFactors = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
-   sampleHistos['NORM'] = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
+   sampleHistos     ['NORM'] = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
+   sampleHistos_stat['NORM'] = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
 
    # conversion factor: MC-events -> expected events in Data
    yieldFactor = xsecTimesLumi / h_normFactors.GetBinContent(1)
    
    # normalise all histograms to target luminosity
    for _tmp in sampleHistos:
-     sampleHistos[_tmp].Scale(yieldFactor, scale_option)
+     sampleHistos     [_tmp].Scale(yieldFactor, scale_option)
+     sampleHistos_stat[_tmp].Scale(yieldFactor, scale_option)
      #for binIdx in range(2+sampleHistos[_tmp].GetNbinsX()):
      #  sampleHistos[_tmp].SetBinError(binIdx, sampleHistos[_tmp].GetBinContent(binIdx)*yieldFactor)
 
    if normToOne:
      for _tmp in sampleHistos:
-       sampleHistos[_tmp].Scale(1./sampleHistos[_tmp].Integral(0,-1))
-
+       sampleHistos     [_tmp].Scale(1./sampleHistos[_tmp].Integral(0,-1))
+       sampleHistos_stat[_tmp].Scale(1./sampleHistos[_tmp].Integral(0,-1))
    # close input file
    tfile.Close()
 
-   return sampleHistos
-
-def get_GENHistos_Stat(tfilepath, xsecTimesLumi, scale_option='',normToOne=False):
-
-   tfile = ROOT.TFile.Open(tfilepath)
-
-   sampleHistos = {}
-
-   # 1-bin histogram with yields before cuts
-   sampleHistos['NoCuts_norm'] = get_histo_from_rootfile(tfile, 'Nominal/'+'NoCuts_Yield')
-   sampleHistos['NoCuts_HiggsPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenHiggs_pt', [])
-   sampleHistos['NoCuts_HiggsEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenHiggs_eta', [5])
-   sampleHistos['NoCuts_nGenJets'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenJet_n', [])
-   sampleHistos['NoCuts_nCharmGenJets'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenJetC_n', [])
-
-   
-   sampleHistos['GoodDiphoton_norm'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_Yield')
-   sampleHistos['GoodDiphoton_HiggsPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenHiggs_pt', [])
-   sampleHistos['GoodDiphoton_HiggsEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphoton_nGenJets'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenJet_n', [])
-   sampleHistos['GoodDiphoton_nCharmGenJets'] = get_histo_from_rootfile(tfile, 'Nominal/'+'AfterGenHggPhotonPtEtaCut_GenJetC_n', [])
-
-   sampleHistos['GoodDiphotonPlusCharmPt10_norm'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt10_Yield')
-   sampleHistos['GoodDiphotonPlusCharmPt10_HiggsPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt10_GenHiggs_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt10_HiggsEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt10_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt10_GenJetC0_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt10_CharmGenJetEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt10_GenJetC0_eta', [5])
-
-   sampleHistos['GoodDiphotonPlusCharmPt25_norm'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt25_Yield')
-   sampleHistos['GoodDiphotonPlusCharmPt25_HiggsPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt25_GenHiggs_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt25_HiggsEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt25_GenHiggs_eta', [5])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetPt'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt25_GenJetC0_pt', [])
-   sampleHistos['GoodDiphotonPlusCharmPt25_CharmGenJetEta'] = get_histo_from_rootfile(tfile, 'Nominal/'+'HasGenHggAndCharmGenJetPt25_GenJetC0_eta', [5])
-
-   # sum-of-weights (assuming input file accounts for the full MC sample)
-   h_normFactors = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
-   sampleHistos['NORM'] = get_histo_from_rootfile(tfile, 'eventsProcessedWeighted')
-
-   # conversion factor: MC-events -> expected events in Data
-   yieldFactor = xsecTimesLumi / h_normFactors.GetBinContent(1)
-   
-   # normalise all histograms to target luminosity
-   for _tmp in sampleHistos:
-     sampleHistos[_tmp].Scale(yieldFactor, scale_option)
-     #for binIdx in range(2+sampleHistos[_tmp].GetNbinsX()):
-     #  sampleHistos[_tmp].SetBinError(binIdx, sampleHistos[_tmp].GetBinContent(binIdx)*yieldFactor)
-
-   if normToOne:
-     for _tmp in sampleHistos:
-       sampleHistos[_tmp].Scale(1./sampleHistos[_tmp].Integral(0,-1))
-
-   # close input file
-   tfile.Close()
-
-   return sampleHistos
+   return sampleHistos, sampleHistos_stat
 
 ##
 ## main
@@ -203,7 +141,9 @@ if __name__ == '__main__':
    # Normalise all histograms to unit integral
    NORM_TO_ONE = False
    XSEC = True
+   SCALE_ONLY = False
   
+  #list of MC samples
    mcLabels = [
      '3FS_MuRFScaleDynX0p25_PSScaleDynX0p25',
      '3FS_MuRFScaleDynX0p50_PSScaleDynX0p50',
@@ -231,6 +171,38 @@ if __name__ == '__main__':
    Rplot_scale  = {}
    Rplot_stat   = {}
 
+   Book_Histos_Dict = {
+     'NoCuts': [
+       ('norm',          'NoCuts_Yield',        [] ), 
+       ('HiggsPt',       'NoCuts_GenHiggs_pt',  [] ), 
+       ('HiggsEta',      'NoCuts_GenHiggs_eta', [5]),
+       ('nGenJets',      'NoCuts_GenJet_n',     [] ),
+       ('nCharmGenJets', 'NoCuts_GenJetC_n',    [] )
+     ],
+     'GoodDiphoton':[
+       ('norm',          'AfterGenHggPhotonPtEtaCut_Yield',        [] ), 
+       ('HiggsPt',       'AfterGenHggPhotonPtEtaCut_GenHiggs_pt',  [] ), 
+       ('HiggsEta',      'AfterGenHggPhotonPtEtaCut_GenHiggs_eta', [5]),
+       ('nGenJets',      'AfterGenHggPhotonPtEtaCut_GenJet_n',     [] ),
+       ('nCharmGenJets', 'AfterGenHggPhotonPtEtaCut_GenJetC_n',    [] )
+     ],
+     'GoodDiphotonPlusCharmPt10':[
+       ('norm',           'HasGenHggAndCharmGenJetPt10_Yield',        [] ), 
+       ('HiggsPt',        'HasGenHggAndCharmGenJetPt10_GenHiggs_pt',  [] ), 
+       ('HiggsEta',       'HasGenHggAndCharmGenJetPt10_GenHiggs_eta', [5]),
+       ('CharmGenJetPt',  'HasGenHggAndCharmGenJetPt10_GenJetC0_pt',  [] ),
+       ('CharmGenJetEta', 'HasGenHggAndCharmGenJetPt10_GenJetC0_eta', [5])
+     ],
+     'GoodDiphotonPlusCharmPt25':[
+       ('norm',           'HasGenHggAndCharmGenJetPt25_Yield',        [] ), 
+       ('HiggsPt',        'HasGenHggAndCharmGenJetPt25_GenHiggs_pt',  [] ), 
+       ('HiggsEta',       'HasGenHggAndCharmGenJetPt25_GenHiggs_eta', [5]),
+       ('CharmGenJetPt',  'HasGenHggAndCharmGenJetPt25_GenJetC0_pt',  [] ),
+       ('CharmGenJetEta', 'HasGenHggAndCharmGenJetPt25_GenJetC0_eta', [5])
+     ],
+   }
+
+   #Xsect histo, Xsection ratio histo
    Xhistos = {
      'XSections_4FS_stat' : {
         'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],
@@ -239,7 +211,7 @@ if __name__ == '__main__':
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
      },
      'XSections_3FS' : {
-        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],                            #Xsect histo, Xsection ratio histo
+        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],                            
         'GoodDiphoton_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt10_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
@@ -258,6 +230,7 @@ if __name__ == '__main__':
         },
    }
 
+    # Legend for the different MC samples
    legendDict = {
      '3FS_MuRFScaleDynX0p25_PSScaleDynX0p25': '3FS (#mu=H_{T}/2*0.25, R_{sh}=H_{T}/2*0.25)',
      '3FS_MuRFScaleDynX0p50_PSScaleDynX0p50': '3FS (#mu=H_{T}/2*0.5,  R_{sh}=H_{T}/2*0.5)',
@@ -314,11 +287,12 @@ if __name__ == '__main__':
      if mcXSec == None:
        KILL(log_prx+'failed to find cross-section value in .txt file: '+xsecLogFilePath)
 
-     histos_scale[mcLabel] = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
-     histos_stat[mcLabel]  = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
-     Rplot_scale[mcLabel]  = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
-     Rplot_stat[mcLabel]   = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
-
+     #histos_scale[mcLabel] = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
+     #histos_stat[mcLabel]  = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
+     #Rplot_scale[mcLabel]  = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
+     #Rplot_stat[mcLabel]   = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
+     histos_scale[mcLabel], histos_stat[mcLabel]  = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
+     Rplot_scale[mcLabel],  Rplot_stat[mcLabel]   = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
      
      labels = re.split('3FS |4FS ', legendDict[mcLabel]) # Fill X-Section comparison plot, in each entry of the dictionary there are 2 plots to do the ratio
      if mcLabel.split('_')[0] == '3FS':
@@ -432,16 +406,16 @@ if __name__ == '__main__':
        ('3FS_MuRFScaleDynX1p00_PSScaleDynX1p00', ROOT.kBlue-4,   ROOT.kBlue-4),
        ('3FS_MuRFScaleDynX1p50_PSScaleDynX1p50', ROOT.kBlue+1,   ROOT.kBlue+1),
        ('3FS_MuRFScaleDynX2p00_PSScaleDynX2p00', ROOT.kBlue+2,   ROOT.kBlue+2),
-       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
+       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2,   ROOT.kCyan+2),
      ],
 
      '4FS_Dynamic': [
-       ('4FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kRed-7, ROOT.kRed-7),
-       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0, ROOT.kRed+0),
-       ('4FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kRed-9, ROOT.kRed-9),
-       ('4FS_MuRFScaleDynX1p00_PSScaleDynX1p00', ROOT.kRed+1, ROOT.kRed+1),
-       ('4FS_MuRFScaleDynX1p50_PSScaleDynX1p50', ROOT.kRed+2, ROOT.kRed+2),
-       ('4FS_MuRFScaleDynX2p00_PSScaleDynX2p00', ROOT.kRed+3, ROOT.kRed+3),
+       ('4FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kRed-7,    ROOT.kRed-7),
+       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0,    ROOT.kRed+0),
+       ('4FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kRed-9,    ROOT.kRed-9),
+       ('4FS_MuRFScaleDynX1p00_PSScaleDynX1p00', ROOT.kRed+1,    ROOT.kRed+1),
+       ('4FS_MuRFScaleDynX1p50_PSScaleDynX1p50', ROOT.kRed+2,    ROOT.kRed+2),
+       ('4FS_MuRFScaleDynX2p00_PSScaleDynX2p00', ROOT.kRed+3,    ROOT.kRed+3),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
      ],
 
@@ -454,7 +428,8 @@ if __name__ == '__main__':
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX1p00', ROOT.kOrange+1, ROOT.kOrange+1),
      ],
-
+    
+    ## Comparisons for same mu_R/F choice and different PS scale
      'PS_Comparison_3FS_fixed': [
        ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
        ('3FS_MuRFScaleFixedV01_PSScaleDynX1p00', ROOT.kCyan+4, ROOT.kCyan+4),
@@ -489,6 +464,7 @@ if __name__ == '__main__':
        ('4FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kRed-9, ROOT.kRed-9),
      ],
 
+    ## Comparisons for same mu_R/F and PS and different FS
      '3vs4FS_Comparison_Nominal': [
        ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0, ROOT.kRed+0),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
@@ -503,14 +479,14 @@ if __name__ == '__main__':
        ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
      ],
 
-     ## Comparisons mu_R/F set equal to PS-RefScale
+     ## Comparisons Xsections
      'XSection_vs_scales': [
        ('XSections_4FS_stat', ROOT.kRed+1,  ROOT.kRed+1),
        ('XSections_3FS_stat', ROOT.kBlue+0, ROOT.kBlue+0),
        ('XSections_4FS',      ROOT.kRed+1,  ROOT.kRed+1),
        ('XSections_3FS',      ROOT.kBlue+0, ROOT.kBlue+0),
      ],
-
+     ## ratio plots
      '3over4FS_Comparison': [
        (('3FS_MuRFScaleDynX0p25_PSScaleDynX0p25', '4FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kRed+2,  ROOT.kRed+2,  ROOT.kAzure-4,  ROOT.kAzure-4 )),
        (('3FS_MuRFScaleDynX0p50_PSScaleDynX0p50', '4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0,  ROOT.kRed+0,  ROOT.kAzure-2,  ROOT.kAzure-2 )),
@@ -550,6 +526,7 @@ if __name__ == '__main__':
        canvas.SetRightMargin(0.05)
        canvas.SetLeftMargin(0.15)
 
+       #Different pad settings for different plot type
        if (plotType != 'XSection_vs_scales' and '3over4FS' not in plotType):
         pad1Ylow   = 0.3
         pad1Bmarg  = 0.005
@@ -583,7 +560,7 @@ if __name__ == '__main__':
 
        if '3over4FS' not in plotType:
          for (histoKey, color1, color2) in plotTypeDict[plotType]:
-          if plotType != 'XSection_vs_scales': 
+          if plotType != 'XSection_vs_scales':                     # Normal plot + ratio
             SAVE = True
             canvas.cd()
             pad1.cd()
@@ -637,7 +614,8 @@ if __name__ == '__main__':
             Rplot_stat [histoKey][plotKey].Draw('e3,same')
             #leg.AddEntry(Rplot_scale[histoKey][plotKey], legendDict[histoKey], 'le')
             leg.AddEntry(histos_scale[histoKey][plotKey], legendDict[histoKey], 'le')
-          elif plotKey.split('_')[1] == 'norm' and plotType == 'XSection_vs_scales' :
+
+          elif plotKey.split('_')[1] == 'norm' and plotType == 'XSection_vs_scales' :       # Xsection plots + ratio
             SAVE = True
             canvas.cd()
             pad1.cd()
@@ -725,7 +703,7 @@ if __name__ == '__main__':
             l3.Draw('same')
             l4.Draw('same')
   
-       elif '3over4FS' in plotType:
+       elif '3over4FS' in plotType:               # only ratio
         SAVE = True
        
         for (histoKey1, histoKey2, color1, color2, color3, color4) in plotTypeDict[plotType]:

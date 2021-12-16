@@ -38,8 +38,8 @@ runJob(){
   [ $# -eq 2 ] || (return 1)
   cd "${OUTPUTDIR}"
   cmsRun "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py inputFiles="file:${2}/job_*/GEN.root" &> "${1}"_genXSecAn.txt
-  rm -f "${1}"_hggPlusCharmGENLevelV2.root
-  xpcRun -i "${2}/job_*/NANOGEN.root" -o "${1}"_hggPlusCharmGENLevelV2.root -p AnalysisDriverHggPlusCharmGENLevelV2
+  rm -f "${1}"_hggPlusCharmGENLevel.root
+  xpcRun -i "${2}/job_*/NANOGEN.root" -o "${1}"_hggPlusCharmGENLevel.root -p AnalysisDriverHggPlusCharmGENLevel
 }
 
 mkdir -p "${OUTPUTDIR}"

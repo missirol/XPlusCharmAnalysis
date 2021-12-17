@@ -64,4 +64,18 @@ checkConfig_grep "True = fixed_fac_scale" 1 "${BASE_DIR}"/cards/HPlusBottomGENVa
 checkConfig_grep "1.0 = mur_over_ref" 1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*_MuRFScaleFixed*/*_run_card.dat
 checkConfig_grep "1.0 = muf_over_ref" 1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*_MuRFScaleFixed*/*_run_card.dat
 
+checkConfig_grep '4 0.000000e+00 # MC'  1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_param_card.dat
+checkConfig_grep '5 4.920000e+00 # MB'  1 "${BASE_DIR}"/cards/HPlusBottomGENVal_4FS_*/*_param_card.dat
+checkConfig_grep '5 0.000000e+00 # MB'  1 "${BASE_DIR}"/cards/HPlusBottomGENVal_5FS_*/*_param_card.dat
+checkConfig_grep '4 0.000000e+00 # ymc' 1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_param_card.dat
+checkConfig_grep '5 4.180000e+00 # ymb' 1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_param_card.dat
+
+checkConfig_grep 'runalpha(apimZ,MDL_MZ,mbmb,4d0,4,0,apimb)' 4 "${BASE_DIR}"/cards/HPlusBottomGENVal_4FS_*/*_mg5amc.patch
+checkConfig_grep 'runalpha(apimZ,MDL_MZ,mbmb,4d0,4,0,apimb)' 2 "${BASE_DIR}"/cards/HPlusBottomGENVal_5FS_*/*_mg5amc.patch
+checkConfig_grep 'runalpha(apimZ,MDL_MZ,mbmb,5d0,4,0,apimb)' 2 "${BASE_DIR}"/cards/HPlusBottomGENVal_5FS_*/*_mg5amc.patch
+checkConfig_grep 'MDL_MZ,3d0' 0 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_mg5amc.patch
+checkConfig_grep 'MDL_YC'     0 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_mg5amc.patch
+
+checkConfig_grep 'loop_sm_MSbar_yb_yc.tar.gz' 1 "${BASE_DIR}"/cards/HPlusBottomGENVal_*/*_extramodels.dat
+
 unset BASE_DIR checkConfig_grep

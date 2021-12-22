@@ -1,5 +1,14 @@
 Description of private MC production campaigns
 
+* `prod_211221.sh`:
+
+  - `HPlusBottomGENVal` samples: 4FS and 5FS H+b NLO samples in GEN-only format to be used to study FS uncertainties,
+    and choice of renormalisation/factorisation/parton-shower scales (similarly to the samples of `prod_211130` for H+c).
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_211221
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_211130.sh`:
 
   - `HPlusCharmGENVal` samples: 3FS and 4FS H+c NLO samples in GEN-only format to be used to study FS uncertainties,

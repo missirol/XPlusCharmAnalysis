@@ -53,7 +53,7 @@ for sampleTag_i in "${SAMPLE_TAGS[@]}"; do
   -f "${BASE_DIR}"/prod/fragments/"${sampleTag_i}".py \
   -p filelist:"${BASE_DIR}"/prod/data/MinBias_RunIISummer19UL18SIM_SIM.txt \
   -o "${OUT_DIR}"/output_"${sampleTag_i}" \
-  -l 1 -j 1000 -n "${NUM_EVENTS}" --cpus 4 --mem 4000 --time 08:00:00
+  -l 1 -j 1000 -n "${NUM_EVENTS}" --cpus 1 --mem 1000 --time 08:00:00
 
   unset NUM_EVENTS
 done

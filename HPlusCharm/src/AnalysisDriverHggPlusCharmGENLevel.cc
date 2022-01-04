@@ -52,7 +52,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   auto const nLHEPdfWeight = *value_ptr<UInt_t>("nLHEPdfWeight", true);
   auto const* LHEPdfWeight = array_ptr<float>("LHEPdfWeight", true);
 
-  if(!LHEPdfWeight or nLHEPdfWeight != 101){
+  if(LHEPdfWeight == nullptr){
     throw std::runtime_error("invalid LHEPdfWeight");
   }
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import argparse
 import os
+import stat
 import json
 import multiprocessing
 from commands import getstatusoutput
@@ -16,6 +17,7 @@ def showCommand(cmd):
   return 0
 
 def getCommand(**kwargs):
+  jobLabel = kwargs.get('jobLabel')
   inputDir = kwargs.get('inputDir')
   inputSubDirPrefix = kwargs.get('inputSubDirPrefix')
   cmsRunCfgGenXSecAnalyser = kwargs.get('cmsRunCfgGenXSecAnalyser')
@@ -23,22 +25,32 @@ def getCommand(**kwargs):
   outputFileName = kwargs.get('outputFileName')
   pluginName = kwargs.get('pluginName')
 
-  outputROOTFile = os.path.join(outputDir, outputFileName)
+  outputROOTFile = outputFileName
   if not outputROOTFile.endswith('.root'):
     outputROOTFile += '.root'
 
   outputLogFile = outputROOTFile[:-5]+'.log'
 
+  cmsRunCfgGenXSecAnalyserRelPath = os.path.relpath(cmsRunCfgGenXSecAnalyser, outputDir)
+
   cmds = [
-    'cmsRun '+cmsRunCfgGenXSecAnalyser+' inputFiles="file:'+inputDir+'/'+inputSubDirPrefix+'_*/GEN.root" &> '+outputDir+'/genXSecAn.txt',
+    'echo "Started: '+jobLabel+'"',
+    'cd '+outputDir,
+    'cmsRun '+cmsRunCfgGenXSecAnalyserRelPath+' inputFiles="file:'+inputDir+'/'+inputSubDirPrefix+'_*/GEN.root" &> genXSecAn.txt',
+    'echo "Finished: '+jobLabel+' [GenXSecAnalyser]"',
     'rm -f '+outputROOTFile,
     'xpcRun -i "'+inputDir+'/job_*/NANOGEN.root" -o '+outputROOTFile+' -p '+pluginName+' &> '+outputLogFile,
+    'echo "Finished: '+jobLabel+' [xpcRun]"',
   ]
 
-  the_cmd = ' && '.join(cmds)
-  the_cmd = 'echo "'+the_cmd+'" > '+os.path.join(outputDir, 'cmdLog')+' && '+the_cmd
+  runScript = os.path.join(outputDir, 'run.sh')
 
-  return the_cmd
+  with open(runScript, 'w') as ofile:
+    ofile.write('#!/bin/bash -e\n')
+    for cmd in cmds: ofile.write('\n'+cmd+'\n')
+    os.chmod(ofile.name, os.stat(ofile.name).st_mode | stat.S_IEXEC)
+
+  return runScript
 
 # main function
 def main():
@@ -99,9 +111,10 @@ def main():
 
   for sampleTag in sorted(inputDatasets.keys()):
     outputSubDir = os.path.join(outputDir, sampleTag)
-    MKDIRP(outputSubDir, dry_run=opts.dry_run, verbose=(opts.verbosity > 0))
+    MKDIRP(outputSubDir, dry_run=False, verbose=(opts.verbosity > 0))
 
     commands.append(getCommand(**{
+      'jobLabel': sampleTag,
       'inputDir': inputDatasets[sampleTag],
       'inputSubDirPrefix': opts.jobdirname,
       'cmsRunCfgGenXSecAnalyser': os.environ['CMSSW_BASE']+'/src/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py',

@@ -30,9 +30,9 @@ def getCommand(**kwargs):
   outputLogFile = outputROOTFile[:-5]+'.log'
 
   cmds = [
-    'echo cmsRun '+cmsRunCfgGenXSecAnalyser+' inputFiles="file:'+inputDir+'/'+inputSubDirPrefix+'_*/GEN.root" &> '+outputDir+'/genXSecAn.txt',
-    'echo rm -f '+outputROOTFile,
-    'echo xpcRun -i "'+inputDir+'/job_*/NANOGEN.root" -o '+outputROOTFile+' -p '+pluginName+' &> '+outputLogFile,
+    'cmsRun '+cmsRunCfgGenXSecAnalyser+' inputFiles="file:'+inputDir+'/'+inputSubDirPrefix+'_*/GEN.root" &> '+outputDir+'/genXSecAn.txt',
+    'rm -f '+outputROOTFile,
+    'xpcRun -i "'+inputDir+'/job_*/NANOGEN.root" -o '+outputROOTFile+' -p '+pluginName+' &> '+outputLogFile,
   ]
 
   the_cmd = ' && '.join(cmds)

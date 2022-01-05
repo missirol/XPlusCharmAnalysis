@@ -32,6 +32,8 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
   bookGENHistos("AfterGenHggPhotonPtEtaCut", includeScaleVars_, includePDFVars_);
   bookGENHistos("HasGenHggAndCharmGenJetPt10", includeScaleVars_, includePDFVars_);
   bookGENHistos("HasGenHggAndCharmGenJetPt25", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndBottomGenJetPt10", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndBottomGenJetPt25", includeScaleVars_, includePDFVars_);
 }
 
 // event analysis: function executed inside the event loop
@@ -50,7 +52,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   auto const nLHEPdfWeight = *value_ptr<UInt_t>("nLHEPdfWeight", true);
   auto const* LHEPdfWeight = array_ptr<float>("LHEPdfWeight", true);
 
-  if(!LHEPdfWeight or nLHEPdfWeight != 101){
+  if(LHEPdfWeight == nullptr){
     throw std::runtime_error("invalid LHEPdfWeight");
   }
 
@@ -138,8 +140,10 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
       break;
     }
   }
-  if(not hasGenJetC_pt10) return;
-  FillGENHistos("HasGenHggAndCharmGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+
+  if(hasGenJetC_pt10){
+    FillGENHistos("HasGenHggAndCharmGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  }
 
   // Event Selection: at least 1 Charm-GenJet with pT>25 GeV
   bool hasGenJetC_pt25{false};
@@ -149,8 +153,36 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
       break;
     }
   }
-  if(not hasGenJetC_pt25) return;
-  FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+
+  if(hasGenJetC_pt25){
+    FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+  }
+
+  // Event Selection: at least 1 Bottom-GenJet with pT>10 GeV
+  bool hasGenJetB_pt10{false};
+  for(auto const& gj : genJets_pt10){
+    if(std::abs(gj.hadronFlavour) == 5){
+      hasGenJetB_pt10 = true;
+      break;
+    }
+  }
+
+  if(hasGenJetB_pt10){
+    FillGENHistos("HasGenHggAndBottomGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  }
+
+  // Event Selection: at least 1 Bottom-GenJet with pT>25 GeV
+  bool hasGenJetB_pt25{false};
+  for(auto const& gj : genJets_pt25){
+    if(std::abs(gj.hadronFlavour) == 5){
+      hasGenJetB_pt25 = true;
+      break;
+    }
+  }
+
+  if(hasGenJetB_pt25){
+    FillGENHistos("HasGenHggAndBottomGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+  }
 }
 
 std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> AnalysisDriverHggPlusCharmGENLevel::getGenJets(float const minPt, float const maxAbsEta, std::vector<ROOT::Math::PtEtaPhiMVector> const& p4Vetos, float const minOverlapDeltaR, bool const sortByPt) {

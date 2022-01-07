@@ -9,534 +9,368 @@
 #include "XPlusCharmAnalysis/HPlusCharm/interface/AnalysisDriverHggPlusCharmGENLevel.h"
 #include "XPlusCharmAnalysis/Core/interface/Utils.h"
 
-AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const std::string& tfile,
-                    const std::string& ttree,
-                    const std::string& outputFilePath,
-                    const std::string& outputFileMode
-                  )
-    : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode) : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
+
+  includeScaleVars_ = true;
+  includePDFVars_ = true;
 }
 
-AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel( const std::string& outputFilePath,
-                    const std::string& outputFileMode
-                  )
-    : AnalysisDriverBase(outputFilePath, outputFileMode) {}
+AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath, const std::string& outputFileMode)
+  : AnalysisDriverBase(outputFilePath, outputFileMode) {}
 
-// pre-event-loop initialization
-//   - actions prior to event loop, e.g.
-//     creation of output histograms/trees,
-//     configuration of global parameters
 void AnalysisDriverHggPlusCharmGENLevel::init() {
 
-    // photon pt treshold
-    photonPt1_min_ = 25.;
-    
-     // histogram: events counters
-    addTH1D("eventsProcessed", {0, 1});
-    addTH1D("hasGoodDiphotonKinOnlyGEN", {0, 1});
-    addTH1D("hasCjet", {0, 1});
+  // event-counter histograms (unweighted and weighted)
+  addTH1D("eventsProcessed", {0, 1});
+  addTH1D("eventsProcessedWeighted", utils::linvec(0, 1, 111));
 
-    addTH1D("eventsProcessedWeighted", utils::linvec(0, 1, 7));
-
-    // weighted histograms
-    int n_pdf_var = 100;
-    
-    std::vector<std::string> titles = {"nGENj", "nCj", "hst_CJ", "shst_CJ", "H_gg", "H_c", "photons", "cut_photons", "cut_4V_photons", "no_cuts_cjet", "no_pt_cuts_cjet", "diphoton_mass", "cjet_pt_vs_eta"};
-    std::vector<std::string> var    = {"", "_5_5", "_5_1", "_1_5", "_2_1", "_1_2", "_2_2"};
-
-    // scale variations
-    for (auto const& a_preFix : titles){
-        
-        if ( a_preFix == "nGENj" || a_preFix == "nCj" ){
-            for ( auto const& a_postFix : var ){
-                addTH1D(a_preFix + a_postFix,   utils::linvec(0, 1, 20));
-            }
-        } else if ( a_preFix == "diphoton_mass" ){
-           for ( auto const& a_postFix : var ){
-                addTH1D(a_preFix + a_postFix,   utils::linvec(0, 0.5, 400));
-            }  
-        } else if ( a_preFix == "cjet_pt_vs_eta" ){
-            for ( auto const& a_postFix : var ){
-                addTH2D(a_preFix + a_postFix,   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-            } 
-        } else {
-            for ( auto const& a_postFix : var ){
-                addTH1D(a_preFix + "_pt"  + a_postFix,  utils::linvec( 0, 0.5, 400));
-                addTH1D(a_preFix + "_eta" + a_postFix,  utils::linvec(-7, 0.1, 140));
-            } 
-        }
-    }
-
-    // pdf variations added separately to leave them at the end of the file
-    for (auto const& a_preFix : titles){
-        
-        if ( a_preFix == "nGENj" || a_preFix == "nCj" ){
-            for ( int j = 0; j < n_pdf_var; j++ ){
-                addTH1D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 1, 20));
-            }
-        } else if ( a_preFix == "diphoton_mass" ){
-           for ( int j = 0; j < n_pdf_var; j++ ){
-                addTH1D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400));
-            }  
-        } else if ( a_preFix == "cjet_pt_vs_eta" ){
-            for ( int j = 0; j < n_pdf_var; j++ ){
-                addTH2D(a_preFix + "_pdf_" + std::to_string(j),   utils::linvec(0, 0.5, 400), utils::linvec(0, 0.5, 400));
-            } 
-        } else {
-            for ( int j = 0; j < n_pdf_var; j++ ){
-                addTH1D(a_preFix + "_pt"  + "_pdf_" + std::to_string(j),  utils::linvec( 0, 0.5, 400));
-                addTH1D(a_preFix + "_eta" + "_pdf_" + std::to_string(j),  utils::linvec(-7, 0.1, 140));
-            } 
-        }
-    }
-
+  // histograms for all the reconstructed jets selected for the analysis
+  bookGENHistos("NoCuts", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasValidGenHgg", includeScaleVars_, includePDFVars_);
+  bookGENHistos("AfterGenHggPhotonEtaCut", includeScaleVars_, includePDFVars_);
+  bookGENHistos("AfterGenHggPhotonPtEtaCut", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndCharmGenJetPt10", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndCharmGenJetPt25", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndBottomGenJetPt10", includeScaleVars_, includePDFVars_);
+  bookGENHistos("HasGenHggAndBottomGenJetPt25", includeScaleVars_, includePDFVars_);
 }
 
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
+  H1("eventsProcessed")->Fill(0.5);
 
-    auto const  genWeight     = *value_ptr<float> ("Generator_weight", true);
-    auto const* varWeight     =  array_ptr<float> ("LHEScaleWeight",   true);
-    auto const* varPdfWeight  =  array_ptr<float> ("LHEPdfWeight",     true);
-    auto const  nLHEPdfWeight = *value_ptr<UInt_t>("nLHEPdfWeight",    true);
+  auto const Generator_weight = *value_ptr<float>("Generator_weight", true);
 
-    H1("eventsProcessed")         -> Fill(0.5           );
-    H1("eventsProcessedWeighted") -> Fill(0.5, genWeight);
+  auto const nLHEScaleWeight = *value_ptr<UInt_t>("nLHEScaleWeight", true);
+  auto const* LHEScaleWeight = array_ptr<float>("LHEScaleWeight", true);
 
-    for (uint i = 0; i < 9; i++){
-        if (i == 0) { H1("eventsProcessedWeighted") -> Fill(1.5, varWeight -> At(i) * genWeight); }
-        if (i == 1) { H1("eventsProcessedWeighted") -> Fill(2.5, varWeight -> At(i) * genWeight); }
-        if (i == 3) { H1("eventsProcessedWeighted") -> Fill(3.5, varWeight -> At(i) * genWeight); }
-        if (i == 5) { H1("eventsProcessedWeighted") -> Fill(4.5, varWeight -> At(i) * genWeight); }
-        if (i == 7) { H1("eventsProcessedWeighted") -> Fill(5.5, varWeight -> At(i) * genWeight); }
-        if (i == 8) { H1("eventsProcessedWeighted") -> Fill(6.5, varWeight -> At(i) * genWeight); } 
+  if(!LHEScaleWeight or nLHEScaleWeight != 9){
+    throw std::runtime_error("invalid LHEScaleWeight");
+  }
+
+  auto const nLHEPdfWeight = *value_ptr<UInt_t>("nLHEPdfWeight", true);
+  auto const* LHEPdfWeight = array_ptr<float>("LHEPdfWeight", true);
+
+  if(LHEPdfWeight == nullptr){
+    throw std::runtime_error("invalid LHEPdfWeight");
+  }
+
+  Weights wgt;
+  wgt.nominal = Generator_weight;
+
+  H1("eventsProcessedWeighted")->Fill(0.5, wgt.nominal);
+
+  wgt.LHEScale.clear();
+  for(uint idx=0; idx<nLHEScaleWeight; ++idx){
+    wgt.LHEScale.emplace_back(Generator_weight * LHEScaleWeight->At(idx));
+  }
+
+  for(size_t idx=0; idx<wgt.LHEScale.size(); ++idx){
+    H1("eventsProcessedWeighted")->Fill(1.5 + idx, wgt.LHEScale[idx]);
+  }
+
+  wgt.LHEPdf.clear();
+  for(uint idx=0; idx<nLHEPdfWeight; ++idx){
+    wgt.LHEPdf.emplace_back(Generator_weight * LHEPdfWeight->At(idx));
+  }
+
+  for(size_t idx=0; idx<wgt.LHEPdf.size(); ++idx){
+    H1("eventsProcessedWeighted")->Fill(10.5 + idx, wgt.LHEPdf[idx]);
+  }
+
+  // GenHiggs
+  auto const nGenPart = *value_ptr<uint>("nGenPart", true);
+  auto const* GenPart_pt = array_ptr<float>("GenPart_pt", true);
+  auto const* GenPart_eta = array_ptr<float>("GenPart_eta", true);
+  auto const* GenPart_phi = array_ptr<float>("GenPart_phi", true);
+  auto const* GenPart_mass = array_ptr<float>("GenPart_mass", true);
+  auto const* GenPart_pdgId = array_ptr<int>("GenPart_pdgId", true);
+  auto const* GenPart_genPartIdxMother = array_ptr<int>("GenPart_genPartIdxMother", true);
+
+  GenHiggs genHiggs;
+  genHiggs.valid = false;
+  genHiggs.p4_daughters.clear();
+  genHiggs.p4_daughters.reserve(10);
+  for (uint idx = 0; idx < nGenPart; ++idx) {
+    if (std::abs(GenPart_pdgId->At(idx)) == 22 and GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)) == 25) {
+      genHiggs.p4_daughters.emplace_back(ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx)));
     }
+  }
 
-    std::vector <UInt_t> phIdx;
-    std::vector <UInt_t> cjIdx;
+  // GenHiggs - p4 and validity flag
+  if(genHiggs.p4_daughters.size() == 2){
+    genHiggs.valid = true;
+    genHiggs.p4 = genHiggs.p4_daughters[0] + genHiggs.p4_daughters[1];
+  }
 
-    ROOT::Math::PtEtaPhiMVector photon_4V[3]; //0,1: photons; 2: diphoton
+  // GenHiggs - sort daughters by decreasing pT
+  if (genHiggs.p4_daughters.size() > 1) {
+    std::sort(genHiggs.p4_daughters.begin(), genHiggs.p4_daughters.end(), [](auto const& lhs, auto const& rhs) {
+      return lhs.pt() > rhs.pt();
+    });
+  }
 
-    auto const  nGenPart                 = *value_ptr<uint> ("nGenPart",                 true);
-    auto const* GenPart_pt               = array_ptr<float> ("GenPart_pt",               true);
-    auto const* GenPart_eta              = array_ptr<float> ("GenPart_eta",              true);
-    auto const* GenPart_phi              = array_ptr<float> ("GenPart_phi",              true);
-    auto const* GenPart_mass             = array_ptr<float> ("GenPart_mass",             true);
-    auto const* GenPart_pdgId            = array_ptr<int>   ("GenPart_pdgId",            true);
-    auto const* GenPart_genPartIdxMother = array_ptr<int>   ("GenPart_genPartIdxMother", true);
+  // GenJets
+  auto const genJets_pt10 = getGenJets(10., 2.5, genHiggs.p4_daughters, true);
+  auto const genJets_pt25 = getGenJets(25., 2.5, genHiggs.p4_daughters, true);
 
+  // Event Selection: No Cuts
+  FillGENHistos("NoCuts", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
 
-    // Gen Jets
-    auto const  nGenJet              = *value_ptr<uint>         ("nGenJet",              true);
-    auto const* GenJet_pt            = array_ptr<float>         ("GenJet_pt",            true);
-    auto const* GenJet_eta           = array_ptr<float>         ("GenJet_eta",           true);
-    auto const* GenJet_phi           = array_ptr<float>         ("GenJet_phi",           true);
-    auto const* GenJet_mass          = array_ptr<float>         ("GenJet_mass",          true);
-    auto const* GenJet_hadronFlavour = array_ptr<unsigned char> ("GenJet_hadronFlavour", true);
+  // Event Selection: Valid GEN Higgs
+  if(not genHiggs.valid) return;
+  FillGENHistos("HasValidGenHgg", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
 
-    
-    // Look for Higgs decay photons
-    for (uint idx = 0; idx < nGenPart; ++idx) {
-        if (std::abs(GenPart_pdgId->At(idx)) == 22 && GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)) == 25){
-            auto const isEB = std::abs(GenPart_eta->At(idx)) < 2.5;//1.4442;
-            //auto const isEE = std::abs(GenPart_eta->At(idx)) > 1.556 and std::abs(GenPart_eta->At(idx)) < 2.5;
+  // Event Selection: Valid GEN Higgs with both photons passing |eta| cuts
+  auto const genPhotonsFromHiggsPassEtaCut = std::abs(genHiggs.p4_daughters[0].eta()) < 2.5 and std::abs(genHiggs.p4_daughters[1].eta()) < 2.5;
+  if(not genPhotonsFromHiggsPassEtaCut) return;
+  FillGENHistos("AfterGenHggPhotonEtaCut", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
 
-            H1("photons_pt")        -> Fill( GenPart_pt->At(idx),  genWeight );
-            H1("photons_pt_5_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
-            H1("photons_pt_5_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
-            H1("photons_pt_1_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
-            H1("photons_pt_2_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
-            H1("photons_pt_1_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
-            H1("photons_pt_2_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
+  // Event Selection: Valid GEN Higgs with both photons passing pT and |eta| cuts
+  auto const genPhotonsFromHiggsPassPtCut = genHiggs.p4_daughters[0].pt() > 25 and genHiggs.p4_daughters[1].pt() > 25;
+  if(not genPhotonsFromHiggsPassPtCut) return;
+  FillGENHistos("AfterGenHggPhotonPtEtaCut", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
 
-            H1("photons_eta")       -> Fill( GenPart_eta->At(idx),  genWeight );
-            H1("photons_eta_5_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(0) * genWeight );
-            H1("photons_eta_5_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(1) * genWeight );
-            H1("photons_eta_1_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(3) * genWeight );
-            H1("photons_eta_2_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(7) * genWeight );
-            H1("photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
-            H1("photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
-           
-            // pdf variations
-            if ( nLHEPdfWeight <= 100 ){
-                for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                    std::string str = "photons_pt_pdf_";
-                    str += std::to_string(i);
-                    H1(str) -> Fill( GenPart_pt->At(idx),   varPdfWeight -> At(i) * genWeight );
-                    str = "photons_eta_pdf_";
-                    str += std::to_string(i);
-                    H1(str) -> Fill( GenPart_eta->At(idx),  varPdfWeight -> At(i) * genWeight );
-                }
-            }
-
-            if (isEB){
-                // photon indices
-                if (GenPart_pt->At(idx) > photonPt1_min_){
-                    H1("cut_photons_pt")        -> Fill( GenPart_pt->At(idx),  genWeight );
-                    H1("cut_photons_pt_5_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(0) * genWeight );
-                    H1("cut_photons_pt_5_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(1) * genWeight );
-                    H1("cut_photons_pt_1_5")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(3) * genWeight );
-                    H1("cut_photons_pt_2_1")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(7) * genWeight );
-                    H1("cut_photons_pt_1_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(5) * genWeight );
-                    H1("cut_photons_pt_2_2")    -> Fill( GenPart_pt->At(idx),  varWeight -> At(8) * genWeight );
-
-                    H1("cut_photons_eta")       -> Fill( GenPart_eta->At(idx),  genWeight );
-                    H1("cut_photons_eta_5_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(0) * genWeight );
-                    H1("cut_photons_eta_5_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(1) * genWeight );
-                    H1("cut_photons_eta_1_5")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(3) * genWeight );
-                    H1("cut_photons_eta_2_1")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(7) * genWeight );
-                    H1("cut_photons_eta_1_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(5) * genWeight );
-                    H1("cut_photons_eta_2_2")   -> Fill( GenPart_eta->At(idx),  varWeight -> At(8) * genWeight );
-
-                    // pdf variations
-                    if ( nLHEPdfWeight <= 100 ){
-                        for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                            std::string str = "cut_photons_pt_pdf_";
-                            str += std::to_string(i);
-                            H1(str) -> Fill( GenPart_pt->At(idx),   varPdfWeight -> At(i) * genWeight );
-                            str = "cut_photons_eta_pdf_";
-                            str += std::to_string(i);
-                            H1(str) -> Fill( GenPart_eta->At(idx),  varPdfWeight -> At(i) * genWeight );
-                        }
-                    }
-                    
-                    phIdx.push_back(idx);  
-                }
-            }
-        }
+  // Event Selection: at least 1 Charm-GenJet with pT>10 GeV
+  bool hasGenJetC_pt10{false};
+  for(auto const& gj : genJets_pt10){
+    if(std::abs(gj.hadronFlavour) == 4){
+      hasGenJetC_pt10 = true;
+      break;
     }
+  }
 
-    
-    // If both H yy are good go on
-    if ( (phIdx.size() == 2) ) {
-        H1("hasGoodDiphotonKinOnlyGEN")->Fill(0.5, genWeight);
+  if(hasGenJetC_pt10){
+    FillGENHistos("HasGenHggAndCharmGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  }
 
-        photon_4V[0].SetPt  ( GenPart_pt   -> At( phIdx.at(0)) );
-        photon_4V[0].SetEta ( GenPart_eta  -> At( phIdx.at(0)) );
-        photon_4V[0].SetPhi ( GenPart_phi  -> At( phIdx.at(0)) );
-        photon_4V[0].SetM   ( GenPart_mass -> At( phIdx.at(0)) );
+  // Event Selection: at least 1 Charm-GenJet with pT>25 GeV
+  bool hasGenJetC_pt25{false};
+  for(auto const& gj : genJets_pt25){
+    if(std::abs(gj.hadronFlavour) == 4){
+      hasGenJetC_pt25 = true;
+      break;
+    }
+  }
 
-        photon_4V[1].SetPt  ( GenPart_pt   -> At( phIdx.at(1)) );
-        photon_4V[1].SetEta ( GenPart_eta  -> At( phIdx.at(1)) );
-        photon_4V[1].SetPhi ( GenPart_phi  -> At( phIdx.at(1)) );
-        photon_4V[1].SetM   ( GenPart_mass -> At( phIdx.at(1)) );
+  if(hasGenJetC_pt25){
+    FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+  }
 
-        photon_4V[2] = photon_4V[0] + photon_4V[1];
+  // Event Selection: at least 1 Bottom-GenJet with pT>10 GeV
+  bool hasGenJetB_pt10{false};
+  for(auto const& gj : genJets_pt10){
+    if(std::abs(gj.hadronFlavour) == 5){
+      hasGenJetB_pt10 = true;
+      break;
+    }
+  }
 
-        H1("cut_4V_photons_pt")       -> Fill( photon_4V[0].Pt(),  genWeight   );
-        H1("cut_4V_photons_pt")       -> Fill( photon_4V[1].Pt(),  genWeight   );
-        H1("cut_4V_photons_pt_5_5")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(0) * genWeight );
-        H1("cut_4V_photons_pt_5_5")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(0) * genWeight );
-        H1("cut_4V_photons_pt_5_1")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(1) * genWeight );
-        H1("cut_4V_photons_pt_5_1")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(1) * genWeight );
-        H1("cut_4V_photons_pt_1_5")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(3) * genWeight );
-        H1("cut_4V_photons_pt_1_5")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(3) * genWeight );
-        H1("cut_4V_photons_pt_2_1")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(7) * genWeight );
-        H1("cut_4V_photons_pt_2_1")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(7) * genWeight );
-        H1("cut_4V_photons_pt_1_2")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(5) * genWeight );
-        H1("cut_4V_photons_pt_1_2")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(5) * genWeight );
-        H1("cut_4V_photons_pt_2_2")   -> Fill( photon_4V[0].Pt(),  varWeight -> At(8) * genWeight );
-        H1("cut_4V_photons_pt_2_2")   -> Fill( photon_4V[1].Pt(),  varWeight -> At(8) * genWeight );
+  if(hasGenJetB_pt10){
+    FillGENHistos("HasGenHggAndBottomGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  }
 
-        // diphoton mass
-        H1("diphoton_mass")       -> Fill( photon_4V[2].M(),  genWeight );
-        H1("diphoton_mass_5_5")   -> Fill( photon_4V[2].M(),  varWeight -> At(0) * genWeight );
-        H1("diphoton_mass_5_1")   -> Fill( photon_4V[2].M(),  varWeight -> At(1) * genWeight );
-        H1("diphoton_mass_1_5")   -> Fill( photon_4V[2].M(),  varWeight -> At(3) * genWeight );
-        H1("diphoton_mass_2_1")   -> Fill( photon_4V[2].M(),  varWeight -> At(7) * genWeight );
-        H1("diphoton_mass_1_2")   -> Fill( photon_4V[2].M(),  varWeight -> At(5) * genWeight );
-        H1("diphoton_mass_2_2")   -> Fill( photon_4V[2].M(),  varWeight -> At(8) * genWeight );
+  // Event Selection: at least 1 Bottom-GenJet with pT>25 GeV
+  bool hasGenJetB_pt25{false};
+  for(auto const& gj : genJets_pt25){
+    if(std::abs(gj.hadronFlavour) == 5){
+      hasGenJetB_pt25 = true;
+      break;
+    }
+  }
 
-        // Fill H distributions
-        H1("H_gg_pt")      -> Fill( photon_4V[2].Pt(),  genWeight   );
-        H1("H_gg_pt_5_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(0) *genWeight );
-        H1("H_gg_pt_5_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(1) *genWeight );
-        H1("H_gg_pt_1_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(3) *genWeight );
-        H1("H_gg_pt_1_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(5) *genWeight );
-        H1("H_gg_pt_2_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(7) *genWeight );
-        H1("H_gg_pt_2_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(8) *genWeight );
- 
-        H1("H_gg_eta")     -> Fill( photon_4V[2].Eta(), genWeight   );
-        H1("H_gg_eta_5_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(0) *genWeight );
-        H1("H_gg_eta_5_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(1) *genWeight );
-        H1("H_gg_eta_1_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(3) *genWeight );
-        H1("H_gg_eta_1_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(5) *genWeight );
-        H1("H_gg_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight );
-        H1("H_gg_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight );
+  if(hasGenJetB_pt25){
+    FillGENHistos("HasGenHggAndBottomGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+  }
+}
 
-        // pdf variations
-        if ( nLHEPdfWeight <= 100 ){
-            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                std::string str = "H_gg_pt_pdf_";
-                str += std::to_string(i);
-                H1(str) -> Fill( photon_4V[2].Pt(),   varPdfWeight -> At(i) * genWeight );
-                str = "H_gg_eta_pdf_";
-                str += std::to_string(i);
-                H1(str) -> Fill( photon_4V[2].Eta(),  varPdfWeight -> At(i) * genWeight );
-            }
+std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> AnalysisDriverHggPlusCharmGENLevel::getGenJets(float const minPt, float const maxAbsEta, std::vector<ROOT::Math::PtEtaPhiMVector> const& p4Vetos, float const minOverlapDeltaR, bool const sortByPt) {
+  auto const nGenJet = *value_ptr<uint>("nGenJet", true);
+  auto const* GenJet_pt = array_ptr<float>("GenJet_pt", true);
+  auto const* GenJet_eta = array_ptr<float>("GenJet_eta", true);
+  auto const* GenJet_phi = array_ptr<float>("GenJet_phi", true);
+  auto const* GenJet_mass = array_ptr<float>("GenJet_mass", true);
+  auto const* GenJet_hadronFlavour = array_ptr<unsigned char>("GenJet_hadronFlavour", true);
+
+  std::vector<GenJet> genJets;
+  genJets.reserve(nGenJet);
+  for (uint genJetIdx = 0; genJetIdx < nGenJet; ++genJetIdx) {
+    if (GenJet_pt->At(genJetIdx) > minPt and std::abs(GenJet_eta->At(genJetIdx)) < maxAbsEta) {
+      auto const gj_p4 = ROOT::Math::PtEtaPhiMVector(GenJet_pt->At(genJetIdx), GenJet_eta->At(genJetIdx), GenJet_phi->At(genJetIdx), GenJet_mass->At(genJetIdx));
+
+      bool hasOverlap = false;
+      for(auto const& p4veto : p4Vetos){
+        if(ROOT::Math::VectorUtil::DeltaR(gj_p4, p4veto) < minOverlapDeltaR){
+          hasOverlap = true;
+          break;
         }
-        
+      }
+      if(hasOverlap) continue;
 
-        // Gen Jets
+      genJets.emplace_back();
+      genJets.back().p4 = gj_p4;
+      genJets.back().hadronFlavour = GenJet_hadronFlavour->At(genJetIdx);
+    }
+  }
 
-        // Look for c-jets
-        for (uint idx = 0; idx < nGenJet; ++idx) {
-            auto const genJet_p4 = ROOT::Math::PtEtaPhiMVector(GenJet_pt->At(idx), GenJet_eta->At(idx), GenJet_phi->At(idx), GenJet_mass->At(idx));
+  if (sortByPt) {
+    std::sort(genJets.begin(), genJets.end(), [](GenJet const lhs, GenJet const rhs) {
+      return lhs.p4.pt() > rhs.p4.pt();
+    });
+  }
 
-            if (ROOT::Math::VectorUtil::DeltaR(genJet_p4, photon_4V[0]) > 0.4 && ROOT::Math::VectorUtil::DeltaR(genJet_p4, photon_4V[1]) > 0.4){
-                //flavor selection
-                if ( GenJet_hadronFlavour->At(idx) == 4 ){    
-                    H1("no_cuts_cjet_pt")         -> Fill( genJet_p4.Pt(),   genWeight                     );
-                    H1("no_cuts_cjet_pt_5_5")     -> Fill( genJet_p4.Pt(),   varWeight -> At(0) *genWeight );
-                    H1("no_cuts_cjet_pt_5_1")     -> Fill( genJet_p4.Pt(),   varWeight -> At(1) *genWeight );
-                    H1("no_cuts_cjet_pt_1_5")     -> Fill( genJet_p4.Pt(),   varWeight -> At(3) *genWeight );
-                    H1("no_cuts_cjet_pt_1_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(5) *genWeight );
-                    H1("no_cuts_cjet_pt_2_1")     -> Fill( genJet_p4.Pt(),   varWeight -> At(7) *genWeight );
-                    H1("no_cuts_cjet_pt_2_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(8) *genWeight );
-                    
-                    H2("cjet_pt_vs_eta")         -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  genWeight                     );
-                    H2("cjet_pt_vs_eta_5_5")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(0) *genWeight );
-                    H2("cjet_pt_vs_eta_5_1")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(1) *genWeight );
-                    H2("cjet_pt_vs_eta_1_5")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(3) *genWeight );
-                    H2("cjet_pt_vs_eta_1_2")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(5) *genWeight );
-                    H2("cjet_pt_vs_eta_2_1")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(7) *genWeight );
-                    H2("cjet_pt_vs_eta_2_2")     -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varWeight -> At(8) *genWeight );
+  return genJets;
+}
 
-                    // pdf variations
-                    if ( nLHEPdfWeight <= 100 ){
-                        for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                            std::string str = "no_cuts_cjet_pt_pdf_";
-                            str += std::to_string(i);
-                            H1(str) -> Fill( genJet_p4.Pt(),   varPdfWeight -> At(i) * genWeight );
-                            str = "cjet_pt_vs_eta_pdf_";
-                            str += std::to_string(i);
-                            H2(str) -> Fill( genJet_p4.Pt(),    genJet_p4.Eta(),  varPdfWeight -> At(i) * genWeight );
-                        }
-                    }
+void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_prefix, bool const includeScaleVars, bool const includePDFVars) {
 
-                    //eta selection
-                    if ( std::abs(GenJet_eta->At(idx)) < 2.5 ){
-                        H1("no_pt_cuts_cjet_pt")         -> Fill( genJet_p4.Pt(),   genWeight                     );
-                        H1("no_pt_cuts_cjet_pt_5_5")     -> Fill( genJet_p4.Pt(),   varWeight -> At(0) *genWeight );
-                        H1("no_pt_cuts_cjet_pt_5_1")     -> Fill( genJet_p4.Pt(),   varWeight -> At(1) *genWeight );
-                        H1("no_pt_cuts_cjet_pt_1_5")     -> Fill( genJet_p4.Pt(),   varWeight -> At(3) *genWeight );
-                        H1("no_pt_cuts_cjet_pt_1_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(5) *genWeight );
-                        H1("no_pt_cuts_cjet_pt_2_1")     -> Fill( genJet_p4.Pt(),   varWeight -> At(7) *genWeight );
-                        H1("no_pt_cuts_cjet_pt_2_2")     -> Fill( genJet_p4.Pt(),   varWeight -> At(8) *genWeight );
+  std::vector<std::string> dirNames({"Nominal"});
 
-                        // pdf variations
-                        if ( nLHEPdfWeight <= 100 ){
-                            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                                std::string str = "no_pt_cuts_cjet_pt_pdf_";
-                                str += std::to_string(i);
-                                H1(str) -> Fill( genJet_p4.Pt(),   varPdfWeight -> At(i) * genWeight );
-                            }
-                        }
+  if(includeScaleVars){
+    dirNames.reserve(dirNames.size() + 9);
+    for(uint idx=0; idx<9; ++idx){
+      dirNames.emplace_back("LHEScale"+std::to_string(idx));
+    }
+  }
 
-                        //pt selection
-                        if ( GenJet_pt->At(idx) > 25. ){ 
-                            //std::cout << " c-jet pt = " << genJet_p4.Pt() << " eta = " << genJet_p4.Eta() << " had flavor = " << +GenJet_hadronFlavour->At(idx) << std::endl;                       
-                            cjIdx.push_back(idx);
-                        }
-                    }
-                }   
-            }
-        }
+  if(includePDFVars){
+    dirNames.reserve(dirNames.size() + 101);
+    for(uint idx=0; idx<101; ++idx){
+      dirNames.emplace_back("LHEPdf"+std::to_string(idx));
+    }
+  }
 
-        Float_t hst_pt     = 0;
-        Float_t shst_pt    = 0;
-        Int_t   hst_c_idx  = -1;
-        Int_t   shst_c_idx = -1;
-        
-        if ( cjIdx.size() > 0 ){ 
-            H1("hasCjet")->Fill(0.5, genWeight);
-            ROOT::Math::PtEtaPhiMVector c_jet_4V[cjIdx.size()]; 
+  for(auto const& dirName : dirNames){
+    addTH1D(dirName + "/" + h_prefix + "_Yield", {0, 1});
 
-            if         ( cjIdx.size() > 1 ) {
-                for (uint idx = 0; idx < cjIdx.size(); ++idx) {
-                    c_jet_4V[idx].SetPt  ( GenJet_pt   -> At(cjIdx.at(idx)) );
-                    c_jet_4V[idx].SetEta ( GenJet_eta  -> At(cjIdx.at(idx)) );
-                    c_jet_4V[idx].SetPhi ( GenJet_phi  -> At(cjIdx.at(idx)) );
-                    c_jet_4V[idx].SetM   ( GenJet_mass -> At(cjIdx.at(idx)) );
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_eta", utils::linvec(-6, 0.1, 120));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_phi", utils::linvec(-3.15, 0.1, 63));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggs_mass", utils::linvec(100, 0.5, 100));
 
-                    if        ( GenJet_pt -> At(cjIdx.at(idx)) > hst_pt ) { 
-                        hst_pt    = GenJet_pt -> At(cjIdx.at(idx)); 
-                        hst_c_idx = idx; 
-                    } else if ( GenJet_pt -> At(cjIdx.at(idx)) > shst_pt ) {
-                        shst_pt    = GenJet_pt -> At(cjIdx.at(idx)); 
-                        shst_c_idx = idx; 
-                    }
-                }
-            } else {
-                c_jet_4V->SetPt  ( GenJet_pt   -> At(cjIdx.at(0)) );
-                c_jet_4V->SetEta ( GenJet_eta  -> At(cjIdx.at(0)) );
-                c_jet_4V->SetPhi ( GenJet_phi  -> At(cjIdx.at(0)) );
-                c_jet_4V->SetM   ( GenJet_mass -> At(cjIdx.at(0)) );
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter0_phi", utils::linvec(-3.15, 0.1, 63));
 
-                hst_pt    = GenJet_pt -> At(cjIdx.at(0)); 
-                hst_c_idx = 0; 
-            }
-        
-            if ( cjIdx.size() > 1 ) {
-                // Fill leading c pt 
-                //std::cout << " c-jet pt = " << c_jet_4V[hst_c_idx].Pt() << " eta = " << c_jet_4V[hst_c_idx].Eta() << std::endl;
-                H1("hst_CJ_pt")         -> Fill( c_jet_4V[hst_c_idx].Pt(),   genWeight          );
-                H1("hst_CJ_pt_5_5")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(0) *genWeight );
-                H1("hst_CJ_pt_5_1")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(1) *genWeight );
-                H1("hst_CJ_pt_1_5")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(3) *genWeight );
-                H1("hst_CJ_pt_1_2")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(5) *genWeight );
-                H1("hst_CJ_pt_2_1")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(7) *genWeight );
-                H1("hst_CJ_pt_2_2")     -> Fill( c_jet_4V[hst_c_idx].Pt(),   varWeight -> At(8) *genWeight );
-                // Fill subleading c pt 
-                H1("shst_CJ_pt")        -> Fill( c_jet_4V[shst_c_idx].Pt(),  genWeight          );
-                H1("shst_CJ_pt_5_5")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(0) *genWeight );
-                H1("shst_CJ_pt_5_1")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(1) *genWeight );
-                H1("shst_CJ_pt_1_5")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(3) *genWeight );
-                H1("shst_CJ_pt_1_2")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(5) *genWeight );
-                H1("shst_CJ_pt_2_1")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(7) *genWeight );
-                H1("shst_CJ_pt_2_2")    -> Fill( c_jet_4V[shst_c_idx].Pt(),  varWeight -> At(8) *genWeight );
-                // Fill leading c eta
-                H1("hst_CJ_eta")        -> Fill( c_jet_4V[hst_c_idx].Eta(),   genWeight          );
-                H1("hst_CJ_eta_5_5")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(0) *genWeight);
-                H1("hst_CJ_eta_5_1")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(1) *genWeight);
-                H1("hst_CJ_eta_1_5")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(3) *genWeight);
-                H1("hst_CJ_eta_1_2")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(5) *genWeight);
-                H1("hst_CJ_eta_2_1")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(7) *genWeight);
-                H1("hst_CJ_eta_2_2")    -> Fill( c_jet_4V[hst_c_idx].Eta(),   varWeight -> At(8) *genWeight);
-                // Fill subleading c eta
-                H1("shst_CJ_eta")       -> Fill( c_jet_4V[shst_c_idx].Eta(),  genWeight          );
-                H1("shst_CJ_eta_5_5")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(0) *genWeight);
-                H1("shst_CJ_eta_5_1")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(1) *genWeight);
-                H1("shst_CJ_eta_1_5")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(3) *genWeight);
-                H1("shst_CJ_eta_1_2")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(5) *genWeight);
-                H1("shst_CJ_eta_2_1")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(7) *genWeight);
-                H1("shst_CJ_eta_2_2")   -> Fill( c_jet_4V[shst_c_idx].Eta(),  varWeight -> At(8) *genWeight);
-                // Fill leading H+c pt and eta
-                H1("H_c_pt")      -> Fill( photon_4V[2].Pt(),  genWeight          );
-                H1("H_c_pt_5_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(0) *genWeight);
-                H1("H_c_pt_5_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(1) *genWeight);
-                H1("H_c_pt_1_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(3) *genWeight);
-                H1("H_c_pt_1_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(5) *genWeight);
-                H1("H_c_pt_2_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(7) *genWeight);
-                H1("H_c_pt_2_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(8) *genWeight);
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughter1_phi", utils::linvec(-3.15, 0.1, 63));
 
-                H1("H_c_eta")     -> Fill( photon_4V[2].Eta(), genWeight          );
-                H1("H_c_eta_5_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(0) *genWeight);
-                H1("H_c_eta_5_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(1) *genWeight);
-                H1("H_c_eta_1_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(3) *genWeight);
-                H1("H_c_eta_1_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(5) *genWeight);
-                H1("H_c_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight);
-                H1("H_c_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight);
+    addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughtersDeltaR", utils::linvec(0, 0.1, 60));
 
-                // pdf variations
-                if ( nLHEPdfWeight <= 100 ){
-                    for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                        std::string str = "hst_CJ_pt_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Pt(),   varPdfWeight -> At(i) * genWeight );
-                        str = "shst_CJ_pt_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[shst_c_idx].Pt(),  varPdfWeight -> At(i) * genWeight );
-                        str = "hst_CJ_eta_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Eta(),  varPdfWeight -> At(i) * genWeight );
-                        str = "shst_CJ_eta_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[shst_c_idx].Eta(), varPdfWeight -> At(i) * genWeight );
-                        str = "H_c_pt_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( photon_4V[2].Pt(),          varPdfWeight -> At(i) * genWeight );
-                        str = "H_c_eta_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( photon_4V[2].Eta(),         varPdfWeight -> At(i) * genWeight );
-                    }
-                }
+    for(auto const& jetFlav : {"", "B", "C", "L"}){
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_n", utils::linvec(0, 1, 20));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_hadronFlavour", utils::linvec(0, 1, 7));
 
-            } else if ( cjIdx.size() > 0 ) {
-                // Fill leading c pt 
-                H1("hst_CJ_pt")         -> Fill( c_jet_4V[0].Pt(),   genWeight          );
-                H1("hst_CJ_pt_5_5")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(0) *genWeight);
-                H1("hst_CJ_pt_5_1")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(1) *genWeight);
-                H1("hst_CJ_pt_1_5")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(3) *genWeight);
-                H1("hst_CJ_pt_1_2")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(5) *genWeight);
-                H1("hst_CJ_pt_2_1")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(7) *genWeight);
-                H1("hst_CJ_pt_2_2")     -> Fill( c_jet_4V[0].Pt(),   varWeight -> At(8) *genWeight);
-                // Fill leading c eta
-                H1("hst_CJ_eta")        -> Fill( c_jet_4V[0].Eta(),  genWeight          );
-                H1("hst_CJ_eta_5_5")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(0) *genWeight);
-                H1("hst_CJ_eta_5_1")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(1) *genWeight);
-                H1("hst_CJ_eta_1_5")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(3) *genWeight);
-                H1("hst_CJ_eta_1_2")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(5) *genWeight);
-                H1("hst_CJ_eta_2_1")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(7) *genWeight);
-                H1("hst_CJ_eta_2_2")    -> Fill( c_jet_4V[0].Eta(),  varWeight -> At(8) *genWeight);
-                // Fill leading H+c pt and eta
-                H1("H_c_pt")      -> Fill( photon_4V[2].Pt(),  genWeight          );
-                H1("H_c_pt_5_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(0) *genWeight);
-                H1("H_c_pt_5_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(1) *genWeight);
-                H1("H_c_pt_1_5")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(3) *genWeight);
-                H1("H_c_pt_1_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(5) *genWeight);
-                H1("H_c_pt_2_1")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(7) *genWeight);
-                H1("H_c_pt_2_2")  -> Fill( photon_4V[2].Pt(),  varWeight -> At(8) *genWeight);
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"0_hadronFlavour", utils::linvec(0, 1, 7));
 
-                H1("H_c_eta")     -> Fill( photon_4V[2].Eta(), genWeight          );
-                H1("H_c_eta_5_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(0) *genWeight);
-                H1("H_c_eta_5_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(1) *genWeight);
-                H1("H_c_eta_1_5") -> Fill( photon_4V[2].Eta(), varWeight -> At(3) *genWeight);
-                H1("H_c_eta_1_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(5) *genWeight);
-                H1("H_c_eta_2_1") -> Fill( photon_4V[2].Eta(), varWeight -> At(7) *genWeight);
-                H1("H_c_eta_2_2") -> Fill( photon_4V[2].Eta(), varWeight -> At(8) *genWeight);
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_phi", utils::linvec(-3.15, 0.1, 63));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_mass", utils::linvec(0, 5, 30));
+      addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"1_hadronFlavour", utils::linvec(0, 1, 7));
+    }
+  }
+}
 
-                // pdf variations
-                if ( nLHEPdfWeight <= 100 ){
-                    for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                        std::string str = "hst_CJ_pt_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Pt(),   varPdfWeight -> At(i) * genWeight );
-                        str = "hst_CJ_eta_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( c_jet_4V[hst_c_idx].Eta(),  varPdfWeight -> At(i) * genWeight );
-                        str = "H_c_pt_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( photon_4V[2].Pt(),          varPdfWeight -> At(i) * genWeight );
-                        str = "H_c_eta_pdf_";
-                        str += std::to_string(i);
-                        H1(str) -> Fill( photon_4V[2].Eta(),         varPdfWeight -> At(i) * genWeight );
-                    }
-                }
-            }   
-        }
+void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevel::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genJets, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  FillH1(h_prefix + "_Yield", 0.5, weights, includeScaleVars, includePDFVars);
 
-        H1("nCj")        -> Fill( cjIdx.size(),  genWeight          );
-        H1("nCj_5_5")    -> Fill( cjIdx.size(),  varWeight -> At(0) *genWeight);
-        H1("nCj_5_1")    -> Fill( cjIdx.size(),  varWeight -> At(1) *genWeight);
-        H1("nCj_1_5")    -> Fill( cjIdx.size(),  varWeight -> At(3) *genWeight);
-        H1("nCj_1_2")    -> Fill( cjIdx.size(),  varWeight -> At(5) *genWeight);
-        H1("nCj_2_1")    -> Fill( cjIdx.size(),  varWeight -> At(7) *genWeight);
-        H1("nCj_2_2")    -> Fill( cjIdx.size(),  varWeight -> At(8) *genWeight);
+  FillH1(h_prefix + "_GenHiggs_pt", genHiggs.p4.pt(), weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_eta", genHiggs.p4.eta(), weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_phi", genHiggs.p4.phi(), weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_mass", genHiggs.p4.mass(), weights, includeScaleVars, includePDFVars);
 
-        H1("nGENj")      -> Fill( nGenJet,  genWeight          );
-        H1("nGENj_5_5")  -> Fill( nGenJet,  varWeight -> At(0) *genWeight);
-        H1("nGENj_5_1")  -> Fill( nGenJet,  varWeight -> At(1) *genWeight);
-        H1("nGENj_1_5")  -> Fill( nGenJet,  varWeight -> At(3) *genWeight);
-        H1("nGENj_1_2")  -> Fill( nGenJet,  varWeight -> At(5) *genWeight);
-        H1("nGENj_2_1")  -> Fill( nGenJet,  varWeight -> At(7) *genWeight);
-        H1("nGENj_2_2")  -> Fill( nGenJet,  varWeight -> At(8) *genWeight);
+  if(genHiggs.p4_daughters.size() > 1){
 
-        // pdf variations
-        if ( nLHEPdfWeight <= 100 ){
-            for (UInt_t i = 0; i < nLHEPdfWeight; i++){
-                std::string str = "nCj_pdf_";
-                str += std::to_string(i);
-                H1(str) -> Fill( cjIdx.size(),   varPdfWeight -> At(i) * genWeight );
-                str = "nGENj_pdf_";
-                str += std::to_string(i);
-                H1(str) -> Fill( nGenJet,       varPdfWeight -> At(i) * genWeight );
-            }
-        }
-        
-    }  
+    FillH1(h_prefix + "_GenHiggsDaughter0_pt", genHiggs.p4_daughters[0].pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter0_eta", genHiggs.p4_daughters[0].eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter0_phi", genHiggs.p4_daughters[0].phi(), weights, includeScaleVars, includePDFVars);
 
-    phIdx.clear();
-    cjIdx.clear();
+    FillH1(h_prefix + "_GenHiggsDaughter1_pt", genHiggs.p4_daughters[1].pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter1_eta", genHiggs.p4_daughters[1].eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter1_phi", genHiggs.p4_daughters[1].phi(), weights, includeScaleVars, includePDFVars);
+
+    auto const genHiggs_daughtersDeltaR = ROOT::Math::VectorUtil::DeltaR(genHiggs.p4_daughters[0], genHiggs.p4_daughters[1]);
+    FillH1(h_prefix + "_GenHiggsDaughtersDeltaR", genHiggs_daughtersDeltaR, weights, includeScaleVars, includePDFVars);
+  }
+
+  std::vector<size_t> GenJetIdxs_L{}, GenJetIdxs_C{}, GenJetIdxs_B{};
+  GenJetIdxs_L.reserve(genJets.size());
+  GenJetIdxs_C.reserve(genJets.size());
+  GenJetIdxs_B.reserve(genJets.size());
+
+  for (size_t idx=0; idx<genJets.size(); ++idx) {
+    auto const hadronFlavour = std::abs(genJets[idx].hadronFlavour); 
+
+    if(hadronFlavour == 5){
+      GenJetIdxs_B.emplace_back(idx);
+    }
+    else if(hadronFlavour == 4){
+      GenJetIdxs_C.emplace_back(idx);
+    }
+    else {
+      GenJetIdxs_L.emplace_back(idx);
+    }
+  }
+
+  FillHistos_GenJets(h_prefix+"_GenJet", genJets, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenJets(h_prefix+"_GenJetL", genJets, GenJetIdxs_L, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenJets(h_prefix+"_GenJetC", genJets, GenJetIdxs_C, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenJets(h_prefix+"_GenJetB", genJets, GenJetIdxs_B, weights, includeScaleVars, includePDFVars);
+}
+
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genjets, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  FillH1(h_prefix + "_n", genjets.size(), weights, includeScaleVars, includePDFVars);
+  int idx = -1;
+  for (auto const& genjet : genjets) {
+    ++idx;
+
+    FillH1(h_prefix + "_pt", genjet.p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_eta", genjet.p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_phi", genjet.p4.phi(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_mass", genjet.p4.mass(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_hadronFlavour", genjet.hadronFlavour, weights, includeScaleVars, includePDFVars);
+
+    if(idx > 1) continue;
+
+    auto const idxStr = std::to_string(idx);
+    FillH1(h_prefix + idxStr + "_pt", genjet.p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_eta", genjet.p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_phi", genjet.p4.phi(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_mass", genjet.p4.mass(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_hadronFlavour", genjet.hadronFlavour, weights, includeScaleVars, includePDFVars);
+  }
+}
+
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genjets, std::vector<size_t> const& idxs, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  FillH1(h_prefix + "_n", idxs.size(), weights, includeScaleVars, includePDFVars);
+  for (size_t idx = 0; idx < idxs.size(); ++idx) {
+    assert(idxs.at(idx) < genjets.size());
+    auto const& genjet = genjets.at(idxs.at(idx));
+
+    FillH1(h_prefix + "_pt", genjet.p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_eta", genjet.p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_phi", genjet.p4.phi(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_mass", genjet.p4.mass(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_hadronFlavour", genjet.hadronFlavour, weights, includeScaleVars, includePDFVars);
+
+    if(idx > 1) continue;
+
+    auto const idxStr = std::to_string(idx);
+    FillH1(h_prefix + idxStr + "_pt", genjet.p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_eta", genjet.p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_phi", genjet.p4.phi(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_mass", genjet.p4.mass(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_hadronFlavour", genjet.hadronFlavour, weights, includeScaleVars, includePDFVars);
+  }
 }

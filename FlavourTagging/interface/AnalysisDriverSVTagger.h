@@ -34,7 +34,12 @@ protected:
   struct SV {
   public:
     ROOT::Math::PtEtaPhiMVector p4;
-  };
+    float dxy;
+    float dxySig;
+    float pAngle;
+    int hadronFlavour; 
+    int ntracks;
+ };
 
   std::vector<float> linvec(float const, float const, uint const) const;
 

@@ -40,6 +40,7 @@ void AnalysisDriverSVTagger::init() {
   bookHistos_GenJets("MatchedToSV_L");
   bookHistos_GenJets("MatchedToSV_C");
   bookHistos_GenJets("MatchedToSV_B");
+
 }
 
 // event analysis: function executed inside the event loop
@@ -54,8 +55,8 @@ void AnalysisDriverSVTagger::analyze() {
   auto const goodGenJets = getGenJets(10., 3.0, true);
   fillHistos_GenJets("AllGood", goodGenJets, weight);
 
-  // RecoJets: pT>30, |eta|<2.5
-  auto const goodRecoJets = getRecoJets(30., 2.5, true);
+  // RecoJets: pT>20, |eta|<2.5
+  auto const goodRecoJets = getRecoJets(20., 2.5, true);
   fillHistos_RecoJets("AllGood", goodRecoJets, weight);
 
   // GenJets not matched to RecoJets
@@ -68,8 +69,8 @@ void AnalysisDriverSVTagger::analyze() {
     bool overlaps = false;
     for (auto const& recojet : goodRecoJets) {
       if (ROOT::Math::VectorUtil::DeltaR(genjet.p4, recojet.p4) < minDeltaR_GenJet_RecoJet) {
-        overlaps = true;
-        break;
+	overlaps = true;
+	break;
       }
     }
     if (overlaps)
@@ -80,15 +81,24 @@ void AnalysisDriverSVTagger::analyze() {
   fillHistos_GenJets("NoOverlapWithGoodRecoJet", goodGenJetsNotMatchedToRecoJet, weight);
 
   // SVs
+
   auto const goodSVs = getSVs(-1., 3.0, true);
+
   fillHistos_SVs("AllGood", goodSVs, weight);
 
   std::vector<uint> goodSVIdxs_NotMatchedToGenJet, goodSVIdxs_MatchedToGenJetL, goodSVIdxs_MatchedToGenJetC,
-      goodSVIdxs_MatchedToGenJetB;
+    goodSVIdxs_MatchedToGenJetB;
+
   goodSVIdxs_NotMatchedToGenJet.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetL.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetC.reserve(goodSVs.size());
   goodSVIdxs_MatchedToGenJetB.reserve(goodSVs.size());
+  
+  std::vector<uint> goodGenJetIdxs_MatchedToSV_L,goodGenJetIdxs_MatchedToSV_C,goodGenJetIdxs_MatchedToSV_B;
+ 
+  goodGenJetIdxs_MatchedToSV_L.reserve(goodGenJets.size());
+  goodGenJetIdxs_MatchedToSV_C.reserve(goodGenJets.size());
+  goodGenJetIdxs_MatchedToSV_B.reserve(goodGenJets.size());
 
   std::vector<uint> goodGenJetIdxs_MatchedToSV_L, goodGenJetIdxs_MatchedToSV_C, goodGenJetIdxs_MatchedToSV_B;
   goodGenJetIdxs_MatchedToSV_L.reserve(goodSVs.size());
@@ -101,8 +111,8 @@ void AnalysisDriverSVTagger::analyze() {
     bool hasOverlapWithRecoJet = false;
     for (auto const& rjet : goodRecoJets) {
       if (ROOT::Math::VectorUtil::DeltaR(sv.p4, rjet.p4) < 0.4) {
-        hasOverlapWithRecoJet = true;
-        break;
+	hasOverlapWithRecoJet = true;
+	break;
       }
     }
     if (hasOverlapWithRecoJet)
@@ -111,12 +121,35 @@ void AnalysisDriverSVTagger::analyze() {
     int goodGenJet_idx = -1;
     int matchedGenJet_hadronFlavour = -99999;
     float minDeltaR = 0.;
+
     for (uint gj_i = 0; gj_i < goodGenJets.size(); ++gj_i) {
       auto const& gjet = goodGenJets.at(gj_i);
       auto const dr = ROOT::Math::VectorUtil::DeltaR(sv.p4, gjet.p4);
 
       if (gj_i == 0 or dr < minDeltaR) {
         minDeltaR = dr;
+
+
+        if (minDeltaR < 0.4){
+          matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
+          goodGenJet_idx = gj_i;
+	}
+      }
+    }
+ 
+    if (matchedGenJet_hadronFlavour == 5){
+      goodSVIdxs_MatchedToGenJetB.emplace_back(sv_idx);
+      goodGenJetIdxs_MatchedToSV_B.emplace_back(uint(goodGenJet_idx));
+    }
+    else if (matchedGenJet_hadronFlavour == 4){
+      goodSVIdxs_MatchedToGenJetC.emplace_back(sv_idx);
+      goodGenJetIdxs_MatchedToSV_C.emplace_back(uint(goodGenJet_idx));
+    }
+    else if (matchedGenJet_hadronFlavour == 0){
+      goodSVIdxs_MatchedToGenJetL.emplace_back(sv_idx);
+      goodGenJetIdxs_MatchedToSV_L.emplace_back(uint(goodGenJet_idx));
+    }
+    else{
 
         if (minDeltaR < 0.4) {
           matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
@@ -138,6 +171,7 @@ void AnalysisDriverSVTagger::analyze() {
       goodGenJetIdxs_MatchedToSV_L.emplace_back(uint(goodGenJet_idx));
     }
     else {
+
       goodSVIdxs_NotMatchedToGenJet.emplace_back(sv_idx);
     }
   }
@@ -150,8 +184,10 @@ void AnalysisDriverSVTagger::analyze() {
   fillHistos_GenJets("MatchedToSV_L", goodGenJets, goodGenJetIdxs_MatchedToSV_L, weight);
   fillHistos_GenJets("MatchedToSV_C", goodGenJets, goodGenJetIdxs_MatchedToSV_C, weight);
   fillHistos_GenJets("MatchedToSV_B", goodGenJets, goodGenJetIdxs_MatchedToSV_B, weight);
+
 }
 
+  
 std::vector<float> AnalysisDriverSVTagger::linvec(float const start, float const step, uint const nsteps) const {
   std::vector<float> ret(nsteps + 1);
   for (uint idx = 0; idx <= nsteps; ++idx) {
@@ -160,6 +196,7 @@ std::vector<float> AnalysisDriverSVTagger::linvec(float const start, float const
 
   return ret;
 }
+
 
 void AnalysisDriverSVTagger::bookHistos_GenJets(std::string const& h_prefix) {
   addTH1D(h_prefix + "_GenJet_n", linvec(0, 1, 10));
@@ -184,6 +221,20 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
 }
 
 void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
+
+						std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
+						std::vector<uint> const& idxs,
+						float const weight) {
+  H1(h_prefix + "_GenJet_n")->Fill(idxs.size(), weight);
+  for (uint idx = 0; idx < idxs.size(); ++idx) {
+     assert(idxs.at(idx) < genjets.size());
+     auto const& gjet = genjets.at(idxs.at(idx));
+     H1(h_prefix + "_GenJet_pt")->Fill(gjet.p4.pt(), weight);
+     H1(h_prefix + "_GenJet_eta")->Fill(gjet.p4.eta(), weight);
+     H1(h_prefix + "_GenJet_phi")->Fill(gjet.p4.phi(), weight);
+     H1(h_prefix + "_GenJet_mass")->Fill(gjet.p4.mass(), weight);
+     H1(h_prefix + "_GenJet_hadronFlavour")->Fill(gjet.hadronFlavour, weight);
+
                                             std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
                                             std::vector<uint> const& idxs,
                                             float const weight) {
@@ -195,6 +246,7 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
     H1(h_prefix + "_GenJet_eta")->Fill(genjet.p4.eta(), weight);
     H1(h_prefix + "_GenJet_phi")->Fill(genjet.p4.phi(), weight);
     H1(h_prefix + "_GenJet_mass")->Fill(genjet.p4.mass(), weight);
+
   }
 }
 
@@ -219,12 +271,26 @@ void AnalysisDriverSVTagger::fillHistos_RecoJets(std::string const& h_prefix,
 }
 
 void AnalysisDriverSVTagger::bookHistos_SVs(std::string const& h_prefix) {
-  addTH1D(h_prefix + "_SV_n", linvec(0, 1, 10));
+  addTH1D(h_prefix + "_SV_n", linvec(0,0.1,50));
   addTH1D(h_prefix + "_SV_pt", linvec(0, 5, 48));
-  addTH1D(h_prefix + "_SV_eta", linvec(-3, 0.1, 60));
+  addTH1D(h_prefix + "_SV_pt_num", linvec(0, 5, 48));
+  addTH1D(h_prefix + "_SV_eta", linvec(-3.0, 0.1, 60));
+  addTH1D(h_prefix + "_SV_eta_num", linvec(-3.0, 0.1, 60));
   addTH1D(h_prefix + "_SV_phi", linvec(-3.15, 0.1, 63));
-  addTH1D(h_prefix + "_SV_mass", linvec(0, 5, 30));
+  addTH1D(h_prefix + "_SV_phi_num", linvec(-3.15, 0.1, 63));
+  addTH1D(h_prefix + "_SV_mass", linvec(0,0.1,65));
+  addTH1D(h_prefix + "_SV_mass_num", linvec(0, 5, 30));
+  addTH1D(h_prefix + "_SV_dxy", linvec(0,0.1 ,50));
+  addTH1D(h_prefix + "_SV_dxySig", linvec(0,1,100));
+  addTH1D(h_prefix + "_SV_pAngle", linvec(-1,0.002,2000));
+  // addTH1D(h_prefix + "_SV_ntracks", linvec(0,1,20)); 
+  // addTH1D(h_prefix + "_SV_ntracks_num", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_ndof", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_ndof_num", linvec(0,1,20));
+  addTH1D(h_prefix + "_SV_dlenSig", linvec(0,1,100)); 
+  addTH1D(h_prefix + "_SV_dlenSig_num", linvec(0,1,100));
 }
+
 
 void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
                                             std::vector<AnalysisDriverSVTagger::SV> const& svs,
@@ -234,8 +300,14 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_pt")->Fill(sv.p4.pt(), weight);
     H1(h_prefix + "_SV_eta")->Fill(sv.p4.eta(), weight);
     H1(h_prefix + "_SV_phi")->Fill(sv.p4.phi(), weight);
-    H1(h_prefix + "_SV_mass")->Fill(sv.p4.mass(), weight);
-  }
+    H1(h_prefix + "_SV_mass")->Fill(sv.p4.mass(), weight); 
+    H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight); 
+    H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
+    H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
+    //  H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight);   
+    H1(h_prefix + "_SV_dlenSig")->Fill(sv.dlenSig, weight);
+ }   
 }
 
 void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
@@ -250,6 +322,22 @@ void AnalysisDriverSVTagger::fillHistos_SVs(std::string const& h_prefix,
     H1(h_prefix + "_SV_eta")->Fill(sv.p4.eta(), weight);
     H1(h_prefix + "_SV_phi")->Fill(sv.p4.phi(), weight);
     H1(h_prefix + "_SV_mass")->Fill(sv.p4.mass(), weight);
+    H1(h_prefix + "_SV_dxy")->Fill(sv.dxy, weight);
+    H1(h_prefix + "_SV_dxySig")->Fill(sv.dxySig, weight);
+    H1(h_prefix + "_SV_pAngle")->Fill(-cos(sv.pAngle), weight);
+    // H1(h_prefix + "_SV_ntracks")->Fill(sv.ntracks, weight);
+    H1(h_prefix + "_SV_ndof")->Fill(sv.ndof, weight);
+    H1(h_prefix + "_SV_dlenSig")->Fill(sv.dlenSig, weight);
+
+    if((sv.dxy<3)&&(sv.p4.pt()<20)&&(sv.dlenSig>4)&&(-cos(sv.pAngle)>0.98)&&(sv.ndof>=1)){
+	H1(h_prefix + "_SV_pt_num")->Fill(sv.p4.pt(), weight);
+	H1(h_prefix + "_SV_eta_num")->Fill(sv.p4.eta(), weight);
+	H1(h_prefix + "_SV_phi_num")->Fill(sv.p4.phi(), weight);
+	H1(h_prefix + "_SV_mass_num")->Fill(sv.p4.mass(), weight);
+        H1(h_prefix + "_SV_ndof_num")->Fill(sv.ndof, weight);
+	//	H1(h_prefix + "_SV_ntracks_num")->Fill(sv.ntracks, weight);
+        H1(h_prefix + "_SV_dlenSig_num")->Fill(sv.dlenSig, weight);  
+    }
   }
 }
 
@@ -269,14 +357,14 @@ std::vector<AnalysisDriverSVTagger::GenJet> AnalysisDriverSVTagger::getGenJets(f
     if (GenJet_pt->At(genJetIdx) > minPt and std::abs(GenJet_eta->At(genJetIdx)) < maxAbsEta) {
       genJets.emplace_back();
       genJets.back().p4 = ROOT::Math::PtEtaPhiMVector(
-          GenJet_pt->At(genJetIdx), GenJet_eta->At(genJetIdx), GenJet_phi->At(genJetIdx), GenJet_mass->At(genJetIdx));
+						      GenJet_pt->At(genJetIdx), GenJet_eta->At(genJetIdx), GenJet_phi->At(genJetIdx), GenJet_mass->At(genJetIdx));
       genJets.back().hadronFlavour = GenJet_hadronFlavour->At(genJetIdx);
     }
   }
 
   if (sort)
     std::sort(
-        genJets.begin(), genJets.end(), [](GenJet const lhs, GenJet const rhs) { return lhs.p4.pt() > rhs.p4.pt(); });
+	      genJets.begin(), genJets.end(), [](GenJet const lhs, GenJet const rhs) { return lhs.p4.pt() > rhs.p4.pt(); });
 
   return genJets;
 }
@@ -306,7 +394,7 @@ std::vector<AnalysisDriverSVTagger::RecoJet> AnalysisDriverSVTagger::getRecoJets
 
   if (sort)
     std::sort(recoJets.begin(), recoJets.end(), [](RecoJet const lhs, RecoJet const rhs) {
-      return lhs.p4.pt() > rhs.p4.pt();
+	return lhs.p4.pt() > rhs.p4.pt();
     });
 
   return recoJets;
@@ -320,14 +408,27 @@ std::vector<AnalysisDriverSVTagger::SV> AnalysisDriverSVTagger::getSVs(float con
   auto const* SV_eta = array_ptr<float>("SV_eta", true);
   auto const* SV_phi = array_ptr<float>("SV_phi", true);
   auto const* SV_mass = array_ptr<float>("SV_mass", true);
+  auto const* SV_dxy = array_ptr<float>("SV_dxy", true);  
+  auto const* SV_dxySig = array_ptr<float>("SV_dxySig", true);
+  auto const* SV_pAngle = array_ptr<float>("SV_pAngle", true);
+  // auto const* SV_ntracks = array_ptr<unsigned char>("SV_ntracks", true);
+  auto const* SV_ndof = array_ptr<float>("SV_ndof", true);
+  auto const* SV_dlenSig = array_ptr<float>("SV_dlenSig", true);
 
   std::vector<SV> recoSVs;
   recoSVs.reserve(nSV);
   for (uint recoSVIdx = 0; recoSVIdx < nSV; ++recoSVIdx) {
     if (SV_pt->At(recoSVIdx) > minPt and std::abs(SV_eta->At(recoSVIdx)) < maxAbsEta) {
       recoSVs.emplace_back();
+
       recoSVs.back().p4 = ROOT::Math::PtEtaPhiMVector(
-          SV_pt->At(recoSVIdx), SV_eta->At(recoSVIdx), SV_phi->At(recoSVIdx), SV_mass->At(recoSVIdx));
+						      SV_pt->At(recoSVIdx), SV_eta->At(recoSVIdx), SV_phi->At(recoSVIdx), SV_mass->At(recoSVIdx));
+      recoSVs.back().dxy = SV_dxy->At(recoSVIdx);
+      recoSVs.back().dxySig = SV_dxySig->At(recoSVIdx);
+      recoSVs.back().pAngle = SV_pAngle->At(recoSVIdx);
+      //      recoSVs.back().ntracks = SV_ntracks->At(recoSVIdx);  
+      recoSVs.back().dlenSig = SV_dlenSig->At(recoSVIdx);
+      recoSVs.back().ndof = SV_ndof->At(recoSVIdx);
     }
   }
 

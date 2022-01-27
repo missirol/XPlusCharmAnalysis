@@ -9,6 +9,8 @@ from XPlusCharmAnalysis.Core.utils.common import *
 from XPlusCharmAnalysis.Core.utils.analysis.th1 import *
 from XPlusCharmAnalysis.Core.utils.analysis.plot import *
 
+# function to get histos from tree file and calculate pdf and scale unc, 
+# scale_only = True does not include pdf unc
 def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[], scale_only = True):
    h0 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
    h1 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
@@ -27,16 +29,23 @@ def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[], scale_only = 
 
    for binIdx in range(2+h0.GetNbinsX()):
      h0_bc = h0.GetBinContent(binIdx)
+     
+     #calculating envelope for scale unc
      max_syst_diff = -1.
      for systKey in systHistos:
        max_syst_diff = max(max_syst_diff, abs(h0_bc - systHistos[systKey].GetBinContent(binIdx)))
      
+     #calculating error for pdf errors, to check when one changes error type in pdf set
      Sum = 0
      for systKey in systHistos_pdf: 
        Sum = Sum + pow((systHistos_pdf[systKey].GetBinContent(binIdx) - h0_bc), 2)
+     #square sum of errors if pdf err are included
      h0.SetBinError(binIdx, max_syst_diff) if scale_only else h0.SetBinError(binIdx, sqrt(pow((max_syst_diff), 2) + Sum/(nreplicas-1))) 
    return h0
 
+
+# function to get histos from tree file, returns two dictionaries containing 
+# histos whit theory and stat unc
 def get_GENHistos(tfilepath, xsecTimesLumi, scale_option='', book_dict={}, normToOne=False, scale_only = True):
 
    tfile = ROOT.TFile.Open(tfilepath)
@@ -136,11 +145,11 @@ if __name__ == '__main__':
    BR = 0.00227
 
    # Integrated Luminosity
-   LUMI = 1e5 # 100/fb
+   LUMI = 1 # 1e5 # 100/fb
 
    # Normalise all histograms to unit integral
    NORM_TO_ONE = False
-   XSEC = False
+   XSEC = True
    SCALE_ONLY = True
   
   #list of MC samples
@@ -171,7 +180,7 @@ if __name__ == '__main__':
    Rplot_scale  = {}
    Rplot_stat   = {}
 
-
+   #histos that will be taken from the GEN file
    Book_Histos_Dict = {
      'NoCuts': [
        ('norm',           'NoCuts_Yield',        [] ), 
@@ -203,7 +212,7 @@ if __name__ == '__main__':
      ],
    }
 
-   #Xsect histo, Xsection ratio histo
+   #[Xsect histo, Xsection ratio histo]
    Xhistos = {
      'XSections_5FS_stat' : {
         'NoCuts_norm' :                     [ROOT.TH1F(), ROOT.TH1F()],
@@ -233,25 +242,25 @@ if __name__ == '__main__':
 
     # Legend for the different MC samples
    legendDict = {
-     '4FS_MuRFScaleDynX0p25_PSScaleDynX0p25': '4FS (#mu=H_{T}/2*0.25, R_{sh}=H_{T}/2*0.25)',
-     '4FS_MuRFScaleDynX0p50_PSScaleDynX0p50': '4FS (#mu=H_{T}/2*0.5,  R_{sh}=H_{T}/2*0.5)',
-     '4FS_MuRFScaleDynX0p50_PSScaleDynX1p00': '4FS (#mu=H_{T}/2*0.5,  R_{sh}=H_{T}/2*1)',
-     '4FS_MuRFScaleDynX1p00_PSScaleDynX1p00': '4FS (#mu=H_{T}/2*1,    R_{sh}=H_{T}/2*1)',
-     '4FS_MuRFScaleDynX1p50_PSScaleDynX1p50': '4FS (#mu=H_{T}/2*1.5,  R_{sh}=H_{T}/2*1.5)',
-     '4FS_MuRFScaleDynX2p00_PSScaleDynX2p00': '4FS (#mu=H_{T}/2*2,    R_{sh}=H_{T}/2*2)',
+     '4FS_MuRFScaleDynX0p25_PSScaleDynX0p25': '4FS (#mu =H_{T}/2*0.25, R_{sh}=H_{T}/2*0.25)',
+     '4FS_MuRFScaleDynX0p50_PSScaleDynX0p50': '4FS (#mu =H_{T}/2*0.5,  R_{sh}=H_{T}/2*0.5)',
+     '4FS_MuRFScaleDynX0p50_PSScaleDynX1p00': '4FS (#mu =H_{T}/2*0.5,  R_{sh}=H_{T}/2*1)',
+     '4FS_MuRFScaleDynX1p00_PSScaleDynX1p00': '4FS (#mu =H_{T}/2*1,    R_{sh}=H_{T}/2*1)',
+     '4FS_MuRFScaleDynX1p50_PSScaleDynX1p50': '4FS (#mu =H_{T}/2*1.5,  R_{sh}=H_{T}/2*1.5)',
+     '4FS_MuRFScaleDynX2p00_PSScaleDynX2p00': '4FS (#mu =H_{T}/2*2,    R_{sh}=H_{T}/2*2)',
 
-     '4FS_MuRFScaleFixedV01_PSScaleDynX0p50': '4FS (#mu=Fixed, R_{sh}=H_{T}/2*0.5)',
-     '4FS_MuRFScaleFixedV01_PSScaleDynX1p00': '4FS (#mu=Fixed, R_{sh}=H_{T}/2*1)',
+     '4FS_MuRFScaleFixedV01_PSScaleDynX0p50': '4FS (#mu =Fixed, R_{sh}=H_{T}/2*0.5)',
+     '4FS_MuRFScaleFixedV01_PSScaleDynX1p00': '4FS (#mu =Fixed, R_{sh}=H_{T}/2*1)',
 
-     '5FS_MuRFScaleDynX0p25_PSScaleDynX0p25': '5FS (#mu=H_{T}/2*0.25, R_{sh}=H_{T}/2*0.25)',
-     '5FS_MuRFScaleDynX0p50_PSScaleDynX0p50': '5FS (#mu=H_{T}/2*0.5,  R_{sh}=H_{T}/2*0.5)',
-     '5FS_MuRFScaleDynX0p50_PSScaleDynX1p00': '5FS (#mu=H_{T}/2*0.5,  R_{sh}=H_{T}/2*1)',
-     '5FS_MuRFScaleDynX1p00_PSScaleDynX1p00': '5FS (#mu=H_{T}/2*1,    R_{sh}=H_{T}/2*1)',
-     '5FS_MuRFScaleDynX1p50_PSScaleDynX1p50': '5FS (#mu=H_{T}/2*1.5,  R_{sh}=H_{T}/2*1.5)',
-     '5FS_MuRFScaleDynX2p00_PSScaleDynX2p00': '5FS (#mu=H_{T}/2*2,    R_{sh}=H_{T}/2*2)',
+     '5FS_MuRFScaleDynX0p25_PSScaleDynX0p25': '5FS (#mu =H_{T}/2*0.25, R_{sh}=H_{T}/2*0.25)',
+     '5FS_MuRFScaleDynX0p50_PSScaleDynX0p50': '5FS (#mu =H_{T}/2*0.5,  R_{sh}=H_{T}/2*0.5)',
+     '5FS_MuRFScaleDynX0p50_PSScaleDynX1p00': '5FS (#mu =H_{T}/2*0.5,  R_{sh}=H_{T}/2*1)',
+     '5FS_MuRFScaleDynX1p00_PSScaleDynX1p00': '5FS (#mu =H_{T}/2*1,    R_{sh}=H_{T}/2*1)',
+     '5FS_MuRFScaleDynX1p50_PSScaleDynX1p50': '5FS (#mu =H_{T}/2*1.5,  R_{sh}=H_{T}/2*1.5)',
+     '5FS_MuRFScaleDynX2p00_PSScaleDynX2p00': '5FS (#mu =H_{T}/2*2,    R_{sh}=H_{T}/2*2)',
 
-     '5FS_MuRFScaleFixedV01_PSScaleDynX0p50': '5FS (#mu=Fixed, R_{sh}=H_{T}/2*0.5)',
-     '5FS_MuRFScaleFixedV01_PSScaleDynX1p00': '5FS (#mu=Fixed, R_{sh}=H_{T}/2*1)',
+     '5FS_MuRFScaleFixedV01_PSScaleDynX0p50': '5FS (#mu =Fixed, R_{sh}=H_{T}/2*0.5)',
+     '5FS_MuRFScaleFixedV01_PSScaleDynX1p00': '5FS (#mu =Fixed, R_{sh}=H_{T}/2*1)',
 
      'XSections_4FS'                        : '4FS_scale',
      'XSections_5FS'                        : '5FS_scale',
@@ -275,7 +284,7 @@ if __name__ == '__main__':
        Xhistos[key][norm][1] = ROOT.TH1F(key+norm+'ratio', key+norm+'ratio', 8, 0, 8)
    i3, i4 = 1, 1
 #%%
-
+   #retrieving Xsect from txt file
    for mcLabel in mcLabels:
      mcXSec = None
      xsecLogFilePath = os.path.join(INPUT_DIR, 'HPlusBottomGENVal_'+mcLabel+'/genXSecAn.txt')
@@ -287,10 +296,11 @@ if __name__ == '__main__':
 
      if mcXSec == None:
        KILL(log_prx+'failed to find cross-section value in .txt file: '+xsecLogFilePath)
-
+  
+     #getting booked histos from file 
      histos_scale[mcLabel], histos_stat[mcLabel]  = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusBottomGENVal_'+mcLabel+'/hggPlusCharmGENLevel.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
      Rplot_scale[mcLabel],  Rplot_stat[mcLabel]   = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusBottomGENVal_'+mcLabel+'/hggPlusCharmGENLevel.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
-     
+     #getting Xsections from MC samples
      labels = re.split('4FS |5FS ', legendDict[mcLabel]) # Fill X-Section comparison plot, in each entry of the dictionary there are 2 plots to do the ratio
      if mcLabel.split('_')[0] == '4FS':
         for key in Xhistos:
@@ -352,10 +362,10 @@ if __name__ == '__main__':
 
    range_norm = 1/LUMI     
    plotKeyDict = {
-     'NoCuts_norm': [';;'+titleY, [0, 1e-5/0.00227*BR*LUMI, 7, 30e-5/0.00227*BR*LUMI]],                                        #Label: ['title; x title; ytitle', [xlow, ylow, xmax, ymax]],
-     'GoodDiphoton_norm': [';;'+titleY, [0, 1e-5/0.00227*BR*LUMI, 7, 20e-5/0.00227*BR*LUMI]], 
-     'GoodDiphotonPlusBottomPt10_norm': [';;'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 7, 7e-5/0.00227*BR*LUMI]], 
-     'GoodDiphotonPlusBottomPt25_norm': [';;'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 7, 7e-5/0.00227*BR*LUMI]], 
+     'NoCuts_norm': [';;'+titleY, [0, 1e-5/0.00227*BR*LUMI, 7, 300e-5/0.00227*BR*LUMI]],                                        #Label: ['title; x title; ytitle', [xlow, ylow, xmax, ymax]],
+     'GoodDiphoton_norm': [';;'+titleY, [0, 1e-5/0.00227*BR*LUMI, 7, 200e-5/0.00227*BR*LUMI]], 
+     'GoodDiphotonPlusBottomPt10_norm': [';;'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 7, 70e-5/0.00227*BR*LUMI]], 
+     'GoodDiphotonPlusBottomPt25_norm': [';;'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 7, 70e-5/0.00227*BR*LUMI]], 
 
      'NoCuts_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 200, 3.5e-5/0.00227*BR*LUMI]],
      'NoCuts_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001e-5/0.00227*BR*LUMI, 6, 1.5e-5/0.00227*BR*LUMI]],
@@ -568,7 +578,8 @@ if __name__ == '__main__':
               histo[histoKey][plotKey].SetMarkerColor(color1)
               histo[histoKey][plotKey].SetStats(0)
               histo[histoKey][plotKey].SetTitle(plotTitle)
-              histo[histoKey][plotKey].GetYaxis().SetRangeUser(plotRanges[1], plotRanges[3])
+              #histo[histoKey][plotKey].GetYaxis().SetRangeUser(plotRanges[1], plotRanges[3])
+              histo[histoKey][plotKey].GetYaxis().SetRangeUser(plotRanges[1], histo[histoKey][plotKey].GetMaximum()*1.2)
               histo[histoKey][plotKey].GetXaxis().SetRangeUser(plotRanges[0], plotRanges[2])
             histos_scale[histoKey][plotKey].Draw('hist,e0,same')
             histos_stat[histoKey][plotKey].SetFillColorAlpha(color2, 0.35)
@@ -657,7 +668,7 @@ if __name__ == '__main__':
               Xhistos[histoKey][plotKey][1].Draw('hist,e0')
               Xhistos[histoKey][plotKey][0].GetXaxis().SetLabelSize(0.027)
               Xhistos[histoKey][plotKey][0].GetXaxis().SetLabelOffset(0.005)
-              Xhistos[histoKey][plotKey][0].GetYaxis().SetRangeUser(plotRanges[1], plotRanges[3])
+              Xhistos[histoKey][plotKey][0].GetYaxis().SetRangeUser(plotRanges[1], plotRanges[3])#Xhistos[histoKey][plotKey][0].GetMaximum()*1.5)
               Xhistos[histoKey][plotKey][1].GetXaxis().SetLabelSize(0.057)
               Xhistos[histoKey][plotKey][1].GetXaxis().SetLabelOffset(0.005)
               Xhistos[histoKey][plotKey][1].GetXaxis().LabelsOption('v')
@@ -685,9 +696,9 @@ if __name__ == '__main__':
                 leg.AddEntry(Xhistos[histoKey][plotKey][0], legendDict[histoKey], 'le')
             canvas.cd()
             pad1.cd()
-            l = ROOT.TLine(6, plotRanges[1], 6, plotRanges[3])
-            lu2 = ROOT.TLine(2, plotRanges[1], 2, plotRanges[3])
-            lu3 = ROOT.TLine(3, plotRanges[1], 3, plotRanges[3])
+            l = ROOT.TLine(6, plotRanges[1], 6,   plotRanges[3])#Xhistos[histoKey][plotKey][0].GetMaximum()*1.5)
+            lu2 = ROOT.TLine(2, plotRanges[1], 2, plotRanges[3])#Xhistos[histoKey][plotKey][0].GetMaximum()*1.5)
+            lu3 = ROOT.TLine(3, plotRanges[1], 3, plotRanges[3])#Xhistos[histoKey][plotKey][0].GetMaximum()*1.5)
             lu2.SetLineStyle(9)
             lu3.SetLineStyle(9)
             l.Draw('same')

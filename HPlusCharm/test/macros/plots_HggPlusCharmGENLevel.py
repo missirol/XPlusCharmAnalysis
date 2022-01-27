@@ -9,6 +9,8 @@ from XPlusCharmAnalysis.Core.utils.common import *
 from XPlusCharmAnalysis.Core.utils.analysis.th1 import *
 from XPlusCharmAnalysis.Core.utils.analysis.plot import *
 
+# function to get histos from tree file and calculate pdf and scale unc, 
+# scale_only = True does not include pdf unc
 def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[], scale_only = True):
    h0 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
    h1 = get_histo_from_rootfile(theTFile, 'Nominal/'+theHistoKey, theBinEdges)
@@ -27,16 +29,22 @@ def get_histo_withTheoryUnc(theTFile, theHistoKey, theBinEdges=[], scale_only = 
 
    for binIdx in range(2+h0.GetNbinsX()):
      h0_bc = h0.GetBinContent(binIdx)
+
+     #calculating envelope for scale unc 
      max_syst_diff = -1.
      for systKey in systHistos:
        max_syst_diff = max(max_syst_diff, abs(h0_bc - systHistos[systKey].GetBinContent(binIdx)))
      
+     #calculating error for pdf errors, to check when one changes error type in pdf set
      Sum = 0
      for systKey in systHistos_pdf: 
        Sum = Sum + pow((systHistos_pdf[systKey].GetBinContent(binIdx) - h0_bc), 2)
+     #square sum of errors if pdf err are included
      h0.SetBinError(binIdx, max_syst_diff) if scale_only else h0.SetBinError(binIdx, sqrt(pow((max_syst_diff), 2) + Sum/(nreplicas-1))) 
    return h0
 
+# function to get histos from tree file, returns two dictionaries containing 
+# histos whit theory and stat unc
 def get_GENHistos(tfilepath, xsecTimesLumi, scale_option='', book_dict={}, normToOne=False, scale_only = True):
 
    tfile = ROOT.TFile.Open(tfilepath)
@@ -171,6 +179,7 @@ if __name__ == '__main__':
    Rplot_scale  = {}
    Rplot_stat   = {}
 
+   #histos that will be taken from the GEN file
    Book_Histos_Dict = {
      'NoCuts': [
        ('norm',          'NoCuts_Yield',        [] ), 
@@ -202,29 +211,29 @@ if __name__ == '__main__':
      ],
    }
 
-   #Xsect histo, Xsection ratio histo
+   #[Xsect histo, Xsection ratio histo]
    Xhistos = {
      'XSections_4FS_stat' : {
-        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],
-        'GoodDiphoton_norm' : [ROOT.TH1F(), ROOT.TH1F()],
+        'NoCuts_norm' :                    [ROOT.TH1F(), ROOT.TH1F()],
+        'GoodDiphoton_norm' :              [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt10_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
      },
      'XSections_3FS' : {
-        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],                            
-        'GoodDiphoton_norm' : [ROOT.TH1F(), ROOT.TH1F()],
+        'NoCuts_norm' :                    [ROOT.TH1F(), ROOT.TH1F()],                            
+        'GoodDiphoton_norm' :              [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt10_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         },
      'XSections_4FS' : {
-        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],
-        'GoodDiphoton_norm' : [ROOT.TH1F(), ROOT.TH1F()],
+        'NoCuts_norm' :                    [ROOT.TH1F(), ROOT.TH1F()],
+        'GoodDiphoton_norm' :              [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt10_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
      },
      'XSections_3FS_stat' : {
-        'NoCuts_norm' : [ROOT.TH1F(), ROOT.TH1F()],
-        'GoodDiphoton_norm' : [ROOT.TH1F(), ROOT.TH1F()],
+        'NoCuts_norm' :                    [ROOT.TH1F(), ROOT.TH1F()],
+        'GoodDiphoton_norm' :              [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt10_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         'GoodDiphotonPlusCharmPt25_norm' : [ROOT.TH1F(), ROOT.TH1F()],
         },
@@ -267,14 +276,14 @@ if __name__ == '__main__':
      '3FS_MuRFScaleFixedV01_PSScaleDynX0p50_ratio': '3/4 (#mu=Fixed, R_{sh}=H_{T}/2*0.5)',
      '3FS_MuRFScaleFixedV01_PSScaleDynX1p00_ratio': '3/4 (#mu=Fixed, R_{sh}=H_{T}/2*1)',
    }
-#%%
+#%% 
    for key in Xhistos:
      for norm in Xhistos[key]:
        Xhistos[key][norm][0] = ROOT.TH1F(key+norm, key+norm, 8, 0, 8)
        Xhistos[key][norm][1] = ROOT.TH1F(key+norm+'ratio', key+norm+'ratio', 8, 0, 8)
    i3, i4 = 1, 1
 #%%
-
+   #retrieving Xsect from txt file
    for mcLabel in mcLabels:
      mcXSec = None
      xsecLogFilePath = os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_genXSecAn.txt')
@@ -286,14 +295,12 @@ if __name__ == '__main__':
 
      if mcXSec == None:
        KILL(log_prx+'failed to find cross-section value in .txt file: '+xsecLogFilePath)
-
-     #histos_scale[mcLabel] = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
-     #histos_stat[mcLabel]  = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
-     #Rplot_scale[mcLabel]  = get_GENHistos     (os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
-     #Rplot_stat[mcLabel]   = get_GENHistos_Stat(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', normToOne=NORM_TO_ONE)
+     
+     #getting booked histos from file 
      histos_scale[mcLabel], histos_stat[mcLabel]  = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
      Rplot_scale[mcLabel],  Rplot_stat[mcLabel]   = get_GENHistos(os.path.join(INPUT_DIR, 'HPlusCharmGENVal_'+mcLabel+'_hggPlusCharmGENLevelV2.root'), mcXSec * BR * LUMI, '', Book_Histos_Dict, normToOne=NORM_TO_ONE, scale_only=SCALE_ONLY)
      
+     #getting Xsections from MC samples
      labels = re.split('3FS |4FS ', legendDict[mcLabel]) # Fill X-Section comparison plot, in each entry of the dictionary there are 2 plots to do the ratio
      if mcLabel.split('_')[0] == '3FS':
         for key in Xhistos:
@@ -443,15 +450,15 @@ if __name__ == '__main__':
      'PS_Comparison_3FS': [
        ('3FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kAzure-2,  ROOT.kAzure-2),
        ('3FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kAzure,    ROOT.kAzure),
-       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
-       ('3FS_MuRFScaleFixedV01_PSScaleDynX1p00', ROOT.kCyan+4, ROOT.kCyan+4),
+       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2,   ROOT.kCyan+2),
+       ('3FS_MuRFScaleFixedV01_PSScaleDynX1p00', ROOT.kCyan+4,   ROOT.kCyan+4),
      ],
 
      'PS_Comparison_4FS': [
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX1p00', ROOT.kOrange+1, ROOT.kOrange+1),
-       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0, ROOT.kRed+0),
-       ('4FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kRed-9, ROOT.kRed-9),
+       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0,    ROOT.kRed+0),
+       ('4FS_MuRFScaleDynX0p50_PSScaleDynX1p00', ROOT.kRed-9,    ROOT.kRed-9),
      ],
 
      'PS_Comparison_4FS_fixed': [
@@ -466,17 +473,17 @@ if __name__ == '__main__':
 
     ## Comparisons for same mu_R/F and PS and different FS
      '3vs4FS_Comparison_Nominal': [
-       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0, ROOT.kRed+0),
+       ('4FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kRed+0,    ROOT.kRed+0),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
        ('3FS_MuRFScaleDynX0p50_PSScaleDynX0p50', ROOT.kAzure-2,  ROOT.kAzure-2),
-       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
+       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2,   ROOT.kCyan+2),
      ],
 
      '3vs4FS_Comparison_Best': [
-       ('4FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kRed-7, ROOT.kRed-7),
+       ('4FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kRed-7,    ROOT.kRed-7),
        ('4FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kOrange+2, ROOT.kOrange+2),
        ('3FS_MuRFScaleDynX0p25_PSScaleDynX0p25', ROOT.kAzure-4,  ROOT.kAzure-4),
-       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2, ROOT.kCyan+2),
+       ('3FS_MuRFScaleFixedV01_PSScaleDynX0p50', ROOT.kCyan+2,   ROOT.kCyan+2),
      ],
 
      ## Comparisons Xsections
@@ -619,7 +626,11 @@ if __name__ == '__main__':
             SAVE = True
             canvas.cd()
             pad1.cd()
-            Xhistos[histoKey][plotKey][0].SetTitle(';;inclusive #sigma [pb]' if plotKey == 'NoCuts_norm' else ';;exclusive #sigma [pb]')
+            if XSEC:
+              Xhistos[histoKey][plotKey][0].SetTitle(';;inclusive #sigma [pb]' if plotKey == 'NoCuts_norm' else ';;exclusive #sigma [pb]')
+            else:
+              Xhistos[histoKey][plotKey][0].SetTitle(';;events')
+
             Xhistos[histoKey][plotKey][0].GetYaxis().SetTitleSize(0.037)
             Xhistos[histoKey][plotKey][0].GetYaxis().SetLabelSize(0.03)
             Xhistos[histoKey][plotKey][0].GetYaxis().SetTitleOffset(1)
@@ -792,12 +803,12 @@ if __name__ == '__main__':
          if SAVE:
            canvas.SaveAs(os.path.join(OUTPUT_DIR, plotKey+'_'+plotType+'.'+_tmpExt))
            
-       if '3over4FS' not in plotType:
-         pad1.SetLogx(0)
-         pad1.SetLogy(1)
-         #pad1.SetRangeUser(0.01, 5.*plotRanges[3])
-         for _tmpExt in EXTS:
-           if SAVE:
-             canvas.SaveAs(os.path.join(OUTPUT_DIR, plotKey+'_'+plotType+'_logY.'+_tmpExt))
+       #if '3over4FS' not in plotType:
+       #  pad1.SetLogx(0)
+       #  pad1.SetLogy(1)
+       #  #pad1.SetRangeUser(0.01, 5.*plotRanges[3])
+       #  for _tmpExt in EXTS:
+       #    if SAVE:
+       #      canvas.SaveAs(os.path.join(OUTPUT_DIR, plotKey+'_'+plotType+'_logY.'+_tmpExt))
 
        canvas.Close()

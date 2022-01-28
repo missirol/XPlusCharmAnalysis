@@ -38,7 +38,16 @@ Notes on running analysis of H+c MC samples in `GEN` and `nGEN` format:
    and `.root` files with histograms (outputs of a basic GEN-level analysis done with `AnalysisDriverHggPlusCharmGENLevelV2`).
    It currently runs locally (not on the batch system), and takes a few hours to complete for O(10) MC samples.
 
-1. Produce comparison plots:
+2. Produce comparison plots:
+   plot for each "flavor sample" can be produced with plots_HggPlusCharmGENLevel.py 
+   and plots_HggPlusBottomGENLevel.py scripts. The input directory must contain the 
+   .root  and .txt files obtained with step 1. The MC labels in the code are set to match 
+   the output of prod_211130 and prod_211221 for HggPlusCharm and HggPlusBottom respectively.
+     To run use:
    ```
-   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/plots_HggPlusCharmGENLevelV2.py -i "${INPDIR}" -o "${OUTDIR}"
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/plots_HggPlusCharmGENLevel.py -i "${INPDIR}" -o "${OUTDIR}" -e pdf
+   ```
+   or 
+   ```
+   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/plots_HggPlusBottomGENLevel.py -i "${INPDIR}" -o "${OUTDIR}" -e pdf
    ```

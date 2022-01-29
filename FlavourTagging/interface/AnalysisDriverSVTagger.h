@@ -37,8 +37,10 @@ protected:
     float dxy;
     float dxySig;
     float pAngle;
+    float dlenSig;
     int hadronFlavour; 
     int ntracks;
+    float ndof;
  };
 
   std::vector<float> linvec(float const, float const, uint const) const;

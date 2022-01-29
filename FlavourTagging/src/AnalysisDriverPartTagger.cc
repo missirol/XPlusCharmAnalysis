@@ -247,7 +247,6 @@ void AnalysisDriverPartTagger::fillHistos_SVs(std::string const& h_prefix,
   }
 }
 
-
 void AnalysisDriverPartTagger::bookHistos_GenParts(std::string const& h_prefix) {
   addTH1D(h_prefix + "_GenPart_n", linvec(0, 1, 10));  
   addTH1D(h_prefix + "_GenPart_pt", linvec(0, 5, 48));
@@ -298,10 +297,8 @@ std::vector<AnalysisDriverPartTagger::GenPart> AnalysisDriverPartTagger::getGenP
   for (uint genPartIdx = 0; genPartIdx < nGenPart; ++genPartIdx) {
     if (GenPart_pt->At(genPartIdx) > minPt) {
       genParts.emplace_back();
-      genParts.back().p4 = ROOT::Math::PtEtaPhiMVector(
-						       GenPart_pt->At(genPartIdx), GenPart_eta->At(genPartIdx), GenPart_phi->At(genPartIdx), GenPart_mass->At(genPartIdx));
+      genParts.back().p4 = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(genPartIdx), GenPart_eta->At(genPartIdx), GenPart_phi->At(genPartIdx), GenPart_mass->At(genPartIdx));
       genParts.back().pdgId = GenPart_pdgId->At(genPartIdx);   
-
     }
   }
 

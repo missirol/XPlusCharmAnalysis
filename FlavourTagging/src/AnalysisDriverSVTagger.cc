@@ -40,7 +40,6 @@ void AnalysisDriverSVTagger::init() {
   bookHistos_GenJets("MatchedToSV_L");
   bookHistos_GenJets("MatchedToSV_C");
   bookHistos_GenJets("MatchedToSV_B");
-
 }
 
 // event analysis: function executed inside the event loop
@@ -95,15 +94,9 @@ void AnalysisDriverSVTagger::analyze() {
   goodSVIdxs_MatchedToGenJetB.reserve(goodSVs.size());
   
   std::vector<uint> goodGenJetIdxs_MatchedToSV_L,goodGenJetIdxs_MatchedToSV_C,goodGenJetIdxs_MatchedToSV_B;
- 
   goodGenJetIdxs_MatchedToSV_L.reserve(goodGenJets.size());
   goodGenJetIdxs_MatchedToSV_C.reserve(goodGenJets.size());
   goodGenJetIdxs_MatchedToSV_B.reserve(goodGenJets.size());
-
-  std::vector<uint> goodGenJetIdxs_MatchedToSV_L, goodGenJetIdxs_MatchedToSV_C, goodGenJetIdxs_MatchedToSV_B;
-  goodGenJetIdxs_MatchedToSV_L.reserve(goodSVs.size());
-  goodGenJetIdxs_MatchedToSV_C.reserve(goodSVs.size());
-  goodGenJetIdxs_MatchedToSV_B.reserve(goodSVs.size());
 
   for (uint sv_idx = 0; sv_idx < goodSVs.size(); ++sv_idx) {
     auto const& sv = goodSVs.at(sv_idx);
@@ -129,7 +122,6 @@ void AnalysisDriverSVTagger::analyze() {
       if (gj_i == 0 or dr < minDeltaR) {
         minDeltaR = dr;
 
-
         if (minDeltaR < 0.4){
           matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
           goodGenJet_idx = gj_i;
@@ -151,11 +143,10 @@ void AnalysisDriverSVTagger::analyze() {
     }
     else{
 
-        if (minDeltaR < 0.4) {
-          matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
-          goodGenJet_idx = gj_i;
-        }
-      }
+//        if (minDeltaR < 0.4) {
+//          matchedGenJet_hadronFlavour = std::abs(gjet.hadronFlavour);
+//          goodGenJet_idx = gj_i;
+//        }
     }
 
     if (matchedGenJet_hadronFlavour == 5) {
@@ -221,7 +212,6 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
 }
 
 void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
-
 						std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
 						std::vector<uint> const& idxs,
 						float const weight) {
@@ -234,19 +224,6 @@ void AnalysisDriverSVTagger::fillHistos_GenJets(std::string const& h_prefix,
      H1(h_prefix + "_GenJet_phi")->Fill(gjet.p4.phi(), weight);
      H1(h_prefix + "_GenJet_mass")->Fill(gjet.p4.mass(), weight);
      H1(h_prefix + "_GenJet_hadronFlavour")->Fill(gjet.hadronFlavour, weight);
-
-                                            std::vector<AnalysisDriverSVTagger::GenJet> const& genjets,
-                                            std::vector<uint> const& idxs,
-                                            float const weight) {
-  H1(h_prefix + "_GenJet_n")->Fill(idxs.size(), weight);
-  for (uint idx = 0; idx < idxs.size(); ++idx) {
-    assert(idxs.at(idx) < genjets.size());
-    auto const& genjet = genjets.at(idxs.at(idx));
-    H1(h_prefix + "_GenJet_pt")->Fill(genjet.p4.pt(), weight);
-    H1(h_prefix + "_GenJet_eta")->Fill(genjet.p4.eta(), weight);
-    H1(h_prefix + "_GenJet_phi")->Fill(genjet.p4.phi(), weight);
-    H1(h_prefix + "_GenJet_mass")->Fill(genjet.p4.mass(), weight);
-
   }
 }
 

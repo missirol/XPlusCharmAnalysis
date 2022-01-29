@@ -30,9 +30,11 @@ class AnalysisDriverPartTagger : public AnalysisDriverBase {
     ROOT::Math::PtEtaPhiMVector p4;
     float dxy;
     float dxySig;
+    float dlenSig;
     float pAngle;
     int hadronFlavour;
     int ntracks;
+    float ndof;
   };
 
   struct GenPart {
@@ -43,13 +45,12 @@ class AnalysisDriverPartTagger : public AnalysisDriverBase {
     int status;
   };
 
-
   std::vector<float> linvec(float const, float const, uint const) const;
 
   std::vector<RecoJet> getRecoJets(float const minPt, float const maxAbsEta, bool const sort = true);
   std::vector<SV> getSVs(float const minPt, float const maxAbsEta, bool const sort = true);
-  std::vector<GenPart> getGenParts(float const minPt, float const maxAbsEta, bool const sort = true);
-  
+  std::vector<GenPart> getGenParts(float const minPt, bool const sort = true);
+
   void bookHistos_RecoJets(std::string const&);
   void fillHistos_RecoJets(std::string const&, std::vector<RecoJet> const&, float const);
 

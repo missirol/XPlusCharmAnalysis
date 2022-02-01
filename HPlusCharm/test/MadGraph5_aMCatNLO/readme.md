@@ -32,7 +32,8 @@ independently of the Offline CMS SoftWare (CMSSW).
 
 This local test can be started by executing the following script:
 ```
-./HPlusCharm_generateProcesses_standalone.sh
+# use model1 or model2 depending on the UFO model of interest
+./HPlusCharm_generateProcesses_standalone_{model1,model2}.sh
 ```
 To modify the path to the output directory,
 open the script and change the content of `OUT_DIR`.

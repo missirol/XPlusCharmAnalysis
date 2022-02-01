@@ -11,9 +11,10 @@
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode) : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
-
+  EVENT_=-1;
   includeScaleVars_ = true;
   includePDFVars_ = true;
+  parton_search_ = true;
 }
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath, const std::string& outputFileMode)
@@ -38,6 +39,7 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
 
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
+  EVENT_++; 
   H1("eventsProcessed")->Fill(0.5);
 
   auto const Generator_weight = *value_ptr<float>("Generator_weight", true);
@@ -86,15 +88,78 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   auto const* GenPart_phi = array_ptr<float>("GenPart_phi", true);
   auto const* GenPart_mass = array_ptr<float>("GenPart_mass", true);
   auto const* GenPart_pdgId = array_ptr<int>("GenPart_pdgId", true);
+  auto const* GenPart_status = array_ptr<int>("GenPart_status", true);
   auto const* GenPart_genPartIdxMother = array_ptr<int>("GenPart_genPartIdxMother", true);
 
   GenHiggs genHiggs;
+  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> ME_partons;
+  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> B_Hadrons;
+  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> C_Hadrons;
   genHiggs.valid = false;
   genHiggs.p4_daughters.clear();
   genHiggs.p4_daughters.reserve(10);
+
   for (uint idx = 0; idx < nGenPart; ++idx) {
-    if (std::abs(GenPart_pdgId->At(idx)) == 22 and GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)) == 25) {
+    Int_t mom_pdgId = std::abs(GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)));
+    if (std::abs(GenPart_pdgId->At(idx)) == 22 and mom_pdgId == 25) {
       genHiggs.p4_daughters.emplace_back(ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx)));
+    } 
+    
+    // look for ME partons, the status number for ME particles it's in the 21-29 range
+    else if (GenPart_status->At(idx) > 20) {
+      if (GenPart_status->At(idx) < 30) {
+        if (std::abs(GenPart_pdgId->At(idx)) == 5 or std::abs(GenPart_pdgId->At(idx)) == 4){
+          GenPart genParton;
+          genParton.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
+          genParton.pdgId  = GenPart_pdgId->At(idx);
+          genParton.status = GenPart_status->At(idx);
+          genParton.mother_pdgId = mom_pdgId;
+          genParton.mother_indx  = GenPart_genPartIdxMother->At(idx);
+          genParton.idx = idx;
+    
+          ME_partons.emplace_back();
+          ME_partons.back() = genParton;
+        }     
+      }
+    }
+    
+     // look for C and B hadrons that are in the last step of the shower (status == 2)
+    else if (GenPart_status->At(idx) == 2) {
+      Int_t part_id = ParticleID(GenPart_pdgId->At(idx));
+      
+      // charmed mesons/baryons
+      if (part_id == 4){
+        // check if mother particle is a parton
+        if (parentalControl(mom_pdgId) == 1) {
+          GenPart genCHadron;
+          genCHadron.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
+          genCHadron.pdgId  = GenPart_pdgId->At(idx);
+          genCHadron.status = GenPart_status->At(idx);
+          genCHadron.mother_pdgId = GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx));
+          genCHadron.mother_indx  = GenPart_genPartIdxMother->At(idx);
+          genCHadron.idx = idx;
+
+          C_Hadrons.emplace_back();
+          C_Hadrons.back() = genCHadron;
+        } 
+      } 
+      
+      // botton mesons/baryon
+      else if (part_id == 5){
+        // check if mother particle is a parton
+        if (parentalControl(mom_pdgId)) {
+          GenPart genBHadron;
+          genBHadron.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
+          genBHadron.pdgId  = GenPart_pdgId->At(idx);
+          genBHadron.status = GenPart_status->At(idx);
+          genBHadron.mother_pdgId = GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx));
+          genBHadron.mother_indx  = GenPart_genPartIdxMother->At(idx);
+          genBHadron.idx = idx;
+
+          B_Hadrons.emplace_back();
+          B_Hadrons.back() = genBHadron;
+        }
+      } 
     }
   }
 
@@ -110,27 +175,42 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
       return lhs.pt() > rhs.pt();
     });
   }
+  
+  // GenBHadrons - sort by decreasing pT
+  if (B_Hadrons.size() > 1) {
+    std::sort(B_Hadrons.begin(), B_Hadrons.end(), [](GenPart const lhs, GenPart const rhs) {
+      return lhs.p4.pt() > rhs.p4.pt();
+    });
+  }
+  // GenCHadrons - sort by decreasing pT
+  if (C_Hadrons.size() > 1) {
+    std::sort(C_Hadrons.begin(), C_Hadrons.end(), [](GenPart const lhs, GenPart const rhs) {
+      return lhs.p4.pt() > rhs.p4.pt();
+    });
+  }
+
+  std::vector<std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart>> GenHadrons = {B_Hadrons, C_Hadrons};
 
   // GenJets
   auto const genJets_pt10 = getGenJets(10., 2.5, genHiggs.p4_daughters, true);
   auto const genJets_pt25 = getGenJets(25., 2.5, genHiggs.p4_daughters, true);
 
   // Event Selection: No Cuts
-  FillGENHistos("NoCuts", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  FillGENHistos("NoCuts", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
 
   // Event Selection: Valid GEN Higgs
   if(not genHiggs.valid) return;
-  FillGENHistos("HasValidGenHgg", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  FillGENHistos("HasValidGenHgg", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
 
   // Event Selection: Valid GEN Higgs with both photons passing |eta| cuts
   auto const genPhotonsFromHiggsPassEtaCut = std::abs(genHiggs.p4_daughters[0].eta()) < 2.5 and std::abs(genHiggs.p4_daughters[1].eta()) < 2.5;
   if(not genPhotonsFromHiggsPassEtaCut) return;
-  FillGENHistos("AfterGenHggPhotonEtaCut", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  FillGENHistos("AfterGenHggPhotonEtaCut", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
 
   // Event Selection: Valid GEN Higgs with both photons passing pT and |eta| cuts
   auto const genPhotonsFromHiggsPassPtCut = genHiggs.p4_daughters[0].pt() > 25 and genHiggs.p4_daughters[1].pt() > 25;
   if(not genPhotonsFromHiggsPassPtCut) return;
-  FillGENHistos("AfterGenHggPhotonPtEtaCut", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+  FillGENHistos("AfterGenHggPhotonPtEtaCut", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
 
   // Event Selection: at least 1 Charm-GenJet with pT>10 GeV
   bool hasGenJetC_pt10{false};
@@ -142,7 +222,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
 
   if(hasGenJetC_pt10){
-    FillGENHistos("HasGenHggAndCharmGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+    FillGENHistos("HasGenHggAndCharmGenJetPt10", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
   }
 
   // Event Selection: at least 1 Charm-GenJet with pT>25 GeV
@@ -155,7 +235,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
 
   if(hasGenJetC_pt25){
-    FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+    FillGENHistos("HasGenHggAndCharmGenJetPt25", genHiggs, genJets_pt25, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
   }
 
   // Event Selection: at least 1 Bottom-GenJet with pT>10 GeV
@@ -168,7 +248,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
 
   if(hasGenJetB_pt10){
-    FillGENHistos("HasGenHggAndBottomGenJetPt10", genHiggs, genJets_pt10, wgt, includeScaleVars_, includePDFVars_);
+    FillGENHistos("HasGenHggAndBottomGenJetPt10", genHiggs, genJets_pt10, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
   }
 
   // Event Selection: at least 1 Bottom-GenJet with pT>25 GeV
@@ -181,7 +261,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
 
   if(hasGenJetB_pt25){
-    FillGENHistos("HasGenHggAndBottomGenJetPt25", genHiggs, genJets_pt25, wgt, includeScaleVars_, includePDFVars_);
+    FillGENHistos("HasGenHggAndBottomGenJetPt25", genHiggs, genJets_pt25, ME_partons, GenHadrons, wgt, includeScaleVars_, includePDFVars_);
   }
 }
 
@@ -259,6 +339,23 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
 
     addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughtersDeltaR", utils::linvec(0, 0.1, 60));
 
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_phi", utils::linvec(-3.15, 0.1, 63));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_mass", utils::linvec(100, 0.5, 100));
+
+    for(auto const& hadFlav : {"B", "C"}){
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_phi", utils::linvec(-3.15, 0.1, 63));
+
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_pt", utils::linvec(0, 5, 48));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_phi", utils::linvec(-3.15, 0.1, 63));
+
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "_DiHad_mass", utils::linvec(0, 1, 200));
+    }
+
     for(auto const& jetFlav : {"", "B", "C", "L"}){
       addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_n", utils::linvec(0, 1, 20));
       addTH1D(dirName + "/" + h_prefix + "_GenJet"+jetFlav+"_pt", utils::linvec(0, 5, 48));
@@ -282,7 +379,7 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
   }
 }
 
-void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevel::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genJets, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevel::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genJets, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& ME_partons, std::vector<std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart>> const& GenHads, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   FillH1(h_prefix + "_Yield", 0.5, weights, includeScaleVars, includePDFVars);
 
   FillH1(h_prefix + "_GenHiggs_pt", genHiggs.p4.pt(), weights, includeScaleVars, includePDFVars);
@@ -303,6 +400,10 @@ void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_pref
     auto const genHiggs_daughtersDeltaR = ROOT::Math::VectorUtil::DeltaR(genHiggs.p4_daughters[0], genHiggs.p4_daughters[1]);
     FillH1(h_prefix + "_GenHiggsDaughtersDeltaR", genHiggs_daughtersDeltaR, weights, includeScaleVars, includePDFVars);
   }
+
+  FillHistos_GenPartons(h_prefix+"_GenMEPart", ME_partons, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenHadrons(h_prefix+"_GenHadB", GenHads.at(0), weights, includeScaleVars, includePDFVars);
+  FillHistos_GenHadrons(h_prefix+"_GenHadC", GenHads.at(1), weights, includeScaleVars, includePDFVars);
 
   std::vector<size_t> GenJetIdxs_L{}, GenJetIdxs_C{}, GenJetIdxs_B{};
   GenJetIdxs_L.reserve(genJets.size());
@@ -373,4 +474,124 @@ void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h
     FillH1(h_prefix + idxStr + "_mass", genjet.p4.mass(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + idxStr + "_hadronFlavour", genjet.hadronFlavour, weights, includeScaleVars, includePDFVars);
   }
+}
+
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenPartons(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& genpartons, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  for (size_t idx = 0; idx < genpartons.size(); ++idx) {
+    
+    FillH1(h_prefix + "_pt", genpartons.at(idx).p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_eta", genpartons.at(idx).p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_phi", genpartons.at(idx).p4.phi(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_mass", genpartons.at(idx).p4.mass(), weights, includeScaleVars, includePDFVars);
+  }
+}
+
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenHadrons(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& genhadrons, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+  for (size_t idx = 0; idx < genhadrons.size(); ++idx) {
+    auto const& genhadron = genhadrons.at(idx);
+    auto const idxStr = std::to_string(idx);
+    if(idx > 1) continue;
+    FillH1(h_prefix + idxStr + "_pt", genhadron.p4.pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_eta", genhadron.p4.eta(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + idxStr + "_phi", genhadron.p4.phi(), weights, includeScaleVars, includePDFVars);
+  }
+  if (genhadrons.size() > 1){
+      ROOT::Math::PtEtaPhiMVector DiHad_mass = genhadrons.at(0).p4 + genhadrons.at(1).p4;
+      //std::cout << " pdg id " << genhadrons.at(0).pdgId << "  pt  " << genhadrons.at(0).p4.pt() << " pdg id " << genhadrons.at(1).pdgId << "  pt  " << genhadrons.at(1).p4.pt() << std::endl;
+      FillH1(h_prefix + "_DiHad_mass", DiHad_mass.mass(), weights, includeScaleVars, includePDFVars);
+    }
+}
+
+Int_t AnalysisDriverHggPlusCharmGENLevel::parentalControl(Int_t mom_pdgId) {
+
+  if (mom_pdgId < 100   or
+      mom_pdgId == 1103 or
+      mom_pdgId == 2101 or
+      mom_pdgId == 2103 or
+      mom_pdgId == 2201 or
+      mom_pdgId == 3101 or
+      mom_pdgId == 3103 or
+      mom_pdgId == 3201 or
+      mom_pdgId == 3203 or
+      mom_pdgId == 3303 or
+      mom_pdgId == 4101 or
+      mom_pdgId == 4103 or
+      mom_pdgId == 4201 or
+      mom_pdgId == 4203 or
+      mom_pdgId == 4303 or
+      mom_pdgId == 4403) {
+        return 1;
+  } else { return 0; }
+}
+
+Int_t AnalysisDriverHggPlusCharmGENLevel::ParticleID(Int_t pdgId) {
+  pdgId = std::abs(pdgId);
+
+  if ((pdgId > 400 and pdgId < 500) or (pdgId > 4000 and pdgId < 5000)){
+    return 4;
+  } 
+  else if ((pdgId > 500 and pdgId < 600) or (pdgId > 5000 and pdgId < 6000)){
+    return 5;
+  } 
+  else if (pdgId > 6000) {
+    if (pdgId == 10411   or
+        pdgId == 10421   or
+        pdgId == 10413   or 
+        pdgId == 10423   or
+        pdgId == 10431   or
+        pdgId == 10433   or
+        pdgId == 10441   or
+        pdgId == 10443   or
+        pdgId == 20413   or
+        pdgId == 20423   or
+        pdgId == 20433   or
+        pdgId == 20443   or
+        pdgId == 30443   or
+        pdgId == 100441  or
+        pdgId == 100443  or
+        pdgId == 100445  or
+        pdgId == 9000443 or
+        pdgId == 9010443 or
+        pdgId == 9020443   ) { return 4; }
+    else if (pdgId == 10511   or
+             pdgId == 10521   or
+             pdgId == 10513   or 
+             pdgId == 10523   or
+             pdgId == 10531   or
+             pdgId == 10533   or
+             pdgId == 10541   or
+             pdgId == 10543   or
+             pdgId == 10551   or
+             pdgId == 10553   or
+             pdgId == 10555   or
+             pdgId == 10543   or
+             pdgId == 10557   or
+             pdgId == 20513   or
+             pdgId == 20523   or
+             pdgId == 20533   or
+             pdgId == 20543   or
+             pdgId == 20553   or
+             pdgId == 20555   or
+             pdgId == 30553   or
+             pdgId == 300553  or
+             pdgId == 100551  or
+             pdgId == 110511  or
+             pdgId == 200551  or
+             pdgId == 210551  or 
+             pdgId == 100553  or
+             pdgId == 110553  or
+             pdgId == 120553  or
+             pdgId == 130553  or
+             pdgId == 200553  or
+             pdgId == 210553  or
+             pdgId == 100555  or
+             pdgId == 110555  or
+             pdgId == 120555  or
+             pdgId == 130555  or
+             pdgId == 200555  or
+             pdgId == 100557  or
+             pdgId == 9000553 or
+             pdgId == 9010553   ) { return 5; } 
+  }
+  return 0; 
 }

@@ -17,8 +17,6 @@ protected:
 
   bool includeScaleVars_;
   bool includePDFVars_;
-  bool parton_search_;
-  int EVENT_;
 
   struct Weights {
     float nominal;

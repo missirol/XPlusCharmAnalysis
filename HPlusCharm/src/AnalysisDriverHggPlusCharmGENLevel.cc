@@ -11,10 +11,8 @@
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& tfile, const std::string& ttree, const std::string& outputFilePath, const std::string& outputFileMode) : AnalysisDriverHggPlusCharmGENLevel(outputFilePath, outputFileMode) {
   setInputTTree(tfile, ttree);
-  EVENT_=-1;
   includeScaleVars_ = true;
   includePDFVars_ = true;
-  parton_search_ = true;
 }
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath, const std::string& outputFileMode)
@@ -39,7 +37,6 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
 
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
-  EVENT_++; 
   H1("eventsProcessed")->Fill(0.5);
 
   auto const Generator_weight = *value_ptr<float>("Generator_weight", true);

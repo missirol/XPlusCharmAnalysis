@@ -174,7 +174,6 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
   
   // GenBHadrons - sort by decreasing pT
-  if (B_Hadrons.size() < 2) std::cout << "event = " << event << std::endl;
   if (B_Hadrons.size() > 1) {
     std::sort(B_Hadrons.begin(), B_Hadrons.end(), [](GenPart const lhs, GenPart const rhs) {
       return lhs.p4.pt() > rhs.p4.pt();
@@ -338,18 +337,18 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
     addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughtersDeltaR", utils::linvec(0, 0.1, 60));
 
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_pt", utils::linvec(0, 5, 48));
-    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_eta", utils::linvec(-3, 0.1, 60));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_eta", utils::linvec(-6, 0.1, 120));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_phi", utils::linvec(-3.15, 0.1, 63));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_mass", utils::linvec(100, 0.5, 100));
 
 
     for(auto const& hadFlav : {"B", "C"}){
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_pt", utils::linvec(0, 5, 48));
-      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_eta", utils::linvec(-6, 0.1, 120));
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_phi", utils::linvec(-3.15, 0.1, 63));
 
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_pt", utils::linvec(0, 5, 48));
-      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_eta", utils::linvec(-3, 0.1, 60));
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_eta", utils::linvec(-6, 0.1, 120));
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_phi", utils::linvec(-3.15, 0.1, 63));
 
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "_DiHad_mass", utils::linvec(0, 1, 200));

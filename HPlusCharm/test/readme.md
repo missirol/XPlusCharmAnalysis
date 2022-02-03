@@ -24,11 +24,43 @@ cmsRun macros/genXSecAnalyser_cfg.py inputFiles="file:${GEN_INPUTDIR}/job_*/GEN.
 Notes on running analysis of H+c MC samples in `GEN` and `nGEN` format:
 
 1. Run `GenXSecAnalyzer` on `GEN` files, and `AnalysisDriverHggPlusCharmGENLevelV2` on `nGEN` files:
+   to run locally use the hPlusCharm_HToGG_analysis.py script: 
    ```
-   INPDIR=tmp
-   OUTDIR=tmp_plots
+   python hPlusCharm_HToGG_analysis.py -j  json_files/{input_json} -o {output_dir} -f {output_file_name.root} 
+   ```
+   to run the analysis in parallel with slurm use the hPlusCharm_HToGG_slurm_analysis.py script:
+   ```
+   python hPlusCharm_HToGG_slurm_analysis.py -j  json_files/{input_json} -o {output_dir} -f {output_file_name.root} -b {batch_partition} -n -1
 
-   "${CMSSW_BASE}"/src/XPlusCharmAnalysis/HPlusCharm/test/macros/hPlusCharm_HToGG_analysis.sh "${INPDIR}"
+   optional arguments:
+   -h, --help            show this help message and exit
+   -j INPUT_JSON, --input-json INPUT_JSON
+                         path to file with input datasets (format: .json)
+   -o OUTPUT_DIR, --output OUTPUT_DIR
+                         path to output directory
+   -m MAX_PROCESSES, --max-processes MAX_PROCESSES
+                         maximum number of processes to run in parallel
+   -p PLUGIN, --plugin PLUGIN
+                         name of the analysis plugin (default: AnalysisDriverHggPlusCharmGENLevel)
+   -f OUTPUT_FILE, --output-file OUTPUT_FILE
+                         basename of output ROOT file
+   --jobdirname JOBDIRNAME
+                         prefix of input sub-directories (example:[JOBDIRNAME]_[counter]/)
+   -d, --dry-run         enable dry-run mode
+   -v [VERBOSITY], --verbosity [VERBOSITY]
+                         level of verbosity (default: 0)
+   [only for the slurm analysis]
+   -n NJ, --number-jobs NJ
+                         number of job to work on, -1 = all
+   -b BATCH_PART, --batch-partition BATCH_PART
+                         batch-partition to use (default: long)
+   ```
+   for both scripts the input have to be specified with a .json file containing a list of MC samples tag and locations:
+   ```
+   {
+        "HPlusBottomGENVal_4FS_MuRFScaleDynX0p50_PSScaleDynX0p50": "/pnfs/psi.ch/cms/trivcat/store/user/bevila_t/test2/phys/xpluscharm/prod/211221/output_HPlusBottomGENVal_4FS_MuRFScaleDynX0p50_PSScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8",
+        "HPlusBottomGENVal_5FS_MuRFScaleDynX0p50_PSScaleDynX0p50": "/pnfs/psi.ch/cms/trivcat/store/user/bevila_t/test2/phys/xpluscharm/prod/211221/output_HPlusBottomGENVal_5FS_MuRFScaleDynX0p50_PSScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8"
+   }
    ```
    To check the cross-section values in the `.txt` outputs from `genXSecAnalyser_cfg.py`:
    ```

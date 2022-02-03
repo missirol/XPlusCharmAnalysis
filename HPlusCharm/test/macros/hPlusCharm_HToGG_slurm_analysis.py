@@ -26,6 +26,9 @@ def getCommand(**kwargs):
   pluginName = kwargs.get('pluginName')
   sampleTag = kwargs.get('sampleTag')
   jobID = kwargs.get('jobID')
+  nj = kwargs.get('nj')
+  batch_part = kwargs.get('batch_part')
+  time = kwargs.get('time')
 
   outputROOTFile = outputFileName
   if not outputROOTFile.endswith('.root'):
@@ -34,6 +37,16 @@ def getCommand(**kwargs):
   outputLogFile = outputROOTFile[:-5]+'.log'
 
   cmds = [
+    '#!/bin/bash -e',
+    '#SBATCH --account=t3',
+    '#SBATCH --partition='+batch_part,
+    '#SBATCH --cpus-per-task=4',
+    '#SBATCH --mem=4000',
+    '#SBATCH --time='+time,
+    '#SBATCH --nodes=1',
+    '#SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out',
+    '#SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err',
+    '',
     'echo "------------------------------------------------------------"',
     'echo "[`date`] Job started"',
     'echo "------------------------------------------------------------"',
@@ -87,8 +100,8 @@ def getCommand(**kwargs):
     'cd '+envDir,
     'eval `scram runtime -sh`',
     'cd ${TMPDIR}',
-    'cmsRun '+envDir+'/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py inputFiles="file:${INPUT_DIR}/'+inputSubDirPrefix+'_*/GEN.root" &> genXSecAn.txt',
-    'xpcRun -i "${INPUT_DIR}/'+inputSubDirPrefix+'_*/NANOGEN.root" -o ${OUTPUT_FILE} -p '+pluginName+' &> '+outputLogFile,
+    'cmsRun '+envDir+'/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py inputFiles="file:${INPUT_DIR}/'+inputSubDirPrefix+'_'+nj+'/GEN.root" &> genXSecAn.txt',
+    'xpcRun -i "${INPUT_DIR}/'+inputSubDirPrefix+'_'+nj+'/NANOGEN.root" -o ${OUTPUT_FILE} -p '+pluginName+' &> ${TMPDIR}'+outputLogFile,
     '', 
     'touch ${TMPDIR}/flag.done',
     '',
@@ -158,6 +171,9 @@ def main():
   parser.add_argument('-o', '--output', dest='output_dir', action='store', default=None, required=True,
                       help='path to output directory')
 
+  parser.add_argument('-b', '--batch-partition', dest='batch_part', action='store', type=str, default='long',
+                      help='batch-partition to use (default: long)')
+
   parser.add_argument('-m', '--max-processes', dest='max_processes', action='store', type=int, default=30,
                       help='maximum number of processes to run in parallel')
 
@@ -169,6 +185,9 @@ def main():
 
   parser.add_argument('--jobdirname', dest='jobdirname', action='store', default='job',
                       help='prefix of input sub-directories (example: [JOBDIRNAME]_[counter]/)')
+
+  parser.add_argument('-n', '--number-jobs', dest='nj', action='store', default=-1,
+                      help='number of job to work on, -1 = all')
 
   parser.add_argument('-d', '--dry-run', dest='dry_run', action='store_true', default=False,
                       help='enable dry-run mode')
@@ -217,6 +236,9 @@ def main():
       'pluginName': opts.plugin,
       'sampleTag': sampleTag,
       'jobID': str(i),
+      'nj': '*' if opts.nj == -1 else str(opts.nj),
+      'batch_part': opts.batch_part,
+      'time': '00:10:00' if opts.batch_part == 'short' else '09:00:00',  
     }))
 
     commandTags.append(sampleTag)

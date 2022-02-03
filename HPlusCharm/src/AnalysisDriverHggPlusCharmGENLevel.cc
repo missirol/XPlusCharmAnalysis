@@ -13,6 +13,7 @@ AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std
   setInputTTree(tfile, ttree);
   includeScaleVars_ = true;
   includePDFVars_ = true;
+  event = -1;
 }
 
 AnalysisDriverHggPlusCharmGENLevel::AnalysisDriverHggPlusCharmGENLevel(const std::string& outputFilePath, const std::string& outputFileMode)
@@ -37,6 +38,7 @@ void AnalysisDriverHggPlusCharmGENLevel::init() {
 
 // event analysis: function executed inside the event loop
 void AnalysisDriverHggPlusCharmGENLevel::analyze() {
+  event++;
   H1("eventsProcessed")->Fill(0.5);
 
   auto const Generator_weight = *value_ptr<float>("Generator_weight", true);
@@ -174,6 +176,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   }
   
   // GenBHadrons - sort by decreasing pT
+  if (B_Hadrons.size() < 2) std::cout << "event = " << event << std::endl;
   if (B_Hadrons.size() > 1) {
     std::sort(B_Hadrons.begin(), B_Hadrons.end(), [](GenPart const lhs, GenPart const rhs) {
       return lhs.p4.pt() > rhs.p4.pt();
@@ -341,6 +344,7 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_phi", utils::linvec(-3.15, 0.1, 63));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_mass", utils::linvec(100, 0.5, 100));
 
+
     for(auto const& hadFlav : {"B", "C"}){
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_pt", utils::linvec(0, 5, 48));
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_eta", utils::linvec(-3, 0.1, 60));
@@ -351,6 +355,8 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_phi", utils::linvec(-3.15, 0.1, 63));
 
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "_DiHad_mass", utils::linvec(0, 1, 200));
+
+      addTH1D(dirName + "/" + h_prefix + "_" + hadFlav + hadFlav + "H" + "_pt", utils::linvec(0, 0.05, 60));
     }
 
     for(auto const& jetFlav : {"", "B", "C", "L"}){
@@ -384,6 +390,14 @@ void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_pref
   FillH1(h_prefix + "_GenHiggs_phi", genHiggs.p4.phi(), weights, includeScaleVars, includePDFVars);
   FillH1(h_prefix + "_GenHiggs_mass", genHiggs.p4.mass(), weights, includeScaleVars, includePDFVars);
 
+  if (GenHads.at(0).size() > 1){
+    ROOT::Math::PtEtaPhiMVector BBH = genHiggs.p4 + GenHads.at(0).at(0).p4 + GenHads.at(0).at(1).p4;
+    FillH1(h_prefix + "_BBH_pt", log10(BBH.pt()), weights, includeScaleVars, includePDFVars);
+  }
+  if (GenHads.at(1).size() > 1){
+    ROOT::Math::PtEtaPhiMVector CCH = genHiggs.p4 + GenHads.at(1).at(0).p4 + GenHads.at(1).at(1).p4;
+    FillH1(h_prefix + "_CCH_pt", log10(CCH.pt()), weights, includeScaleVars, includePDFVars);
+  }
   if(genHiggs.p4_daughters.size() > 1){
 
     FillH1(h_prefix + "_GenHiggsDaughter0_pt", genHiggs.p4_daughters[0].pt(), weights, includeScaleVars, includePDFVars);
@@ -500,12 +514,12 @@ void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenHadrons(std::string const
 }
 
 Int_t AnalysisDriverHggPlusCharmGENLevel::parentalControl(Int_t mom_pdgId) {
-
   if (mom_pdgId < 100   or
       mom_pdgId == 1103 or
       mom_pdgId == 2101 or
       mom_pdgId == 2103 or
       mom_pdgId == 2201 or
+      mom_pdgId == 2203 or
       mom_pdgId == 3101 or
       mom_pdgId == 3103 or
       mom_pdgId == 3201 or
@@ -515,8 +529,18 @@ Int_t AnalysisDriverHggPlusCharmGENLevel::parentalControl(Int_t mom_pdgId) {
       mom_pdgId == 4103 or
       mom_pdgId == 4201 or
       mom_pdgId == 4203 or
+      mom_pdgId == 4301 or
       mom_pdgId == 4303 or
-      mom_pdgId == 4403) {
+      mom_pdgId == 4403 or
+      mom_pdgId == 5101 or
+      mom_pdgId == 5103 or
+      mom_pdgId == 5201 or
+      mom_pdgId == 5203 or
+      mom_pdgId == 5301 or
+      mom_pdgId == 5303 or
+      mom_pdgId == 5401 or
+      mom_pdgId == 5403 or
+      mom_pdgId == 5503) {
         return 1;
   } else { return 0; }
 }

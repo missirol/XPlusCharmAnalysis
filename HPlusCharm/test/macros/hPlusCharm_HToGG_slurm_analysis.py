@@ -41,11 +41,11 @@ def getCommand(**kwargs):
     '#SBATCH --account=t3',
     '#SBATCH --partition='+batch_part,
     '#SBATCH --cpus-per-task=4',
-    '#SBATCH --mem=4000',
+    '#SBATCH --mem=7000',
     '#SBATCH --time='+time,
     '#SBATCH --nodes=1',
-    '#SBATCH -o /work/%u/test/.slurm/%x_%A_%a.out',
-    '#SBATCH -e /work/%u/test/.slurm/%x_%A_%a.err',
+    '#SBATCH -o /work/%u/test/.slurm/'+jobLabel+'_%A_%a.out',
+    '#SBATCH -e /work/%u/test/.slurm/'+jobLabel+'_%A_%a.err',
     '',
     'echo "------------------------------------------------------------"',
     'echo "[`date`] Job started"',
@@ -57,6 +57,10 @@ def getCommand(**kwargs):
     'echo USER: ${USER}',
     'echo X509_USER_PROXY: ${X509_USER_PROXY}',
     'echo CMD-LINE ARGS: $@',
+    '',
+    'if [ ! -d /work/${USER}/test/.slurm ]; then',
+    '  mkdir -p /work/${USER}/test/.slurm ',
+    'fi',
     '',
     'MYPATH=%cd%',
     'SLURM_ARRAY_TASK_ID='+jobID,
@@ -100,9 +104,11 @@ def getCommand(**kwargs):
     'cd '+envDir,
     'eval `scram runtime -sh`',
     'cd ${TMPDIR}',
+    'echo "cmsRun '+envDir+'/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py inputFiles="file:${INPUT_DIR}/'+inputSubDirPrefix+'_'+nj+'/GEN.root" &> genXSecAn.txt"',
     'cmsRun '+envDir+'/XPlusCharmAnalysis/HPlusCharm/test/macros/genXSecAnalyser_cfg.py inputFiles="file:${INPUT_DIR}/'+inputSubDirPrefix+'_'+nj+'/GEN.root" &> genXSecAn.txt',
     'xpcRun -i "${INPUT_DIR}/'+inputSubDirPrefix+'_'+nj+'/NANOGEN.root" -o ${OUTPUT_FILE} -p '+pluginName+' &> ${TMPDIR}'+outputLogFile,
     '', 
+    'echo "HERE"',
     'touch ${TMPDIR}/flag.done',
     '',
     'if [ ! -d ${OUTPUT_DIR}/logs ]; then',
@@ -145,7 +151,6 @@ def getCommand(**kwargs):
     'runtime=$((DATE_END-DATE_START))',
     'echo "[`date`] Elapsed time: ${runtime} sec"',
     'echo "------------------------------------------------------------"',
-    'cd ${MYPATH}',
   ]
 
   runScript = os.path.join(outputDir, 'run.sh')
@@ -186,7 +191,7 @@ def main():
   parser.add_argument('--jobdirname', dest='jobdirname', action='store', default='job',
                       help='prefix of input sub-directories (example: [JOBDIRNAME]_[counter]/)')
 
-  parser.add_argument('-n', '--number-jobs', dest='nj', action='store', default=-1,
+  parser.add_argument('-n', '--number-jobs', dest='nj', action='store',type=int, default=-1,
                       help='number of job to work on, -1 = all')
 
   parser.add_argument('-d', '--dry-run', dest='dry_run', action='store_true', default=False,
@@ -219,10 +224,8 @@ def main():
 
   commands = []
   commandTags = []
-  i=-1
 
-  for sampleTag in sorted(inputDatasets.keys()):
-    i = i+1
+  for sampleTagIdx, sampleTag in enumerate(sorted(inputDatasets.keys())):
     outputSubDir = os.path.join(outputDir, sampleTag)
     MKDIRP(outputSubDir, dry_run=False, verbose=(opts.verbosity > 0))
 
@@ -235,10 +238,10 @@ def main():
       'outputFileName': opts.output_file,
       'pluginName': opts.plugin,
       'sampleTag': sampleTag,
-      'jobID': str(i),
+      'jobID': str(sampleTagIdx),
       'nj': '*' if opts.nj == -1 else str(opts.nj),
       'batch_part': opts.batch_part,
-      'time': '00:10:00' if opts.batch_part == 'short' else '09:00:00',  
+      'time': '2-00:00:00' if opts.batch_part == 'long' else ('12:00:00' if opts.batch_part == 'standard' else '00:45:00'),
     }))
 
     commandTags.append(sampleTag)

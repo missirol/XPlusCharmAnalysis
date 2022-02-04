@@ -89,45 +89,42 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   auto const* GenPart_genPartIdxMother = array_ptr<int>("GenPart_genPartIdxMother", true);
 
   GenHiggs genHiggs;
-  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> ME_partons;
-  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> B_Hadrons;
-  std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> C_Hadrons;
+  std::vector<GenPart> ME_partons;
+  std::vector<GenPart> B_Hadrons;
+  std::vector<GenPart> C_Hadrons;
   genHiggs.valid = false;
   genHiggs.p4_daughters.clear();
   genHiggs.p4_daughters.reserve(10);
 
   for (uint idx = 0; idx < nGenPart; ++idx) {
-    Int_t mom_pdgId = std::abs(GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)));
+    auto const mom_pdgId = std::abs(GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx)));
     if (std::abs(GenPart_pdgId->At(idx)) == 22 and mom_pdgId == 25) {
       genHiggs.p4_daughters.emplace_back(ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx)));
     } 
     
     // look for ME partons, the status number for ME particles it's in the 21-29 range
-    else if (GenPart_status->At(idx) > 20) {
-      if (GenPart_status->At(idx) < 30) {
-        if (std::abs(GenPart_pdgId->At(idx)) == 5 or std::abs(GenPart_pdgId->At(idx)) == 4){
-          GenPart genParton;
-          genParton.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
-          genParton.pdgId  = GenPart_pdgId->At(idx);
-          genParton.status = GenPart_status->At(idx);
-          genParton.mother_pdgId = mom_pdgId;
-          genParton.mother_indx  = GenPart_genPartIdxMother->At(idx);
-          genParton.idx = idx;
-    
-          ME_partons.emplace_back();
-          ME_partons.back() = genParton;
-        }     
-      }
+    else if (GenPart_status->At(idx) > 20 and GenPart_status->At(idx) < 30) {
+      if (std::abs(GenPart_pdgId->At(idx)) == 5 or std::abs(GenPart_pdgId->At(idx)) == 4){
+        GenPart genParton;
+        genParton.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
+        genParton.pdgId  = GenPart_pdgId->At(idx);
+        genParton.status = GenPart_status->At(idx);
+        genParton.mother_pdgId = mom_pdgId;
+        genParton.mother_indx  = GenPart_genPartIdxMother->At(idx);
+        genParton.idx = idx;
+  
+        ME_partons.emplace_back(genParton);
+      }     
     }
     
      // look for C and B hadrons that are in the last step of the shower (status == 2)
     else if (GenPart_status->At(idx) == 2) {
-      Int_t part_id = ParticleID(GenPart_pdgId->At(idx));
+      auto const part_id = ParticleID(GenPart_pdgId->At(idx));
       
       // charmed mesons/baryons
       if (part_id == 4){
         // check if mother particle is a parton
-        if (parentalControl(mom_pdgId) == 1) {
+        if (parentalControl(mom_pdgId)) {
           GenPart genCHadron;
           genCHadron.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
           genCHadron.pdgId  = GenPart_pdgId->At(idx);
@@ -186,7 +183,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
     });
   }
 
-  std::vector<std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart>> GenHadrons = {B_Hadrons, C_Hadrons};
+  std::vector<std::vector<GenPart>> GenHadrons = {B_Hadrons, C_Hadrons};
 
   // GenJets
   auto const genJets_pt10 = getGenJets(10., 2.5, genHiggs.p4_daughters, true);
@@ -388,11 +385,11 @@ void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_pref
   FillH1(h_prefix + "_GenHiggs_mass", genHiggs.p4.mass(), weights, includeScaleVars, includePDFVars);
 
   if (GenHads.at(0).size() > 1){
-    ROOT::Math::PtEtaPhiMVector BBH = genHiggs.p4 + GenHads.at(0).at(0).p4 + GenHads.at(0).at(1).p4;
+    auto const BBH = genHiggs.p4 + GenHads.at(0).at(0).p4 + GenHads.at(0).at(1).p4;
     FillH1(h_prefix + "_BBH_pt", log10(BBH.pt()), weights, includeScaleVars, includePDFVars);
   }
   if (GenHads.at(1).size() > 1){
-    ROOT::Math::PtEtaPhiMVector CCH = genHiggs.p4 + GenHads.at(1).at(0).p4 + GenHads.at(1).at(1).p4;
+    auto const CCH = genHiggs.p4 + GenHads.at(1).at(0).p4 + GenHads.at(1).at(1).p4;
     FillH1(h_prefix + "_CCH_pt", log10(CCH.pt()), weights, includeScaleVars, includePDFVars);
   }
   if(genHiggs.p4_daughters.size() > 1){
@@ -510,7 +507,7 @@ void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenHadrons(std::string const
     }
 }
 
-Int_t AnalysisDriverHggPlusCharmGENLevel::parentalControl(Int_t mom_pdgId) {
+bool AnalysisDriverHggPlusCharmGENLevel::parentalControl(int mom_pdgId) {
   if (mom_pdgId < 100   or
       mom_pdgId == 1103 or
       mom_pdgId == 2101 or
@@ -538,11 +535,11 @@ Int_t AnalysisDriverHggPlusCharmGENLevel::parentalControl(Int_t mom_pdgId) {
       mom_pdgId == 5401 or
       mom_pdgId == 5403 or
       mom_pdgId == 5503) {
-        return 1;
-  } else { return 0; }
+        return true;
+  } else { return false; }
 }
 
-Int_t AnalysisDriverHggPlusCharmGENLevel::ParticleID(Int_t pdgId) {
+int AnalysisDriverHggPlusCharmGENLevel::ParticleID(int pdgId) {
   pdgId = std::abs(pdgId);
 
   if ((pdgId > 400 and pdgId < 500) or (pdgId > 4000 and pdgId < 5000)){

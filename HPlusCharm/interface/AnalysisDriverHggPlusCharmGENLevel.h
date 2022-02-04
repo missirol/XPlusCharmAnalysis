@@ -62,8 +62,8 @@ protected:
   void FillHistos_GenPartons(std::string const& h_prefix, std::vector<GenPart> const& genpartons, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
   void FillHistos_GenHadrons(std::string const& h_prefix, std::vector<GenPart> const& genhadrons, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
 
-  Int_t parentalControl(Int_t mom_pdgId);
-  Int_t ParticleID(Int_t pdgId); 
+  bool parentalControl(int mom_pdgId);
+  int ParticleID(int pdgId); 
  
 
 };

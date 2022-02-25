@@ -8,6 +8,9 @@
   <bin name="treeReader2_t" file="treeReader2_t.cc">
     <use name="rootgraphics"/>
   </bin>
+  <bin name="rDataFrame1_t" file="rDataFrame1_t.cc">
+    <use name="rootdataframe"/>
+  </bin>
 <!--
   <bin name="treeReaderFast_t" file="treeReaderFast_t.cc">
     <flags REM_CXXFLAGS="-Werror=unused-variable"/>

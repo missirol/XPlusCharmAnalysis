@@ -28,8 +28,12 @@ def getXSecValues(tfilepath):
    pdfUNC = 0.
    nreplicas = 100
    for LHEPdfIdx in range(nreplicas+1):
+     if LHEPdfIdx+10 > h0.GetNbinsX():
+       WARNING('getXSecValues -- index for PDF variation is out-of-bounds (will be ignored): '+str(LHEPdfIdx+10))
+       continue
      tmpVal = h0.GetBinContent(LHEPdfIdx+10)
      pdfUNC += math.pow(tmpVal-nominalValue, 2)
+#   nreplicas = 2
    pdfUNC = math.sqrt(pdfUNC/(nreplicas-1.)) if pdfUNC >= 0. else pdfUNC
 
    # close input file
@@ -81,12 +85,13 @@ if __name__ == '__main__':
 
    INPUT_DIR = INPUT_DIRS[0]
 
-   mcLabels = sorted([os.path.basename(_tmp) for _tmp in glob.glob(INPUT_DIR+'/*') if os.path.isdir(_tmp)])
+#   mcLabels = sorted([os.path.basename(_tmp) for _tmp in glob.glob(INPUT_DIR+'/*') if os.path.isdir(_tmp)])
+   mcLabels = sorted([os.path.basename(_tmp)[:os.path.basename(_tmp).rfind('_')] for _tmp in glob.glob(INPUT_DIR+'/*.root') if os.path.isfile(_tmp)])
 
    # retrieve XSec from txt file
    for mcLabel in mcLabels:
      mcXSec = None
-     xsecLogFilePath = os.path.join(INPUT_DIR, mcLabel+'/genXSecAn.txt')
+     xsecLogFilePath = os.path.join(INPUT_DIR, mcLabel+'_genXSecAn.txt')
      with open(xsecLogFilePath, 'r') as xsecLogFile:
        for logFileLine in xsecLogFile.readlines():
          if 'After matching: total cross section =' in logFileLine:
@@ -96,7 +101,7 @@ if __name__ == '__main__':
      if mcXSec == None:
        KILL(log_prx+'failed to find cross-section value in .txt file: '+xsecLogFilePath)
 
-     totWgt, totWgt_scaleUP, totWgt_scaleDN, totWgt_pdfUNC, totWgt_statUNC, numEntries = getXSecValues(os.path.join(INPUT_DIR, mcLabel+'/hggPlusCharmGENLevel.root'))
+     totWgt, totWgt_scaleUP, totWgt_scaleDN, totWgt_pdfUNC, totWgt_statUNC, numEntries = getXSecValues(os.path.join(INPUT_DIR, mcLabel+'_hggPlusCharmGENLevelV2.root'))
 
      mcXSec_scaleUP = totWgt_scaleUP * mcXSec/totWgt
      mcXSec_scaleDN = totWgt_scaleDN * mcXSec/totWgt

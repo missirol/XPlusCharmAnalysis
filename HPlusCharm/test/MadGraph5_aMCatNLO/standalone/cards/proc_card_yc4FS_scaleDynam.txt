@@ -2,7 +2,8 @@ import model loop_sm_MSbar_yb_yc-yc4FS
 define p = g u d s u~ d~ s~ c c~
 define j = g u d s u~ d~ s~ c c~
 
-generate p p > h [QCD]
+generate    p p > h   [QCD] @0
+add process p p > h j [QCD] @1
 
 output output_dyn__DYN_SCALE___fac__DYN_SCALE_XFAC__ -nojpeg
 launch
@@ -11,12 +12,13 @@ fixed_order=ON
 done
 
 set pdlabel lhapdf
-set lhaid 321500
-set ptj 0
+set lhaid 325500
+set ptj 10
 set dynamical_scale_choice __DYN_SCALE__
 set fixed_ren_scale False
 set fixed_fac_scale False
 set mur_over_ref __DYN_SCALE_XFAC__
 set muf_over_ref __DYN_SCALE_XFAC__
-set nevents 200
+set ickkw 3
+set nevents 10000
 done

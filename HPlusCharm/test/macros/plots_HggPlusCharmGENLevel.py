@@ -141,10 +141,10 @@ if __name__ == '__main__':
    EXTS = list(set(opts.exts))
 
    # BR: HiggsToGammaGamma
-   BR = 0.00227
+   BR = 1.0 #0.00227
 
    # Integrated Luminosity
-   LUMI = 1e5 # 100/fb
+   LUMI = 1.0 #1e5 # 100/fb
 
    # Normalise all histograms to unit integral
    NORM_TO_ONE = False
@@ -382,7 +382,7 @@ if __name__ == '__main__':
      'GoodDiphotonPlusCharmPt10_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 200, 1.8e-5/0.00227*BR*LUMI]],
      'GoodDiphotonPlusCharmPt10_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001e-5/0.00227*BR*LUMI, 6, 1.0e-5/0.00227*BR*LUMI]],
 
-     'GoodDiphotonPlusCharmPt25_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 200, 0.4e-5/0.00227*BR*LUMI]],
+     'GoodDiphotonPlusCharmPt25_HiggsPt': [';GEN Higgs p_{T} [GeV];'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 200, 0.25*BR/0.00227*LUMI/1e5]],
      'GoodDiphotonPlusCharmPt25_HiggsEta': [';GEN Higgs #eta;'+titleY, [-6, 0.001e-5/0.00227*BR*LUMI, 6, 0.4e-5/0.00227*BR*LUMI]],
      'GoodDiphotonPlusCharmPt25_CharmGenJetPt': [';Charm GenJet p_{T} [GeV];'+titleY, [0, 0.001e-5/0.00227*BR*LUMI, 200, 0.6e-5/0.00227*BR*LUMI]],
      'GoodDiphotonPlusCharmPt25_CharmGenJetEta': [';Charm GenJet #eta;'+titleY, [-6, 0.001e-5/0.00227*BR*LUMI, 6, 0.4e-5/0.00227*BR*LUMI]],
@@ -762,6 +762,7 @@ if __name__ == '__main__':
             Rplot[histoKey1][plotKey].GetYaxis().SetLimits(0, 3)
             Rplot[histoKey1][plotKey].GetXaxis().SetRangeUser(plotRanges[0], plotRanges[2])
             Rplot[histoKey1][plotKey].GetXaxis().SetLimits(plotRanges[0], plotRanges[2])
+
           canvas.cd()
           pad1.cd()
           Rplot_scale[histoKey1][plotKey].Draw('hist,e0,same')
@@ -799,8 +800,8 @@ if __name__ == '__main__':
 
        canvas.SetLogx(0)
        canvas.SetLogy(0)
-       for _tmpExt in EXTS:
-         if SAVE:
+       if SAVE:
+         for _tmpExt in EXTS:
            canvas.SaveAs(os.path.join(OUTPUT_DIR, plotKey+'_'+plotType+'.'+_tmpExt))
            
        #if '3over4FS' not in plotType:

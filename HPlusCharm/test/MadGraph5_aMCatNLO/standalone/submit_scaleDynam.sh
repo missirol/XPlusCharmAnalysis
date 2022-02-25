@@ -5,28 +5,37 @@ if [ $# -eq 1 ]; then
   OUTTAG="${1}"
 elif [ $# -eq 2 ]; then
   OUTTAG="${1}"
-  ([ x"${2}" != x"-d" ] && [ x"${2}" != x"--dryrun" ])|| DryRun=true
+  ([ x"${2}" != x"-d" ] && [ x"${2}" != x"--dryrun" ]) || DryRun=true
 else
-  printf "%s\n" "> ./submit_scaleFixed.sh [OUTDIR] [-d/--dryrun]"
+  printf "%s\n" "> ./submit_scaleDynam.sh [OUTDIR] [-d/--dryrun]"
   exit 1
 fi
 
 mkdir -p /work/${USER}/test/.slurm
 
 fsNames=(
-  yc3FS
+#  yc3FS
   yc4FS
-  yb4FS
-  yb5FS
+#  yb4FS
+#  yb5FS
 )
 
 dynscales=(
-  -1 1 2 3
+ -1
+#  1
+#  2
+#  3
 )
 
 dynscalefacs=(
-  0.25 0.50 0.75 1.00
-  1.25 1.50 1.75 2.00
+#  0.25
+  0.50
+#  0.75
+#  1.00
+#  1.25
+#  1.50
+#  1.75
+#  2.00
 )
 
 for fsName_i in "${fsNames[@]}"; do

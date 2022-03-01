@@ -60,7 +60,7 @@ protected:
   void FillHistos_GenJets(std::string const& h_prefix, std::vector<GenJet> const& genjets, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
   void FillHistos_GenJets(std::string const& h_prefix, std::vector<GenJet> const& genjets, std::vector<size_t> const& idxs, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
   void FillHistos_GenPartons(std::string const& h_prefix, std::vector<GenPart> const& genpartons, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
-  void FillHistos_GenHadrons(std::string const& h_prefix, std::vector<GenPart> const& genhadrons, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
+  void FillHistos_GenHadrons(std::string const& h_prefix, std::vector<GenPart> const& genhadrons, GenHiggs const& genHiggs, Weights const& weights, bool const includeScaleVars, bool const includePDFVars);
 
   bool parentalControl(int mom_pdgId);
   int ParticleID(int pdgId); 

@@ -92,6 +92,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
   std::vector<GenPart> ME_partons;
   std::vector<GenPart> B_Hadrons;
   std::vector<GenPart> C_Hadrons;
+  std::vector<GenPart> B_Had_Decay_Prod;
   genHiggs.valid = false;
   genHiggs.p4_daughters.clear();
   genHiggs.p4_daughters.reserve(10);
@@ -133,9 +134,20 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
           genCHadron.mother_indx  = GenPart_genPartIdxMother->At(idx);
           genCHadron.idx = idx;
 
-          C_Hadrons.emplace_back();
-          C_Hadrons.back() = genCHadron;
+          C_Hadrons.emplace_back(genCHadron);
         } 
+        // check if mother particle is a B hadron
+        else if (ParticleID(mom_pdgId) == 5){
+          GenPart genCHadron;
+          genCHadron.p4     = ROOT::Math::PtEtaPhiMVector(GenPart_pt->At(idx), GenPart_eta->At(idx), GenPart_phi->At(idx), GenPart_mass->At(idx));
+          genCHadron.pdgId  = GenPart_pdgId->At(idx);
+          genCHadron.status = GenPart_status->At(idx);
+          genCHadron.mother_pdgId = GenPart_pdgId->At(GenPart_genPartIdxMother->At(idx));
+          genCHadron.mother_indx  = GenPart_genPartIdxMother->At(idx);
+          genCHadron.idx = idx;
+  
+          B_Had_Decay_Prod.emplace_back(genCHadron);
+        }
       } 
       
       // botton mesons/baryon
@@ -150,8 +162,7 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
           genBHadron.mother_indx  = GenPart_genPartIdxMother->At(idx);
           genBHadron.idx = idx;
 
-          B_Hadrons.emplace_back();
-          B_Hadrons.back() = genBHadron;
+          B_Hadrons.emplace_back(genBHadron);
         }
       } 
     }
@@ -183,7 +194,14 @@ void AnalysisDriverHggPlusCharmGENLevel::analyze() {
     });
   }
 
-  std::vector<std::vector<GenPart>> GenHadrons = {B_Hadrons, C_Hadrons};
+  // GenCHadrons from BDecay - sort by decreasing pT
+  if (B_Had_Decay_Prod.size() > 1) {
+    std::sort(B_Had_Decay_Prod.begin(), B_Had_Decay_Prod.end(), [](GenPart const lhs, GenPart const rhs) {
+      return lhs.p4.pt() > rhs.p4.pt();
+    });
+  }
+
+  std::vector<std::vector<GenPart>> GenHadrons = {B_Hadrons, C_Hadrons, B_Had_Decay_Prod};
 
   // GenJets
   auto const genJets_pt10 = getGenJets(10., 2.5, genHiggs.p4_daughters, true);
@@ -334,12 +352,19 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
     addTH1D(dirName + "/" + h_prefix + "_GenHiggsDaughtersDeltaR", utils::linvec(0, 0.1, 60));
 
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart_ingoing" + "_pt", utils::linvec(0, 5, 48));
+    addTH1D(dirName + "/" + h_prefix + "_GenMEPart_outgoing" + "_pt", utils::linvec(0, 5, 48));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_eta", utils::linvec(-6, 0.1, 120));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_phi", utils::linvec(-3.15, 0.1, 63));
     addTH1D(dirName + "/" + h_prefix + "_GenMEPart" + "_mass", utils::linvec(100, 0.5, 100));
 
+    
 
-    for(auto const& hadFlav : {"B", "C"}){
+
+    for(auto const& hadFlav : {"B", "C", "BtC"}){
+      
+      addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "_qqH" + "_pt", utils::linvec(0, 0.05, 60));
+      
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_pt", utils::linvec(0, 5, 48));
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_eta", utils::linvec(-6, 0.1, 120));
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "0_phi", utils::linvec(-3.15, 0.1, 63));
@@ -349,8 +374,6 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "1_phi", utils::linvec(-3.15, 0.1, 63));
 
       addTH1D(dirName + "/" + h_prefix + "_GenHad" + hadFlav + "_DiHad_mass", utils::linvec(0, 1, 200));
-
-      addTH1D(dirName + "/" + h_prefix + "_" + hadFlav + hadFlav + "H" + "_pt", utils::linvec(0, 0.05, 60));
     }
 
     for(auto const& jetFlav : {"", "B", "C", "L"}){
@@ -379,26 +402,18 @@ void AnalysisDriverHggPlusCharmGENLevel::bookGENHistos(std::string const& h_pref
 void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_prefix, AnalysisDriverHggPlusCharmGENLevel::GenHiggs const& genHiggs, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenJet> const& genJets, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& ME_partons, std::vector<std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart>> const& GenHads, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   FillH1(h_prefix + "_Yield", 0.5, weights, includeScaleVars, includePDFVars);
 
-  FillH1(h_prefix + "_GenHiggs_pt", genHiggs.p4.pt(), weights, includeScaleVars, includePDFVars);
-  FillH1(h_prefix + "_GenHiggs_eta", genHiggs.p4.eta(), weights, includeScaleVars, includePDFVars);
-  FillH1(h_prefix + "_GenHiggs_phi", genHiggs.p4.phi(), weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_pt",   genHiggs.p4.pt(),   weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_eta",  genHiggs.p4.eta(),  weights, includeScaleVars, includePDFVars);
+  FillH1(h_prefix + "_GenHiggs_phi",  genHiggs.p4.phi(),  weights, includeScaleVars, includePDFVars);
   FillH1(h_prefix + "_GenHiggs_mass", genHiggs.p4.mass(), weights, includeScaleVars, includePDFVars);
-
-  if (GenHads.at(0).size() > 1){
-    auto const BBH = genHiggs.p4 + GenHads.at(0).at(0).p4 + GenHads.at(0).at(1).p4;
-    FillH1(h_prefix + "_BBH_pt", log10(BBH.pt()), weights, includeScaleVars, includePDFVars);
-  }
-  if (GenHads.at(1).size() > 1){
-    auto const CCH = genHiggs.p4 + GenHads.at(1).at(0).p4 + GenHads.at(1).at(1).p4;
-    FillH1(h_prefix + "_CCH_pt", log10(CCH.pt()), weights, includeScaleVars, includePDFVars);
-  }
+ 
   if(genHiggs.p4_daughters.size() > 1){
 
-    FillH1(h_prefix + "_GenHiggsDaughter0_pt", genHiggs.p4_daughters[0].pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter0_pt",  genHiggs.p4_daughters[0].pt(),  weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_GenHiggsDaughter0_eta", genHiggs.p4_daughters[0].eta(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_GenHiggsDaughter0_phi", genHiggs.p4_daughters[0].phi(), weights, includeScaleVars, includePDFVars);
 
-    FillH1(h_prefix + "_GenHiggsDaughter1_pt", genHiggs.p4_daughters[1].pt(), weights, includeScaleVars, includePDFVars);
+    FillH1(h_prefix + "_GenHiggsDaughter1_pt",  genHiggs.p4_daughters[1].pt(),  weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_GenHiggsDaughter1_eta", genHiggs.p4_daughters[1].eta(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_GenHiggsDaughter1_phi", genHiggs.p4_daughters[1].phi(), weights, includeScaleVars, includePDFVars);
 
@@ -406,9 +421,10 @@ void AnalysisDriverHggPlusCharmGENLevel::FillGENHistos(std::string const& h_pref
     FillH1(h_prefix + "_GenHiggsDaughtersDeltaR", genHiggs_daughtersDeltaR, weights, includeScaleVars, includePDFVars);
   }
 
-  FillHistos_GenPartons(h_prefix+"_GenMEPart", ME_partons, weights, includeScaleVars, includePDFVars);
-  FillHistos_GenHadrons(h_prefix+"_GenHadB", GenHads.at(0), weights, includeScaleVars, includePDFVars);
-  FillHistos_GenHadrons(h_prefix+"_GenHadC", GenHads.at(1), weights, includeScaleVars, includePDFVars);
+  FillHistos_GenPartons(h_prefix+"_GenMEPart", ME_partons,    weights, includeScaleVars, includePDFVars);
+  FillHistos_GenHadrons(h_prefix+"_GenHadB",   GenHads.at(0), genHiggs, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenHadrons(h_prefix+"_GenHadC",   GenHads.at(1), genHiggs, weights, includeScaleVars, includePDFVars);
+  FillHistos_GenHadrons(h_prefix+"_GenHadBtC", GenHads.at(2), genHiggs, weights, includeScaleVars, includePDFVars);
 
   std::vector<size_t> GenJetIdxs_L{}, GenJetIdxs_C{}, GenJetIdxs_B{};
   GenJetIdxs_L.reserve(genJets.size());
@@ -483,7 +499,12 @@ void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenJets(std::string const& h
 
 void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenPartons(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& genpartons, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   for (size_t idx = 0; idx < genpartons.size(); ++idx) {
-    
+    auto const status = genpartons.at(idx).status;
+    if ( status == 23 ){
+      FillH1(h_prefix + "_outgoing_pt", genpartons.at(idx).p4.pt(), weights, includeScaleVars, includePDFVars);
+    } else if ( status == 21 ){
+      FillH1(h_prefix + "_ingoing_pt", genpartons.at(idx).p4.pt(), weights, includeScaleVars, includePDFVars);
+    }
     FillH1(h_prefix + "_pt", genpartons.at(idx).p4.pt(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_eta", genpartons.at(idx).p4.eta(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + "_phi", genpartons.at(idx).p4.phi(), weights, includeScaleVars, includePDFVars);
@@ -491,19 +512,21 @@ void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenPartons(std::string const
   }
 }
 
-void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenHadrons(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& genhadrons, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
+void AnalysisDriverHggPlusCharmGENLevel::FillHistos_GenHadrons(std::string const& h_prefix, std::vector<AnalysisDriverHggPlusCharmGENLevel::GenPart> const& genhadrons, GenHiggs const& genHiggs, AnalysisDriverHggPlusCharmGENLevel::Weights const& weights, bool const includeScaleVars, bool const includePDFVars) {
   for (size_t idx = 0; idx < genhadrons.size(); ++idx) {
+    if(idx > 1) break;
     auto const& genhadron = genhadrons.at(idx);
     auto const idxStr = std::to_string(idx);
-    if(idx > 1) continue;
     FillH1(h_prefix + idxStr + "_pt", genhadron.p4.pt(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + idxStr + "_eta", genhadron.p4.eta(), weights, includeScaleVars, includePDFVars);
     FillH1(h_prefix + idxStr + "_phi", genhadron.p4.phi(), weights, includeScaleVars, includePDFVars);
   }
   if (genhadrons.size() > 1){
-      ROOT::Math::PtEtaPhiMVector DiHad_mass = genhadrons.at(0).p4 + genhadrons.at(1).p4;
+      auto const DiHad_mass = genhadrons.at(0).p4 + genhadrons.at(1).p4;
       //std::cout << " pdg id " << genhadrons.at(0).pdgId << "  pt  " << genhadrons.at(0).p4.pt() << " pdg id " << genhadrons.at(1).pdgId << "  pt  " << genhadrons.at(1).p4.pt() << std::endl;
       FillH1(h_prefix + "_DiHad_mass", DiHad_mass.mass(), weights, includeScaleVars, includePDFVars);
+      auto const qqH = genHiggs.p4 + genhadrons.at(0).p4 + genhadrons.at(1).p4;
+      FillH1(h_prefix + "_qqH_pt", log10(qqH.pt()), weights, includeScaleVars, includePDFVars);
     }
 }
 

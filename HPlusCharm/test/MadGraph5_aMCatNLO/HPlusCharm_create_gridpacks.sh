@@ -5,7 +5,7 @@ INI_DIR=$(dirname $(readlink -e "${BASH_SOURCE[0]}"))
 UFO_FILEPATH="${INI_DIR}"/loop_sm_MSbar_yb_yc.tar.gz
 
 GENPROD_FORK=missirol
-GENPROD_BRANCH=devel_3FS_GENVal
+GENPROD_BRANCH=devel_3FS # devel_3FS_GENVal
 
 ZZ_FOUR_L=false
 RUN_SAMPLES_IN_PARALLEL=true

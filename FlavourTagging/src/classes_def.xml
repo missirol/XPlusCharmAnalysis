@@ -1,4 +1,5 @@
 <lcgdict>
   <class name="AnalysisDriverJetTagger"/>
   <class name="AnalysisDriverSVTagger"/>
+  <class name="AnalysisDriverPartTagger"/>
 </lcgdict>

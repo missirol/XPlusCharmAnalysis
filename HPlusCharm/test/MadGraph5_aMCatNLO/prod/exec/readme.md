@@ -1,5 +1,15 @@
 Description of private MC production campaigns
 
+* `prod_220130.sh`:
+
+  - `HPlusCharmGENVal` samples: 4FS NLO samples with FXFX-merging in GEN-only format,
+    to study NLO+FXFX predictions for different renormalisation=factorisation=parton-shower scales.
+    Note: gridpacks for mu=H/2*0.125 and mu=H/2*0.25 failed (crash from MG5).
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_220130
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_211221.sh`:
 
   - `HPlusBottomGENVal` samples: 4FS and 5FS H+b NLO samples in GEN-only format to be used to study FS uncertainties,

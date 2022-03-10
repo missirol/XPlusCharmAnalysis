@@ -50,9 +50,11 @@ cat <<EOF > tmp.txt
 shower=OFF
 fixed_order=ON
 done
+set  mb 4.75
+set ymb 4.34
 set ptj -1
 set pdlabel lhapdf
-set lhaid 325500
+set lhaid 23300
 done
 EOF
 cat tmp.txt | ./bbH_4FS_yb2/bin/generate_events

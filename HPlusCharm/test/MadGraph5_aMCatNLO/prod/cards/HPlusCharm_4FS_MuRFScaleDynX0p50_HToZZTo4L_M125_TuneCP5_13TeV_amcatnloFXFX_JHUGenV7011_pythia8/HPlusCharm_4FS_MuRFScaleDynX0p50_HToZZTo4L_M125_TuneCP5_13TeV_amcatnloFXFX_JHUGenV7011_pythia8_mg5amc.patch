@@ -91,13 +91,3 @@
        return
  c comment these lines to calculate cpower
  
---- a/Template/NLO/SubProcesses/montecarlocounter.f	2019-02-04 12:19:42.000000000 +0200
-+++ b/Template/NLO/SubProcesses/montecarlocounter.f	2021-01-01 00:00:00.000000000 +0200
-@@ -2648,6 +2648,6 @@
-       endif
- c Safety threshold for the reference scale
-       ref_sc=max(ref_sc,scaleMClow+scaleMCdelta)
--
-+      ref_sc=32d0
-       return
-       end

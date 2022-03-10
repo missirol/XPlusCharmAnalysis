@@ -1,5 +1,13 @@
 Description of private MC production campaigns
 
+* `prod_220310.sh`:
+  - `HPlusCharm` and `HPlusBottom` configs corresponding to the samples shared with HIG MC contacts
+    - both FSs, with and without FXFX merging for massless FS
+
+  - Source code:
+    - missirol/HPlusCharmAnalysis@hc_prod_220310
+    - missirol/genproductions@efe9f6da3 (for gridpacks)
+
 * `prod_220130.sh`:
 
   - `HPlusCharmGENVal` samples: 4FS NLO samples with FXFX-merging in GEN-only format,

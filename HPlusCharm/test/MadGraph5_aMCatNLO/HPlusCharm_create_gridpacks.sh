@@ -2,38 +2,10 @@
 
 INI_DIR=$(dirname $(readlink -e "${BASH_SOURCE[0]}"))
 
-UFO_FILEPATH="${INI_DIR}"/loop_sm_MSbar_yb_yc.tar.gz
+UFO_FILENAME=loop_sm_MSbar_yb_yc.tar.gz
+UFO_FILEPATH="${INI_DIR}"/"${UFO_FILENAME}"
 
-GENPROD_FORK=missirol
-GENPROD_BRANCH=devel_3FS # devel_3FS_GENVal
-
-ZZ_FOUR_L=false
-RUN_SAMPLES_IN_PARALLEL=true
-
-SAMPLENAMES=(
-  #HPlusCharmGENVal_3FS_MuRFScaleDynX0p25_PSScaleDynX0p25_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleDynX0p50_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleDynX1p00_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleDynX1p50_PSScaleDynX1p50_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleDynX2p00_PSScaleDynX2p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleFixedV01_PSScaleDynX0p50_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_3FS_MuRFScaleFixedV01_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  
-  #HPlusCharmGENVal_4FS_MuRFScaleDynX0p25_PSScaleDynX0p25_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleDynX0p50_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleDynX1p00_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleDynX1p50_PSScaleDynX1p50_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleDynX2p00_PSScaleDynX2p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleFixedV01_PSScaleDynX0p50_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  #HPlusCharmGENVal_4FS_MuRFScaleFixedV01_PSScaleDynX1p00_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  
-  HPlusCharm_3FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  HPlusCharm_3FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
-  HPlusCharm_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
-  HPlusCharm_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnloFXFX_pythia8
-  HPlusCharm_4FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
-  HPlusCharm_4FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnloFXFX_JHUGenV7011_pythia8
-)
+RUN_IN_PARALLEL=true
 
 if [ ! -z "${CMSSW_BASE}" ]; then
   printf "%s\n" "Environment variable CMSSW_BASE already defined, will run \"eval \`scram unsetenv -sh\`\" (as required to use genproductions)"
@@ -47,11 +19,9 @@ if [ -z "${CMS_PATH}" ]; then
   source "${VO_CMS_SW_DIR}"/cmsset_default.sh
 fi
 
-if ! [ -z "${UFO_FILEPATH}" ]; then
-  if [ ! -f "${UFO_FILEPATH}" ]; then
-    printf "%s\n" ">> missing UFO file: ${UFO_FILEPATH}"
-    scp "${USER_CERN}"@lxplus.cern.ch:/afs/cern.ch/work/m/missirol/public/for_psiuzh/phys/loop_sm_MSbar_yb_yc.tar.gz "${UFO_FILEPATH}"
-  fi
+if [ ! -f "${UFO_FILEPATH}" ]; then
+  printf "%s\n" ">> missing UFO file: ${UFO_FILEPATH}"
+  wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/models/"${UFO_FILENAME}" -O "${UFO_FILEPATH}"
 fi
 
 createGridpack(){
@@ -71,7 +41,7 @@ createGridpack(){
     exit 1
   fi
 
-  git clone https://github.com/missirol/genproductions.git -o "${GENPROD_FORK}" -b "${GENPROD_BRANCH}" $(basename "${GENPROD_DIR}")
+  git clone https://github.com/"${GENPROD_FORK}"/genproductions.git -o "${GENPROD_FORK}" -b "${GENPROD_BRANCH}" $(basename "${GENPROD_DIR}")
 
   if [ ! -d "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO/cards/production/2017/13TeV/${SAMPLE_NAME} ]; then
     if [ -d "${INI_DIR}"/prod/cards/"${SAMPLE_NAME}" ]; then
@@ -92,24 +62,31 @@ createGridpack(){
   cd "${INI_DIR}"
 
   # routine to add the Higgs decay to ZZ and to 4l
-  if [ "X${ZZ_FOUR_L}" = "Xtrue" ]; then
+  if [ "X${isHToZZTo4L}" = "Xtrue" ]; then
 
     echo '========================================'
     echo '           patching gridpack            '
-    
-    rm -rf tmp_"${SAMPLE_NAME}"
-    mkdir -p tmp_"${SAMPLE_NAME}"
-    cd tmp_"${SAMPLE_NAME}"
+
+    rm -rf .tmp_"${SAMPLE_NAME}"
+    mkdir .tmp_"${SAMPLE_NAME}"
+    cd .tmp_"${SAMPLE_NAME}"
 
     # copying the just created gridpack and patching it by adding JHUGen executable and decay card
-    scp "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO/"${SAMPLE_NAME}"*.tar.xz .
-    tar xf "${SAMPLE_NAME}"*.tar.xz
-    rm "${SAMPLE_NAME}"*.tar.xz
-    scp runcmsgrid.sh original_runcmsgrid.sh
-    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen 
-    cd InputCards/
-    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen.input 
-    cd ..
+    cp -p "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO/"${SAMPLE_NAME}"*.tar.xz .
+
+    if [ $(ls "${SAMPLE_NAME}"*.tar.xz 2> /dev/null | wc -l) -ne 1 ]; then
+      printf "\n%s\n" "ERROR -- ${SAMPLE_NAME}*.tar.xz did not return exactly one match:\n"$(ls "${SAMPLE_NAME}"*.tar.xz)
+      exit 1
+    fi
+
+    gpBasename=$(ls "${SAMPLE_NAME}"*.tar.xz)
+
+    tar xf "${gpBasename}"
+    rm "${gpBasename}"
+    cp -p runcmsgrid.sh original_runcmsgrid.sh
+    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen.input -O InputCards/JHUGen.input
+    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen -O JHUGen
+    chmod a+x JHUGen
 
     # inserting the JHUGen step in the script used to create LHE events from the gridpack
     sed -i -e 's/exit 0/echo "Doing JHUGen decay" \nmv cmsgrid_final.lhe undecayed.lhe \n.\/JHUGen $(cat InputCards\/JHUGen.input) ReadLHE=undecayed.lhe DataFile=cmsgrid_final.lhe Seed=${rnum} \nexit 0/' runcmsgrid.sh
@@ -117,34 +94,77 @@ createGridpack(){
     echo '         creating new tarball           '
     echo '========================================'
 
-    # recompressing 
+    # recompressing
     cd ..
-    tar  -C tmp_"${SAMPLE_NAME}" -cJf "${SAMPLE_NAME}"_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz .
-    scp "${SAMPLE_NAME}"_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO/
-    rm -rf tmp_"${SAMPLE_NAME}"
-    rm -rf "${SAMPLE_NAME}"_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz
-    echo "JHU Gridpack created successfully at "${GENPROD_DIR}"/"${SAMPLE_NAME}"_slc7_amd64_gcc820_CMSSW_10_6_19_tarball.tar.xz"
+    tar -C .tmp_"${SAMPLE_NAME}" -cJf "${gpBasename}" .
+    rm -rf .tmp_"${SAMPLE_NAME}"
+    mv "${gpBasename}" "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO/
+    echo "JHU Gridpack completed: ${GENPROD_DIR}/${gpBasename}"
   fi
 
   unset SAMPLE_NAME GENPROD_DIR
   date
 }
 
-for sample_i in "${SAMPLENAMES[@]}"; do
+createGridpacks(){
 
-  if echo ${sample_i} | grep -iE 'HToZZTo4L'; then
-    ZZ_FOUR_L=true
-  else 
-    ZZ_FOUR_L=false
-  fi
+  for sample_i in "${SAMPLENAMES[@]}"; do
 
-  if [ "X${RUN_SAMPLES_IN_PARALLEL}" = "Xtrue" ]; then
-    createGridpack "${sample_i}" &> gridpack_"${sample_i}".log &
-    sleep 1
-  else
-    createGridpack "${sample_i}"
-  fi
-done
-unset sample_i
+    if [[ "${sample_i}" == *"HToZZTo4L"* ]]; then
+      isHToZZTo4L=true
+    else
+      isHToZZTo4L=false
+    fi
 
-unset INI_DIR UFO_FILEPATH GENPROD_FORK GENPROD_BRANCH RUN_SAMPLES_IN_PARALLEL SAMPLENAMES
+    echo ">>> ${sample_i} isHToZZTo4L=${isHToZZTo4L}"
+
+    if [ "X${RUN_IN_PARALLEL}" = "Xtrue" ]; then
+      createGridpack "${sample_i}" &> gridpack_"${sample_i}".log &
+      sleep 1
+    else
+      createGridpack "${sample_i}"
+    fi
+
+    unset isHToZZTo4L
+  done
+  unset sample_i
+}
+
+GENPROD_FORK=missirol
+GENPROD_BRANCH=devel_3FS
+SAMPLENAMES=(
+  HPlusCharm_3FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
+  HPlusCharm_3FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
+  HPlusCharm_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnloFXFX_pythia8
+  HPlusCharm_4FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnloFXFX_JHUGenV7011_pythia8
+)
+createGridpacks
+
+GENPROD_FORK=missirol
+GENPROD_BRANCH=devel_3FS_GENVal
+SAMPLENAMES=(
+  HPlusCharm_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
+  HPlusCharm_4FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
+)
+createGridpacks
+
+GENPROD_FORK=missirol
+GENPROD_BRANCH=devel_3FS
+SAMPLENAMES=(
+  HPlusBottom_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
+  HPlusBottom_4FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
+  HPlusBottom_5FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnlo_pythia8
+  HPlusBottom_5FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnlo_JHUGenV7011_pythia8
+  HPlusBottom_5FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13TeV_amcatnloFXFX_pythia8
+  HPlusBottom_5FS_MuRFScaleDynX0p50_HToZZTo4L_M125_TuneCP5_13TeV_amcatnloFXFX_JHUGenV7011_pythia8
+)
+createGridpacks
+
+if [ "X${RUN_IN_PARALLEL}" = "Xtrue" ]; then
+  jobs && wait
+fi
+
+rm -f "${UFO_FILEPATH}"
+
+unset INI_DIR UFO_FILENAME UFO_FILEPATH RUN_IN_PARALLEL
+unset GENPROD_FORK GENPROD_BRANCH SAMPLENAMES

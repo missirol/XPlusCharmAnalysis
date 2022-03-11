@@ -84,8 +84,9 @@ createGridpack(){
     tar xf "${gpBasename}"
     rm "${gpBasename}"
     cp -p runcmsgrid.sh original_runcmsgrid.sh
-    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen -O JHUGen
     wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen.input -O InputCards/JHUGen.input
+    wget https://missirol.web.cern.ch/missirol/phys/higgsPlusCharm/220310/JHUGen/JHUGen -O JHUGen
+    chmod a+x JHUGen
 
     # inserting the JHUGen step in the script used to create LHE events from the gridpack
     sed -i -e 's/exit 0/echo "Doing JHUGen decay" \nmv cmsgrid_final.lhe undecayed.lhe \n.\/JHUGen $(cat InputCards\/JHUGen.input) ReadLHE=undecayed.lhe DataFile=cmsgrid_final.lhe Seed=${rnum} \nexit 0/' runcmsgrid.sh

@@ -6,7 +6,7 @@ import json
 
 from common import *
 
-def load_dataset_data(das_name, max_files=-1, max_events=-1, parentFiles_levels=2, files_prefix='', verbose=False):
+def load_dataset_data(das_name, max_files=-1, max_events=-1, parentFiles_levels=2, files_prefix='', dbs_inst='', verbose=False):
 
     if verbose:
        print colored_text(das_name, ['1'])
@@ -16,8 +16,13 @@ def load_dataset_data(das_name, max_files=-1, max_events=-1, parentFiles_levels=
        KILL('load_dataset_data -- invalid data-set name (format is incorrect, check slashes): '+das_name)
 
     dset_data = {'DAS': str(das_name), 'files': []}
+ 
+    if dbs_inst != '':
+       instance = 'instance='+dbs_inst
+    else:
+       instance = '' 
 
-    dataset_files = command_output_lines('dasgoclient --query "file dataset='+str(das_name)+' | grep file.name,file.nevents"')
+    dataset_files = command_output_lines('dasgoclient --query "file dataset='+str(das_name)+' '+instance+' | grep file.name,file.nevents"')
     dataset_files = [_tmp for _tmp in dataset_files if _tmp != '']
     dataset_files = sorted(list(set(dataset_files)))
 

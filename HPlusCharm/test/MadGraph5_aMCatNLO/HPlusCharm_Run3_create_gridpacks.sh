@@ -58,7 +58,7 @@ createGridpack(){
   fi
 
   cd "${GENPROD_DIR}"/bin/MadGraph5_aMCatNLO
-  ./gridpack_generation.sh "${SAMPLE_NAME}" cards/production/13p6TeV/"${SAMPLE_NAME}" "local" "ALL" slc7_amd64_gcc10
+  ./gridpack_generation.sh "${SAMPLE_NAME}" cards/production/13p6TeV/"${SAMPLE_NAME}" "local" "ALL" slc7_amd64_gcc10 CMSSW_12_4_8
   cd "${INI_DIR}"
 
   # routine to add the Higgs decay to ZZ and to 4l

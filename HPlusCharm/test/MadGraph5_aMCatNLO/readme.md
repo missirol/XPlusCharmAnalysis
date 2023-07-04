@@ -103,8 +103,8 @@ cd XPlusCharmAnalysis/HPlusCharm/test/MadGraph5_aMCatNLO
 ```
 
 In order to simulate gridpacks for H+c and H+b samples particular branches of genproduction have to be used:
-* for Run2:  https://github.com/missirol/genproductions.git -b devel_3FS ([used here](https://github.com/TizianoBevilacqua/XPlusCharmAnalysis/blob/b646451940cc36c3fee84756261ef3235df070a8/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_create_gridpacks.sh#L44)).
-* for Run3: if you want to use MG v2.6 $\rightarrow$ `https://github.com/TizianoBevilacqua/genproductions-1.git -b devel_3FS`, if you want to use MG v2.9.9 (recomanded for Run3) $\rightarrow$ `https://github.com/TizianoBevilacqua/genproductions-1.git -b devel-3FS-v2p9` (as can be seen [here](https://github.com/TizianoBevilacqua/XPlusCharmAnalysis/blob/b646451940cc36c3fee84756261ef3235df070a8/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_Run3_create_gridpacks.sh#L44)).  
+* for Run2:  `https://github.com/missirol/genproductions.git -b devel_3FS` ([used here](https://github.com/TizianoBevilacqua/XPlusCharmAnalysis/blob/b646451940cc36c3fee84756261ef3235df070a8/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_create_gridpacks.sh#L44)).
+* for Run3: if you want to use MG v2.6 $\rightarrow$ `https://github.com/TizianoBevilacqua/genproductions-1.git -b devel_3FS`, if you want to use MG v2.9.9 (recomanded for Run3) $\rightarrow$ `https://github.com/TizianoBevilacqua/genproductions-1.git -b devel-3FS-v2p9` (as can be seen [here](https://github.com/TizianoBevilacqua/XPlusCharmAnalysis/blob/b646451940cc36c3fee84756261ef3235df070a8/HPlusCharm/test/MadGraph5_aMCatNLO/HPlusCharm_Run3_create_gridpacks.sh#L44)). For the second I updated Marino's branch to include the support for 3- and 4-FS but rebasing to the branch of genproduction [mg29x](https://github.com/cms-sw/genproductions/tree/mg29x) 
 #### Step-2: generation and reconstruction of simulated events
 
 The next step is to use the gridpack(s) to generate and reconstruct events,

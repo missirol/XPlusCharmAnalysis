@@ -131,7 +131,7 @@ createGridpacks(){
 }
 
 GENPROD_FORK=TizianoBevilacqua
-GENPROD_BRANCH=devel_3FS
+GENPROD_BRANCH=devel-3FS-v2p9
 SAMPLENAMES=(
   HPlusCharm_4FS_MuRFScaleDynX0p50_HToGG_M125_TuneCP5_13p6TeV_amcatnloFXFX_pythia8
 )
